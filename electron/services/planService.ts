@@ -1,5 +1,5 @@
 import type { LoadStarterPlanResult } from '../../src/shared/ipc';
-import { APTITUDE_ROTATION, STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS } from '../data/starterPlan';
+import { APTITUDE_TOPICS, STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS } from '../data/starterPlan';
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { addDays, parseDate } from './dates';
 
@@ -102,7 +102,9 @@ export class PlanService {
           result.tasksAdded++;
         }
         // Daily habits
-        insert.run(date, `Aptitude: ${APTITUDE_ROTATION[d % APTITUDE_ROTATION.length]} (30 min)`, 'habit', 'medium', 30, null, null, null, now, now);
+        const apt = APTITUDE_TOPICS[d % APTITUDE_TOPICS.length];
+        const aptTopic = apt.topics[Math.floor(d / APTITUDE_TOPICS.length) % apt.topics.length];
+        insert.run(date, `Aptitude (${apt.category}): ${aptTopic} (30 min)`, 'habit', 'medium', 30, null, null, null, now, now);
         insert.run(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 20, null, null, null, now, now);
         result.tasksAdded += 2;
         for (const hb of WEEKLY_HABITS[parseDate(date).getDay()] ?? []) {

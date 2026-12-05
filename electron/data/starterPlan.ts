@@ -209,7 +209,11 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
 ];
 
 /** Daily habits added to every planned day. */
-export const APTITUDE_ROTATION = ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability'] as const;
+export const APTITUDE_TOPICS: ReadonlyArray<{ category: string; topics: readonly string[] }> = [
+  { category: 'Quant', topics: ['Percentages', 'Ratio and proportion', 'Profit and loss', 'Time and work', 'Time, speed and distance', 'Averages', 'Simple and compound interest', 'Number system and divisibility', 'HCF and LCM', 'Mixtures and alligations', 'Ages', 'Permutations and combinations', 'Probability', 'Pipes and cisterns', 'Mensuration', 'Data interpretation: tables and charts'] },
+  { category: 'Logical', topics: ['Number and letter series', 'Coding-decoding', 'Blood relations', 'Direction sense', 'Seating arrangement: linear', 'Seating arrangement: circular', 'Syllogisms', 'Statements and conclusions', 'Puzzles', 'Data sufficiency', 'Clocks and calendars', 'Venn diagrams', 'Odd one out and analogies'] },
+  { category: 'Verbal', topics: ['Reading comprehension', 'Subject-verb agreement and tenses', 'Sentence correction', 'Para jumbles', 'Fill in the blanks', 'Synonyms and antonyms', 'Idioms and phrases', 'Error spotting', 'Sentence completion', 'Vocabulary: word roots'] },
+];
 
 /** Weekly habits keyed by weekday (0 = Sunday ... 6 = Saturday). */
 export const WEEKLY_HABITS: Record<number, Array<{ title: string; minutes: number; module: string }>> = {
