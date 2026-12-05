@@ -137,8 +137,10 @@ describe('module services', () => {
 
     const day0 = daily.getDay(today);
     const dsaTask = day0.tasks.find((t) => t.dsaProblemId)!;
-    const topicTask = day0.tasks.find((t) => t.topicId)!;
+    const topicTask = day0.tasks.find((t) => t.topicId && !t.title.startsWith('Aptitude'))!;
     expect(dsaTask.title.startsWith('DSA:')).toBe(true);
+    // Day 1 starts from fundamentals, not interview problems.
+    expect(dsaTask.title).toContain('Largest Element in an Array');
     expect(day0.tasks.some((t) => t.title.startsWith('Aptitude'))).toBe(true);
     // Aptitude tasks are linked to topics, so completing them schedules revisions too.
     expect(day0.tasks.find((t) => t.title.startsWith('Aptitude'))!.topicId).not.toBeNull();
@@ -148,6 +150,13 @@ describe('module services', () => {
     expect(rev.list().items).toHaveLength(8);
     daily.updateTask({ id: dsaTask.id, status: 'pending' });
     expect(rev.list().items).toHaveLength(8);
+    // Aptitude is practice: completing it does not add spaced revisions.
+    daily.updateTask({ id: day0.tasks.find((t) => t.title.startsWith('Aptitude'))!.id, status: 'completed' });
+    expect(rev.list().items).toHaveLength(8);
+
+    // No timed mock in the first weeks: Saturday is catch-up until ~25 problems are done.
+    const all = manager.getDb().prepare(`SELECT title FROM DailyTasks`).all() as Array<{ title: string }>;
+    expect(all.some((t) => t.title.startsWith('Weekly timed mock'))).toBe(false);
 
     // Completed work is kept and not re-planned on rebuild.
     plan.loadStarter(7, today);

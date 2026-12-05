@@ -3,6 +3,9 @@ import { STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS, type PlanQueue } from '..
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { addDays, parseDate } from './dates';
 
+/** Weekly mock tests start once this many DSA problems are done or planned. */
+const MOCK_AFTER_PROBLEMS = 25;
+
 interface QueueItem {
   topicId: number;
   subjectId: number;
@@ -14,8 +17,9 @@ interface QueueItem {
 /**
  * Loads the built-in starter content and (re)builds the daily plan from `startDate`.
  *
- * Every day:  1 DSA problem, 1 core concept (OOP/DBMS/OS/CN rotating), 1 aptitude topic, revision time.
- * Tue/Thu:    SQL practice.   Saturday: timed mock.   Sunday: project/resume work, HR/communication, review.
+ * Every day:  1 DSA problem (basics -> easy -> medium -> hard), 1 core concept (OOP/DBMS/OS/CN rotating),
+ *             1 aptitude topic, 30 min revision.
+ * Tue/Thu:    SQL practice.   Saturday: catch-up for the first ~25 problems, then a timed mock.   Sunday: project/resume work, HR/communication, review.
  *
  * Each slot is fed from a subject's topic list, so ticking a task completes that topic and schedules its
  * Day 2/7/15/30 revisions. Re-running is safe: content is reused, only *pending* auto-generated tasks from
@@ -86,12 +90,13 @@ export class PlanService {
         problems.push({ id: p.id, title, topic, difficulty, solved: p.status === 'solved' });
       }
       const dsaQueue = problems.filter((p) => !p.solved);
+      const solvedBefore = problems.length - dsaQueue.length;
 
       // Replace the unfinished part of any earlier generated plan.
       db.prepare(
         `DELETE FROM DailyTasks WHERE status = 'pending' AND task_date >= ?
            AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module IN ('habit','project','interview','review','sql','aptitude','mock')
-                OR title LIKE 'Weekly timed mock%')`
+                OR title LIKE 'Weekly timed mock%' OR title LIKE 'Weekly catch-up%')`
       ).run(startDate);
 
       const insert = db.prepare(
@@ -118,7 +123,7 @@ export class PlanService {
         if (a) add(date, `Aptitude - ${a.title} (30 min)`, 'aptitude', 'medium', 30, a);
         else add(date, 'Aptitude: timed mixed practice set (30 min)', 'aptitude', 'medium', 30);
 
-        add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 20);
+        add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 30);
 
         if (weekday === 2 || weekday === 4) {
           const q = sql[used.sql++];
@@ -127,6 +132,11 @@ export class PlanService {
         }
 
         for (const hb of WEEKLY_HABITS[weekday] ?? []) {
+          // Mocks only help once there is a base: until ~25 problems are done, Saturday is catch-up.
+          if (hb.module === 'mock' && solvedBefore + used.dsa < MOCK_AFTER_PROBLEMS) {
+            add(date, 'Weekly catch-up: finish pending tasks, re-solve 2 of this week\'s problems without help', 'mock', 'medium', 60);
+            continue;
+          }
           if (hb.module === 'project' && projects[used.projects]) {
             const it = projects[used.projects++];
             add(date, `Project/resume: ${it.title}`, 'project', 'medium', hb.minutes, it);

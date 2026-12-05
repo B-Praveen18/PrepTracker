@@ -2,7 +2,8 @@
 
 export type StarterDsa = [title: string, topic: string, difficulty: 'Easy' | 'Medium' | 'Hard', pattern: string];
 
-export const STARTER_DSA: readonly StarterDsa[] = [
+/** Problems grouped by topic in learning order (difficulty mixed). See STARTER_DSA for the planned order. */
+const DSA_BY_TOPIC: readonly StarterDsa[] = [
   // Arrays
   ['Two Sum', 'Arrays', 'Easy', 'Hash map'],
   ['Best Time to Buy and Sell Stock', 'Arrays', 'Easy', 'One pass'],
@@ -129,6 +130,44 @@ export const STARTER_DSA: readonly StarterDsa[] = [
   ['Power of Two', 'Bit Manipulation', 'Easy', 'Bit trick'],
   ['Implement Trie (Prefix Tree)', 'Tries', 'Medium', 'Trie'],
   ['Design Add and Search Words Data Structure', 'Tries', 'Medium', 'Trie + DFS'],
+];
+
+/** Fundamentals done before any interview-style problem. */
+const DSA_BASICS: readonly StarterDsa[] = [
+  ['Largest Element in an Array', 'Basics', 'Easy', 'Linear scan'],
+  ['Second Largest Element in an Array', 'Basics', 'Easy', 'Linear scan'],
+  ['Check if Array Is Sorted', 'Basics', 'Easy', 'Linear scan'],
+  ['Reverse an Array', 'Basics', 'Easy', 'Two pointers'],
+  ['Linear Search', 'Basics', 'Easy', 'Linear scan'],
+  ['Count Digits of a Number', 'Math', 'Easy', 'Digit extraction'],
+  ['Palindrome Number', 'Math', 'Easy', 'Digit extraction'],
+  ['GCD of Two Numbers', 'Math', 'Easy', 'Euclid'],
+  ['Check Prime Number', 'Math', 'Easy', 'Loop to sqrt(n)'],
+  ['Print All Divisors', 'Math', 'Easy', 'Loop to sqrt(n)'],
+  ['Factorial using Recursion', 'Recursion', 'Easy', 'Recursion basics'],
+  ['Fibonacci Number', 'Recursion', 'Easy', 'Recursion / DP'],
+  ['Reverse an Array using Recursion', 'Recursion', 'Easy', 'Recursion basics'],
+  ['Count Frequency of Elements (Hashing)', 'Hashing', 'Easy', 'Hash map'],
+  ['Selection Sort', 'Sorting', 'Easy', 'Sorting basics'],
+  ['Bubble Sort', 'Sorting', 'Easy', 'Sorting basics'],
+  ['Insertion Sort', 'Sorting', 'Easy', 'Sorting basics'],
+  ['Merge Sort', 'Sorting', 'Medium', 'Divide and conquer'],
+  ['Quick Sort', 'Sorting', 'Medium', 'Partition'],
+  ['Remove Duplicates from Sorted Array', 'Arrays', 'Easy', 'Two pointers'],
+  ['Left Rotate Array by One', 'Arrays', 'Easy', 'Shift'],
+  ['Max Consecutive Ones', 'Arrays', 'Easy', 'Counting'],
+  ['Union of Two Sorted Arrays', 'Arrays', 'Easy', 'Two pointers'],
+];
+
+/**
+ * Planned order: fundamentals first, then every Easy problem, then Medium, then Hard,
+ * keeping topic order inside each band so the difficulty ramps up gradually.
+ */
+export const STARTER_DSA: readonly StarterDsa[] = [
+  ...DSA_BASICS,
+  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Easy'),
+  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Medium'),
+  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Hard'),
 ];
 
 export const APTITUDE_TOPICS: ReadonlyArray<{ category: string; topics: readonly string[] }> = [

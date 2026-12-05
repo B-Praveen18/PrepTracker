@@ -13,6 +13,9 @@ import { addDays, daysBetween, todayStr } from './dates';
 /** Spaced-revision offsets in days after the original completion (Day 0). */
 export const REVISION_OFFSETS = [2, 7, 15, 30] as const;
 
+const NO_REVISION_CATEGORIES = new Set(['Aptitude', 'Placement skills']);
+const NO_REVISION_SUBJECTS = new Set(['SQL Practice']);
+
 interface Row {
   id: number;
   source_type: RevisionItem['sourceType'];
@@ -105,11 +108,14 @@ export class RevisionService {
     if (exists) return 0;
     const t = db
       .prepare(
-        `SELECT t.title, t.completed_at, s.name AS subject_name FROM Topics t
+        `SELECT t.title, t.completed_at, s.name AS subject_name, s.category FROM Topics t
          JOIN Subjects s ON s.id = t.subject_id WHERE t.id = ?`
       )
-      .get(topicId) as { title: string; completed_at: string | null; subject_name: string } | undefined;
+      .get(topicId) as { title: string; completed_at: string | null; subject_name: string; category: string } | undefined;
     if (!t) return 0;
+    // Practice-style subjects (aptitude, SQL drills, projects, HR) are improved by doing, not by
+    // spaced recall; scheduling revisions for them would bury the important DSA/core revisions.
+    if (NO_REVISION_CATEGORIES.has(t.category) || NO_REVISION_SUBJECTS.has(t.subject_name)) return 0;
     const base = todayStr();
     REVISION_OFFSETS.forEach((off, i) =>
       this.insert({
