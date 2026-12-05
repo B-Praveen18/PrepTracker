@@ -8,7 +8,7 @@ export type ModuleId =
   | 'analytics'
   | 'settings';
 
-export type ModuleStatus = 'active' | 'active';
+export type ModuleStatus = 'active';
 
 export interface ModuleDefinition {
   id: ModuleId;

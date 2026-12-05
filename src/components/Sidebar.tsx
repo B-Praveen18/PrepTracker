@@ -43,11 +43,6 @@ export function Sidebar({ activeModule, onSelectModule, appInfo }: SidebarProps)
                 />
                 <span>{mod.name}</span>
               </span>
-              {mod.status === 'foundation-ready' && (
-                <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">
-                  Schema
-                </span>
-              )}
             </button>
           );
         })}

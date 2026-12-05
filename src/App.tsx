@@ -4,9 +4,13 @@ import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
 import { getRegisteredModule } from './modules/registry';
+import { AnalyticsPage } from './modules/analytics/AnalyticsPage';
+import { StudyCalendarPage } from './modules/calendar/StudyCalendarPage';
+import { DailyTrackerPage } from './modules/daily/DailyTrackerPage';
+import { DsaPracticePage } from './modules/dsa/DsaPracticePage';
+import { RevisionTrackerPage } from './modules/revisions/RevisionTrackerPage';
 import { SubjectTrackerPage } from './modules/subjects/SubjectTrackerPage';
 import { SettingsPage } from './modules/settings/SettingsPage';
-import { ModuleBlueprintPage } from './modules/shared/ModuleBlueprintPage';
 import type {
   AppInfo,
   AppSettings,
@@ -30,6 +34,11 @@ export function App() {
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [isBusy, setIsBusy] = useState(false);
   const [banner, setBanner] = useState<BannerMessage | null>(null);
+
+  const notify = useCallback(
+    (kind: 'success' | 'error', text: string) => setBanner({ kind, text }),
+    []
+  );
 
   const hasBridge = typeof window !== 'undefined' && Boolean(window.preptrack);
 
@@ -73,6 +82,8 @@ export function App() {
   useEffect(() => {
     void loadAll();
   }, [loadAll]);
+
+  const pageProps = { onNotify: notify, onChanged: () => void loadAll() };
 
   const handleSaveCheckIn = async (input: DailyCheckInInput) => {
     setIsBusy(true);
@@ -203,6 +214,7 @@ export function App() {
 
   const currentModule = getRegisteredModule(activeModule);
 
+
   return (
     <div className="flex h-full bg-slate-950 text-slate-100">
       <Sidebar
@@ -277,21 +289,14 @@ export function App() {
             />
           )}
 
-          {activeModule === 'subject-tracker' && (
-            <SubjectTrackerPage
-              onNotify={(kind, text) => setBanner({ kind, text })}
-              onChanged={() => void loadAll()}
-            />
+          {activeModule === 'subject-tracker' && <SubjectTrackerPage {...pageProps} />}
+          {activeModule === 'dsa-practice' && <DsaPracticePage {...pageProps} />}
+          {activeModule === 'revision-tracker' && (
+            <RevisionTrackerPage {...pageProps} onNavigate={setActiveModule} />
           )}
-
-          {activeModule !== 'dashboard' &&
-            activeModule !== 'settings' &&
-            activeModule !== 'subject-tracker' && (
-            <ModuleBlueprintPage
-              module={currentModule}
-              onBackToDashboard={() => setActiveModule('dashboard')}
-            />
-          )}
+          {activeModule === 'daily-tracker' && <DailyTrackerPage {...pageProps} />}
+          {activeModule === 'study-calendar' && <StudyCalendarPage {...pageProps} />}
+          {activeModule === 'analytics' && <AnalyticsPage {...pageProps} />}
         </main>
       </div>
     </div>

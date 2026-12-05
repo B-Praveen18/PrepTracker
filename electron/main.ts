@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { app, BrowserWindow, dialog, session } from 'electron';
+import { app, BrowserWindow, dialog, session, shell } from 'electron';
 import { dbManager } from './database/connection';
 import { runMigrations } from './database/migrator';
 import { registerAllIpcHandlers } from './ipc';
@@ -109,7 +109,13 @@ function createMainWindow(): BrowserWindow {
     win.show();
   });
 
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // Never open in-app windows; plain http(s) links go to the system browser instead.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      void shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
 
   win.webContents.on('will-navigate', (event, targetUrl) => {
     const allowedPrefix = devServerUrl ?? 'file://';

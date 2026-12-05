@@ -228,7 +228,7 @@ export class RevisionService {
     let subject = input.subjectName || 'General';
     let group = '';
     let difficulty = '';
-    let title = input.title;
+    let title = input.title ?? '';
     if (input.dsaProblemId) {
       const p = db
         .prepare(`SELECT title, topic, difficulty FROM DSAProblems WHERE id = ?`)
@@ -242,6 +242,7 @@ export class RevisionService {
       if (!t) throw new Error('Topic not found.');
       source = 'topic'; subject = t.subject_name; title = t.title;
     }
+    if (!title) throw new Error('Title is required.');
     const maxRow = db
       .prepare(
         `SELECT COALESCE(MAX(revision_number), 0) AS n FROM RevisionItems
