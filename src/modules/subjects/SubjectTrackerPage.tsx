@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { ConfirmButton } from '../../components/ui';
+import { ConfirmButton, btnCls, inputCls } from '../../components/ui';
 import type {
   SubjectRecord,
   TopicPriority,
@@ -29,11 +29,6 @@ const NEXT_STATUS: Record<TopicStatus, TopicStatus> = {
   completed: 'pending',
 };
 const CATEGORIES = ['Core CS', 'Aptitude', 'Language', 'Projects', 'HR / Soft Skills'];
-
-const inputCls =
-  'rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 outline-none focus:border-indigo-400';
-const btnCls =
-  'inline-flex items-center gap-1.5 rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-400 disabled:opacity-50';
 
 export function SubjectTrackerPage({ onNotify, onChanged }: SubjectTrackerPageProps) {
   const [subjects, setSubjects] = useState<SubjectRecord[]>([]);

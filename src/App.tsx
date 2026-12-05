@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
-import { Sidebar } from './components/Sidebar';
-import { TopBar } from './components/TopBar';
+import { TopNav } from './components/TopNav';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
-import { getRegisteredModule } from './modules/registry';
 import { AnalyticsPage } from './modules/analytics/AnalyticsPage';
 import { CollegeWorkPage } from './modules/college/CollegeWorkPage';
 import { StudyCalendarPage } from './modules/calendar/StudyCalendarPage';
@@ -35,7 +33,6 @@ export function App() {
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [isBusy, setIsBusy] = useState(false);
   const [banner, setBanner] = useState<BannerMessage | null>(null);
-  const [navOpen, setNavOpen] = useState(false);
 
   const notify = useCallback(
     (kind: 'success' | 'error', text: string) => setBanner({ kind, text }),
@@ -229,38 +226,24 @@ export function App() {
     );
   }
 
-  const currentModule = getRegisteredModule(activeModule);
 
 
   return (
-    <div className="flex h-full bg-slate-950 text-slate-100">
-      {navOpen && (
-        <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />
-      )}
-      <Sidebar
+    <div className="flex h-full flex-col bg-surface text-on-surface">
+      <TopNav
         activeModule={activeModule}
-        onSelectModule={(id) => {
-          setActiveModule(id);
-          setNavOpen(false);
-        }}
+        onSelectModule={setActiveModule}
         appInfo={appInfo}
-        mobileOpen={navOpen}
+        onQuickBackup={() => handleCreateBackup('quick')}
+        onRefresh={loadAll}
+        isBusy={isBusy}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          module={currentModule}
-          onQuickBackup={() => handleCreateBackup('quick')}
-          onRefresh={loadAll}
-          isBusy={isBusy}
-          isWeb={appInfo?.platform === 'web'}
-          onMenu={() => setNavOpen(true)}
-        />
-
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
+      <main className="flex-1 overflow-y-auto">
+        <div className="mx-auto max-w-[1200px] px-4 py-6">
           {banner && (
             <div
-              className={`mb-5 flex items-center justify-between rounded-xl border px-4 py-3 text-xs ${
+              className={`mb-5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs ${
                 banner.kind === 'success'
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
                   : 'border-rose-500/30 bg-rose-500/10 text-rose-200'
@@ -323,8 +306,8 @@ export function App() {
           {activeModule === 'study-calendar' && <StudyCalendarPage {...pageProps} />}
           {activeModule === 'college-work' && <CollegeWorkPage {...pageProps} />}
           {activeModule === 'analytics' && <AnalyticsPage {...pageProps} />}
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

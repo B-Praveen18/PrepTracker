@@ -243,7 +243,13 @@ export interface DsaFilter {
 export interface DsaListResult {
   problems: DsaProblemRecord[];
   topics: string[];
-  stats: { total: number; solved: number; attempted: number; todo: number; revisit: number; easy: number; medium: number; hard: number };
+  stats: {
+    total: number; solved: number; attempted: number; todo: number; revisit: number;
+    easy: number; medium: number; hard: number;
+    easySolved: number; mediumSolved: number; hardSolved: number;
+  };
+  /** Every topic with how many problems it has and how many are solved (unfiltered). */
+  topicStats: Array<{ topic: string; total: number; solved: number }>;
 }
 
 export interface CreateDsaInput {

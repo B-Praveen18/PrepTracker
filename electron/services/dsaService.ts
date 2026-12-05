@@ -52,7 +52,15 @@ export class DsaService {
         easy: n((p) => p.difficulty === 'Easy'),
         medium: n((p) => p.difficulty === 'Medium'),
         hard: n((p) => p.difficulty === 'Hard'),
+        easySolved: n((p) => p.difficulty === 'Easy' && p.status === 'solved'),
+        mediumSolved: n((p) => p.difficulty === 'Medium' && p.status === 'solved'),
+        hardSolved: n((p) => p.difficulty === 'Hard' && p.status === 'solved'),
       },
+      topicStats: [...new Set(all.map((p) => p.topic))].sort().map((topic) => ({
+        topic,
+        total: n((p) => p.topic === topic),
+        solved: n((p) => p.topic === topic && p.status === 'solved'),
+      })),
     };
   }
 

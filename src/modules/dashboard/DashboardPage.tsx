@@ -131,7 +131,7 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, onNoti
             learned so you revise it at the right time.
           </p>
           <ul className="mt-4 grid gap-2 text-sm text-on-surface-variant sm:grid-cols-2">
-            <li className="flex gap-2"><span className="text-primary">1.</span> One DSA problem every day, from basics to hard.</li>
+            <li className="flex gap-2"><span className="text-primary">1.</span> DSA every day: two quick problems at first, then one harder problem a day.</li>
             <li className="flex gap-2"><span className="text-primary">2.</span> One core concept: OOP, DBMS, OS or Networks.</li>
             <li className="flex gap-2"><span className="text-primary">3.</span> 30 minutes of aptitude, plus SQL, project and HR practice each week.</li>
             <li className="flex gap-2"><span className="text-primary">4.</span> Revision on Day 2, 7, 15 and 30 for everything you finish.</li>

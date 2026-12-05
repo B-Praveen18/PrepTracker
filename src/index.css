@@ -1,72 +1,72 @@
-@import "@fontsource-variable/red-hat-display";
-@import "@fontsource-variable/instrument-sans";
-@import "@fontsource/source-code-pro/500.css";
 @import "tailwindcss";
 
 /*
- * PrepTrack design system (from Stitch export, dark theme).
- * The default Tailwind slate/indigo/emerald/amber/rose scales are remapped onto the
- * design-system tokens so every screen picks up the palette without per-class edits.
- * Semantic tokens (bg-surface, text-on-surface, ...) are available for new code.
+ * PrepTrack theme: a LeetCode-style dark UI (neutral greys, orange accent, green for success,
+ * teal / yellow / red for Easy / Medium / Hard).
+ * The default Tailwind slate/indigo/emerald/amber/rose scales are remapped onto these tokens so every
+ * screen picks up the palette without per-class edits. Semantic tokens are available for new code.
  */
 @theme {
-  --font-sans: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
-  --font-display: 'Red Hat Display Variable', 'Instrument Sans Variable', sans-serif;
-  --font-mono: 'Source Code Pro', ui-monospace, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Roboto, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: Menlo, Consolas, 'Liberation Mono', monospace;
 
-  --radius-lg: 0.375rem; /* 6px: buttons, inputs, rows */
+  --radius-lg: 0.5rem; /* 8px: buttons, inputs, rows */
   --radius-xl: 0.5rem; /* 8px: cards */
 
-  --color-surface: #121319;
-  --color-surface-lowest: #0d0e14;
-  --color-surface-low: #1b1b22;
-  --color-surface-container: #1f1f26;
-  --color-surface-high: #292930;
-  --color-surface-highest: #34343b;
-  --color-on-surface: #e4e1eb;
-  --color-on-surface-variant: #c6c5d5;
-  --color-outline: #908f9e;
-  --color-outline-variant: #454652;
-  --color-primary: #bdc2ff;
-  --color-primary-container: #5e6ad2;
-  --color-success: #74daa0;
-  --color-tertiary: #ffb867;
-  --color-error: #ffb4ab;
+  --color-surface: #1a1a1a;
+  --color-surface-lowest: #141414;
+  --color-surface-low: #282828;
+  --color-surface-container: #2f2f2f;
+  --color-surface-high: #3a3a3a;
+  --color-surface-highest: #474747;
+  --color-on-surface: #eff1f6;
+  --color-on-surface-variant: #b3b3b3;
+  --color-outline: #8a8a8a;
+  --color-outline-variant: #333333;
+  --color-primary: #ffa116;
+  --color-primary-container: #ffa116;
+  --color-success: #2cbb5d;
+  --color-tertiary: #ffc01e;
+  --color-error: #ff375f;
+  --color-easy: #00b8a3;
+  --color-medium: #ffc01e;
+  --color-hard: #ff375f;
 
-  --color-slate-50: #f2eff9;
-  --color-slate-100: #e4e1eb;
-  --color-slate-200: #e4e1eb;
-  --color-slate-300: #c6c5d5;
-  --color-slate-400: #a9a8b8;
-  --color-slate-500: #908f9e;
-  --color-slate-600: #5f5f6e;
-  --color-slate-700: #454652;
-  --color-slate-800: #2e2e36;
-  --color-slate-900: #1b1b22;
-  --color-slate-950: #121319;
+  --color-slate-50: #ffffff;
+  --color-slate-100: #f2f2f2;
+  --color-slate-200: #e6e6e6;
+  --color-slate-300: #c4c4c4;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #8a8a8a;
+  --color-slate-600: #5c5c5c;
+  --color-slate-700: #474747;
+  --color-slate-800: #333333;
+  --color-slate-900: #282828;
+  --color-slate-950: #1a1a1a;
 
-  --color-indigo-200: #d9dcff;
-  --color-indigo-300: #bdc2ff;
-  --color-indigo-400: #bdc2ff;
-  --color-indigo-500: #5e6ad2;
-  --color-indigo-600: #4854bb;
+  --color-indigo-200: #ffd08a;
+  --color-indigo-300: #ffb84d;
+  --color-indigo-400: #ffa116;
+  --color-indigo-500: #ffa116;
+  --color-indigo-600: #e8900c;
 
-  --color-emerald-200: #9cf0be;
-  --color-emerald-300: #74daa0;
-  --color-emerald-400: #74daa0;
-  --color-emerald-500: #2f8f5b;
-  --color-emerald-600: #1b6e42;
+  --color-emerald-200: #9be7b4;
+  --color-emerald-300: #2cbb5d;
+  --color-emerald-400: #2cbb5d;
+  --color-emerald-500: #2cbb5d;
+  --color-emerald-600: #23a14f;
 
-  --color-amber-200: #ffdcae;
-  --color-amber-300: #ffb867;
-  --color-amber-400: #ffb867;
-  --color-amber-500: #a56500;
-  --color-amber-600: #834f00;
+  --color-amber-200: #ffe08a;
+  --color-amber-300: #ffc01e;
+  --color-amber-400: #ffc01e;
+  --color-amber-500: #ffc01e;
+  --color-amber-600: #e0a800;
 
-  --color-rose-200: #ffdad6;
-  --color-rose-300: #ffb4ab;
-  --color-rose-400: #ffb4ab;
-  --color-rose-500: #d9534f;
+  --color-rose-200: #ffb3c1;
+  --color-rose-300: #ff6b85;
+  --color-rose-400: #ff375f;
+  --color-rose-500: #ff375f;
 }
 
 @layer base {
@@ -84,16 +84,16 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #121319;
+  background: #1a1a1a;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #454652;
+  background: #474747;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #5f5f6e;
+  background: #5c5c5c;
 }
 
 @layer base {
@@ -110,4 +110,71 @@
       transition: none !important;
     }
   }
+}
+
+/* ---------- Form controls (dropdowns, checkboxes, date pickers) ----------
+ * Unlayered on purpose: these few properties must win over utility padding so the custom arrow never
+ * overlaps the text. Colours and sizes still come from the utility classes on each element.
+ */
+:root {
+  color-scheme: dark; /* dark native popups for <select> lists and date pickers */
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 1.9rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 12px;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23eff1f6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid rgb(255 161 22 / 0.6);
+  outline-offset: 1px;
+}
+option {
+  background-color: #282828;
+  color: #eff1f6;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid #5c5c5c;
+  border-radius: 9999px;
+  background: transparent center / 12px no-repeat;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+}
+input[type='checkbox']:hover {
+  border-color: #2cbb5d;
+}
+input[type='checkbox']:active {
+  transform: scale(0.9);
+}
+input[type='checkbox']:checked {
+  border-color: #2cbb5d;
+  background-color: #2cbb5d;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+}
+
+input[type='date']::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
+}
+input[type='date']::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
 }

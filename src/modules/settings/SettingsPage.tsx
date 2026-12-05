@@ -94,12 +94,9 @@ export function SettingsPage({
         className="space-y-5 rounded-xl border border-slate-800 bg-slate-900/70 p-6"
       >
         <div>
-          <h2 className="text-base font-semibold text-white">
-            Personal Goals &amp; Backup Policy
-          </h2>
+          <h2 className="text-base font-semibold text-white">Profile &amp; goals</h2>
           <p className="text-xs text-slate-400">
-            Stored locally in <code className="text-slate-300">app_settings</code> inside{' '}
-            <code className="text-slate-300">{appInfo?.databasePath ?? 'preptrack.db'}</code>.
+            Saved {isWeb ? 'in this browser' : 'on this computer'}. Your daily goals drive the progress bars and the Dashboard.
           </p>
         </div>
 
@@ -162,8 +159,9 @@ export function SettingsPage({
             />
           </label>
 
+          {!isWeb && (
           <label className="block text-xs">
-            <span className="text-slate-300">Auto-Backup Retention (count)</span>
+            <span className="text-slate-300">Automatic backups to keep</span>
             <input
               type="number"
               min={1}
@@ -173,23 +171,26 @@ export function SettingsPage({
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
             />
           </label>
+          )}
         </div>
 
+        {!isWeb && (
         <label className="flex items-center gap-2.5 text-sm text-slate-200">
           <input
             type="checkbox"
             checked={autoBackupEnabled}
             onChange={(e) => setAutoBackupEnabled(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-600 bg-slate-950 text-indigo-500 focus:ring-indigo-500"
+            className="shrink-0"
           />
-          <span>Enable automatic daily local SQLite backup on launch</span>
+          <span>Back up automatically once a day when the app starts</span>
         </label>
+        )}
 
         <div>
           <button
             type="submit"
             disabled={isBusy}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             Save Settings
@@ -202,7 +203,7 @@ export function SettingsPage({
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-base font-semibold text-white">
-              Local Database Backup &amp; Restore
+              Backup &amp; restore
             </h2>
             {isWeb ? (
               <p className="text-xs text-slate-400">
@@ -212,7 +213,7 @@ export function SettingsPage({
               </p>
             ) : (
               <p className="text-xs text-slate-400">
-                Backups use SQLite&apos;s online backup API and live in{' '}
+                Backups are saved in{' '}
                 <code className="text-slate-300">{appInfo?.backupsDir ?? 'userData/backups'}</code>.
               </p>
             )}
@@ -235,7 +236,7 @@ export function SettingsPage({
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
-              Export .db
+              {isWeb ? 'Download backup' : 'Export backup file'}
             </button>
             <button
               type="button"
@@ -244,11 +245,12 @@ export function SettingsPage({
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20 disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
-              Import &amp; Restore .db
+              Restore from file
             </button>
           </div>
         </div>
 
+        {!isWeb && (
         <div className="flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
@@ -268,9 +270,10 @@ export function SettingsPage({
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-50"
           >
             <HardDriveDownload className="h-4 w-4" />
-            Create Manual Backup
+            Create backup now
           </button>
         </div>
+        )}
 
         {onResetData && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-xs text-slate-300">
@@ -323,7 +326,7 @@ export function SettingsPage({
                               setConfirmRestoreFile(null);
                               await onRestoreBackup(b.fileName);
                             }}
-                            className="inline-flex items-center gap-1 rounded bg-amber-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-amber-500"
+                            className="inline-flex items-center gap-1 rounded bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-slate-950 hover:bg-amber-600"
                           >
                             <ShieldAlert className="h-3 w-3" />
                             Confirm Restore

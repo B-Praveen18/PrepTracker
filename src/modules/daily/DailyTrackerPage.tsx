@@ -98,7 +98,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
         </article>
         <Kpi label="Tasks done" value={`${done}/${total}`} tone={total > 0 && done === total ? 'success' : undefined} />
         <Kpi label="DSA solved" value={day?.dsaSolvedToday ?? 0} />
-        <Kpi label="Streak" value={`${day?.streak ?? 0} days`} hint={day?.revisionsDueToday ? `${day.revisionsDueToday} revisions due` : undefined} tone="success" />
+        <Kpi label="Streak" value={`${day?.streak ?? 0} ${day?.streak === 1 ? 'day' : 'days'}`} hint={day?.revisionsDueToday ? `${day.revisionsDueToday} revisions due` : undefined} tone="success" />
       </KpiGrid>
 
       <div className="grid gap-5 lg:grid-cols-2">
@@ -119,8 +119,8 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
               {day.tasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 py-2">
                   <button type="button" aria-label="Toggle complete" onClick={() => void setStatus(t, t.status === 'completed' ? 'pending' : 'completed')}
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${t.status === 'completed' ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300' : 'border-slate-600'}`}>
-                    {t.status === 'completed' && <Check className="h-3.5 w-3.5" />}
+                    className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full border-2 transition active:scale-90 ${t.status === 'completed' ? 'border-success bg-success text-white' : 'border-slate-600 hover:border-success'}`}>
+                    {t.status === 'completed' && <Check className="h-3 w-3" strokeWidth={3.5} />}
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className={`truncate text-sm ${t.status === 'completed' || t.status === 'skipped' ? 'text-slate-500 line-through' : 'text-on-surface'}`}>{t.title}</div>
