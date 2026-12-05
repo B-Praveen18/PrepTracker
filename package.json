@@ -1,0 +1,43 @@
+{
+  "name": "preptrack",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PrepTrack - Offline Personal Placement Preparation Management Desktop Application",
+  "author": "PrepTrack",
+  "license": "MIT",
+  "main": "dist-electron/electron/main.js",
+  "scripts": {
+    "postinstall": "node scripts/ensure-native.mjs --target=electron",
+    "native:electron": "node scripts/ensure-native.mjs --target=electron",
+    "native:node": "node scripts/ensure-native.mjs --target=node",
+    "build:electron": "node scripts/build-electron.mjs",
+    "build:renderer": "vite build",
+    "build": "npm run build:electron && npm run build:renderer",
+    "dev": "npm run native:electron && node scripts/dev.mjs",
+    "preview:electron": "npm run native:electron && npm run build && electron .",
+    "test": "npm run native:node && vitest run",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "dist:win": "npm run native:electron && npm run build && electron-builder --win --x64",
+    "pack:win": "npm run native:electron && npm run build && electron-builder --win --x64 --dir"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.11.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.0.0",
+    "electron": "42.11.18",
+    "electron-builder": "^26.18.0",
+    "lucide-react": "^1.88.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.1",
+    "vitest": "^4.0.0"
+  }
+}
