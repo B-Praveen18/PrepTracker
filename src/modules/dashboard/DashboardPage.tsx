@@ -15,6 +15,7 @@ import type {
   SubjectRecord,
 } from '../../shared/ipc';
 import type { ModuleId } from '../../shared/modules';
+import { ResourceCards } from './ResourceCards';
 
 interface DashboardPageProps {
   appInfo: AppInfo | null;
@@ -217,6 +218,8 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
 
   return (
     <div className="space-y-6">
+      <ResourceCards />
+
       {/* About + plan status */}
       <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <section className="rounded-xl border border-outline-variant bg-surface-low p-6">
@@ -229,7 +232,7 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
           <ul className="mt-4 grid gap-2 text-sm text-on-surface-variant sm:grid-cols-2">
             <li className="flex gap-2"><span className="text-primary">1.</span> DSA every day: two quick problems at first, then one harder problem a day.</li>
             <li className="flex gap-2"><span className="text-primary">2.</span> One core concept: OOP, DBMS, OS or Networks.</li>
-            <li className="flex gap-2"><span className="text-primary">3.</span> 30 minutes of aptitude, plus SQL, project and HR practice each week.</li>
+            <li className="flex gap-2"><span className="text-primary">3.</span> 30 minutes of aptitude, plus a weekday slot for Java or C++, SQL, system design or tools.</li>
             <li className="flex gap-2"><span className="text-primary">4.</span> Revision on Day 2, 7, 15 and 30 for everything you finish.</li>
           </ul>
         </section>

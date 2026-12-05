@@ -178,3 +178,11 @@ input[type='date']::-webkit-calendar-picker-indicator {
 input[type='date']::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
 }
+
+/* Horizontal carousels scroll by swipe, wheel or the arrow buttons, without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

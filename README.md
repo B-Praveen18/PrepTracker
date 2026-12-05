@@ -12,7 +12,7 @@ It is built for CSE students preparing for campus placements, and is shared so c
 
 | Module | What it does |
 | --- | --- |
-| **Dashboard** | Today's check-in, database health and a summary of every module. |
+| **Dashboard** | Your plan (start date, length, Day N of M), today's tasks, progress in every subject, a data/backup notice, and a row of links to free placement resources (LeetCode, Striver's A2Z sheet, IndiaBix, PrepInsta, interview experiences, SQL practice, System Design Primer, contests). |
 | **Daily Tracker** | Today's tasks and study sessions, a study-time goal bar, streak, and one-click **Load starter plan**. |
 | **DSA Practice** | A LeetCode-style problem bank (about 300 problems across 20 topics, including graph algorithms, DP patterns and string matching) with a solved ring, topic filters, sorting, notes and links. |
 | **Subject Tracker** | Subjects and topics (OOP, DBMS, OS, Networks, System Design, Java, C++, SQL, Tools & SE, Aptitude, Projects, HR) with progress and confidence. |

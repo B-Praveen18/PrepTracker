@@ -40,7 +40,7 @@ export function TopNav({ activeModule, onSelectModule, appInfo, onQuickBackup, o
 
   return (
     <header className="relative z-30 shrink-0 border-b border-outline-variant bg-surface-low">
-      <div className="mx-auto flex h-[52px] max-w-[1200px] items-center gap-3 px-4">
+      <div className="mx-auto flex h-[52px] max-w-[1400px] items-center gap-3 px-4">
         <button type="button" onClick={() => select('dashboard')} className="flex shrink-0 items-center gap-2" aria-label="PrepTrack home">
           <span className="flex h-7 w-7 items-center justify-center rounded-md bg-primary text-sm font-black text-surface">P</span>
           <span className="text-[15px] font-semibold text-on-surface">PrepTrack</span>
