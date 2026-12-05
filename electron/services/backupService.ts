@@ -113,11 +113,13 @@ export class BackupService {
     const db = this.manager.getDb();
     const existing = db
       .prepare(
+        // created_at is UTC, but "today" is the local date (in India the two differ between midnight and
+        // 5:30 AM). Auto-daily backups are named with the local date, so match on the file name instead.
         `SELECT file_name, file_path FROM backup_history
-         WHERE backup_type = 'auto-daily' AND substr(created_at, 1, 10) = ?
+         WHERE backup_type = 'auto-daily' AND file_name LIKE ?
          ORDER BY created_at DESC LIMIT 1`
       )
-      .get(today) as { file_name: string; file_path: string } | undefined;
+      .get(`%-${today}.db`) as { file_name: string; file_path: string } | undefined;
 
     if (existing && fs.existsSync(existing.file_path)) {
       return null;

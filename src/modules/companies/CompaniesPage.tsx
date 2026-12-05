@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { ChevronDown, ChevronRight, ExternalLink, MessageSquareText, Plus, Trash2, X } from 'lucide-react';
+import { BookMarked, Check, ChevronDown, ChevronRight, ExternalLink, MessageSquareText, Plus, Search, Trash2, X } from 'lucide-react';
+import { COMPANY_GUIDES, findGuide, type CompanyGuide } from '../../data/companyGuides';
 import {
   ConfirmButton, Empty, Kpi, KpiGrid, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
 } from '../../components/ui';
@@ -107,17 +108,121 @@ function QuestionBank({ company, onNotify, onChange }: { company: CompanyRecord;
   );
 }
 
+/** Full guide card: what the company hires for, its usual rounds, focus areas and preparation tips. */
+function GuideCard({ guide, tracked, onTrack }: { guide: CompanyGuide; tracked: boolean; onTrack: () => void }) {
+  return (
+    <article className="flex flex-col rounded-xl bg-surface-low p-4" aria-label={`${guide.name} guide`}>
+      <header className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-base font-semibold text-on-surface">{guide.name}</h3>
+          <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">{guide.summary}</p>
+        </div>
+        <Pill tone={guide.type === 'product' ? 'info' : 'muted'}>{guide.type === 'product' ? 'Product' : 'Service'}</Pill>
+      </header>
+
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {guide.roles.map((r) => (
+          <span key={r} className="rounded-full bg-surface-high px-2 py-0.5 text-[11px] text-on-surface">{r}</span>
+        ))}
+      </div>
+
+      <h4 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-outline">Typical selection process</h4>
+      <ol className="mt-1.5 space-y-1.5">
+        {guide.rounds.map((r, i) => (
+          <li key={r} className="flex gap-2 text-xs text-on-surface-variant">
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary/15 text-[10px] font-bold text-primary">{i + 1}</span>
+            <span>{r}</span>
+          </li>
+        ))}
+      </ol>
+
+      <h4 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-outline">What they look for</h4>
+      <div className="mt-1.5 flex flex-wrap gap-1.5">
+        {guide.focus.map((f) => (
+          <span key={f} className="rounded-full border border-primary/30 px-2 py-0.5 text-[11px] text-primary">{f}</span>
+        ))}
+      </div>
+
+      <h4 className="mt-4 text-[11px] font-semibold uppercase tracking-wide text-outline">How to prepare</h4>
+      <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-on-surface-variant marker:text-outline">
+        {guide.tips.map((t) => <li key={t}>{t}</li>)}
+      </ul>
+
+      <footer className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+        {tracked ? (
+          <span className="inline-flex items-center gap-1 rounded-lg bg-success/15 px-3 py-1.5 text-xs font-medium text-success"><Check className="h-3.5 w-3.5" /> Tracking</span>
+        ) : (
+          <button type="button" className={btnCls} onClick={onTrack}><Plus className="h-3.5 w-3.5" /> Track this company</button>
+        )}
+        <a href={guide.careersUrl} target="_blank" rel="noreferrer noopener" className={ghostBtnCls}>
+          Careers page <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+      </footer>
+    </article>
+  );
+}
+
+/** Short version of a guide, shown inside a tracked company's details. */
+function GuideSummary({ guide }: { guide: CompanyGuide }) {
+  return (
+    <div className="rounded-lg border border-primary/25 bg-primary/5 p-3 text-xs">
+      <div className="mb-1.5 flex items-center gap-1.5 font-medium text-on-surface"><BookMarked className="h-3.5 w-3.5 text-primary" /> What {guide.name} usually looks for</div>
+      <ol className="list-decimal space-y-0.5 pl-4 text-on-surface-variant">
+        {guide.rounds.map((r) => <li key={r}>{r}</li>)}
+      </ol>
+      <div className="mt-2 flex flex-wrap gap-1">
+        {guide.focus.map((f) => <span key={f} className="rounded-full bg-surface-high px-2 py-0.5 text-[10px] text-on-surface">{f}</span>)}
+      </div>
+    </div>
+  );
+}
+
+/** Starting notes for a company tracked from its guide. */
+const notesFromGuide = (g: CompanyGuide) =>
+  `Typical rounds:\n${g.rounds.map((r, i) => `${i + 1}. ${r}`).join('\n')}\n\nFocus: ${g.focus.join(', ')}`;
+
 export function CompaniesPage({ onNotify, onChanged }: PageProps) {
   const [data, setData] = useState<CompanyListResult | null>(null);
   const [showAdd, setShowAdd] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [statusFilter, setStatusFilter] = useState<CompanyStatus | 'all'>('all');
   const [openId, setOpenId] = useState<number | null>(null);
+  const [tab, setTab] = useState<'mine' | 'guides'>('mine');
+  const [guideQuery, setGuideQuery] = useState('');
+  const [guideType, setGuideType] = useState<'all' | 'service' | 'product'>('all');
+  const [tabChosen, setTabChosen] = useState(false);
 
   const load = useCallback(async () => {
     const r = await unwrap(window.preptrack.companies.list(), onNotify);
     if (r) setData(r);
   }, [onNotify]);
+
+  // With nothing tracked yet, open on the guides so the page is useful straight away.
+  useEffect(() => {
+    if (data && !tabChosen) {
+      setTab(data.companies.length === 0 ? 'guides' : 'mine');
+      setTabChosen(true);
+    }
+  }, [data, tabChosen]);
+
+  const trackedNames = useMemo(() => new Set((data?.companies ?? []).map((c) => findGuide(c.name)?.id).filter(Boolean)), [data]);
+
+  const trackGuide = async (g: CompanyGuide) => {
+    const r = await unwrap(
+      window.preptrack.companies.create({ name: g.name, role: g.roles[0], companyType: g.type === 'product' ? 'product' : 'service', notes: notesFromGuide(g) }),
+      onNotify
+    );
+    if (r) {
+      onNotify('success', `${g.name} added to My companies. Update its stage after each round.`);
+      await refresh();
+    }
+  };
+
+  const guides = COMPANY_GUIDES.filter(
+    (g) =>
+      (guideType === 'all' || g.type === guideType) &&
+      (!guideQuery.trim() || `${g.name} ${g.roles.join(' ')} ${g.focus.join(' ')}`.toLowerCase().includes(guideQuery.trim().toLowerCase()))
+  );
   useEffect(() => { void load(); }, [load]);
   const refresh = async () => { await load(); onChanged(); };
 
@@ -158,7 +263,7 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
           <h1 className="text-2xl font-semibold text-on-surface">Companies</h1>
           <p className="mt-0.5 text-sm text-on-surface-variant">Track every placement drive: deadlines, rounds, results and the questions they ask.</p>
         </div>
-        <button type="button" className={showAdd ? ghostBtnCls : btnCls} onClick={() => setShowAdd((v) => !v)}>
+        <button type="button" className={showAdd ? ghostBtnCls : btnCls} onClick={() => { setShowAdd((v) => !v); setTab('mine'); setTabChosen(true); }}>
           {showAdd ? <><X className="h-3.5 w-3.5" /> Close</> : <><Plus className="h-3.5 w-3.5" /> Add company</>}
         </button>
       </header>
@@ -172,7 +277,47 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
         <Kpi label="Rejected" value={st?.rejected ?? 0} />
       </KpiGrid>
 
-      {showAdd && (
+      <div className="flex gap-1 border-b border-outline-variant" role="tablist">
+        {([['mine', `My companies (${data?.companies.length ?? 0})`], ['guides', `Company guides (${COMPANY_GUIDES.length})`]] as const).map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => { setTab(k); setTabChosen(true); }}
+            className={`relative px-3 py-2 text-sm transition ${tab === k ? 'font-medium text-on-surface' : 'text-on-surface-variant hover:text-on-surface'}`}>
+            {label}
+            {tab === k && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" />}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'guides' && (
+        <section aria-label="Company guides" className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative min-w-[220px] flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-outline" />
+              <input className={`${inputCls} w-full pl-8`} placeholder="Search a company, role or skill" value={guideQuery} onChange={(e) => setGuideQuery(e.target.value)} />
+            </div>
+            {(['all', 'service', 'product'] as const).map((k) => (
+              <button key={k} type="button" onClick={() => setGuideType(k)}
+                className={`rounded-full px-3 py-1 text-xs transition ${guideType === k ? 'bg-primary font-medium text-surface' : 'bg-surface-low text-on-surface-variant hover:text-on-surface'}`}>
+                {k === 'all' ? 'All' : k === 'service' ? 'Service companies' : 'Product companies'}
+              </button>
+            ))}
+          </div>
+          <p className="text-[11px] leading-relaxed text-outline">
+            Typical fresher hiring in India, based on recent seasons. Companies change their tests, roles and cut-offs every year,
+            so always confirm on the official careers page and read recent interview experiences before a drive.
+          </p>
+          {guides.length === 0 ? (
+            <Empty>No guide matches that search. You can still add any company in My companies.</Empty>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {guides.map((g) => (
+                <GuideCard key={g.id} guide={g} tracked={trackedNames.has(g.id)} onTrack={() => void trackGuide(g)} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'mine' && showAdd && (
         <form onSubmit={add} className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-low p-3">
           <input className={`${inputCls} w-48`} placeholder="Company name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} />
           <input className={`${inputCls} w-44`} placeholder="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} maxLength={100} />
@@ -191,6 +336,7 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
         </form>
       )}
 
+      {tab === 'mine' && (<>
       <div className="flex flex-wrap gap-1.5">
         {([['all', 'All'], ...STATUSES] as Array<[CompanyStatus | 'all', string]>).map(([k, label]) => {
           const n = k === 'all' ? data?.companies.length ?? 0 : counts.get(k) ?? 0;
@@ -208,7 +354,7 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
         <Empty>
           {data?.companies.length
             ? 'No companies in this stage.'
-            : 'No companies yet. Add each company as soon as its drive is announced: deadline, package, and then update the stage after every round.'}
+            : 'No companies yet. Open Company guides to see what TCS, Infosys, Zoho, Amazon and others expect, and track them in one click, or use Add company for any other drive.'}
         </Empty>
       ) : (
         <div className="overflow-x-auto rounded-xl">
@@ -266,6 +412,7 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
                       <td colSpan={7} className="px-3 pb-4 pt-2">
                         <div className="grid gap-4 rounded-xl border border-outline-variant bg-surface p-4 lg:grid-cols-[320px_1fr]">
                           <div className="space-y-2 text-xs">
+                            {findGuide(c.name) && <GuideSummary guide={findGuide(c.name)!} />}
                             <label className="block text-outline">Apply link
                               <input className={`${inputCls} mt-1 w-full`} defaultValue={c.applyLink} placeholder="https://..." maxLength={500}
                                 onBlur={(e) => { if (e.target.value !== c.applyLink) void patch(c.id, { applyLink: e.target.value }); }} />
@@ -293,6 +440,7 @@ export function CompaniesPage({ onNotify, onChanged }: PageProps) {
           </table>
         </div>
       )}
+      </>)}
     </div>
   );
 }

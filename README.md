@@ -19,7 +19,7 @@ It is built for CSE students preparing for campus placements, and is shared so c
 | **Revision Tracker** | Spaced revision at **Day 2, 7, 15 and 30** for every DSA problem and core topic you complete. |
 | **Study Calendar** | Month and week views of study time, tasks, DSA, revisions and college deadlines, with monthly goal progress. |
 | **College Work** | Assignments, lab records, exams and class study for your semester, with due and overdue tracking. |
-| **Companies** | Every placement drive: package, deadline, next round date and stage (applied → online test → interview → HR → offer), plus a bank of interview questions per company and round. Deadlines and rounds show on the calendar. |
+| **Companies** | Every placement drive: package, deadline, next round date and stage (applied → online test → interview → HR → offer), plus a bank of interview questions per company and round. Deadlines and rounds show on the calendar. Built-in **company guides** (TCS, Infosys, Wipro, HCLTech, Accenture, Cognizant, Capgemini, Tech Mahindra, LTIMindtree, Zoho, Freshworks, Amazon, Microsoft) describe the usual roles, rounds, focus areas and how to prepare, and can be tracked in one click. |
 | **Analytics** | 30-day and weekly study time, time by subject, subject progress, DSA by difficulty and topic. |
 | **Settings** | Daily goals, automatic and manual backups, export and import of your data. |
 
