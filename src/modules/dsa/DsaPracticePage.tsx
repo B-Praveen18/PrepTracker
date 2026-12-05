@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ExternalLink, Plus, Trash2 } from 'lucide-react';
 import {
   Bar, ConfirmButton, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, inputCls, unwrap, type PageProps,
@@ -8,12 +8,38 @@ import type { DsaDifficulty, DsaFilter, DsaListResult, DsaProblemRecord, DsaStat
 const STATUSES: DsaStatus[] = ['todo', 'attempted', 'solved', 'revisit'];
 const STATUS_LABEL: Record<DsaStatus, string> = { todo: 'To do', attempted: 'Attempted', solved: 'Solved', revisit: 'Revisit' };
 const DIFF_TONE = { Easy: 'success', Medium: 'warn', Hard: 'error' } as const;
+const DIFF_RANK: Record<DsaDifficulty, number> = { Easy: 0, Medium: 1, Hard: 2 };
+const STATUS_RANK: Record<DsaStatus, number> = { todo: 0, attempted: 1, revisit: 2, solved: 3 };
+
+type SortKey = 'easy-first' | 'hard-first' | 'topic' | 'status' | 'newest';
+const SORTS: Array<[SortKey, string]> = [
+  ['easy-first', 'Easiest first'],
+  ['hard-first', 'Hardest first'],
+  ['topic', 'By topic'],
+  ['status', 'Unsolved first'],
+  ['newest', 'Recently added'],
+];
+
+/** Sorts a copy of the list. Ties keep the built-in learning order (lower id first). */
+function sortProblems(list: DsaProblemRecord[], key: SortKey): DsaProblemRecord[] {
+  const byId = (a: DsaProblemRecord, b: DsaProblemRecord) => a.id - b.id;
+  const cmp: Record<SortKey, (a: DsaProblemRecord, b: DsaProblemRecord) => number> = {
+    'easy-first': (a, b) => DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || byId(a, b),
+    'hard-first': (a, b) => DIFF_RANK[b.difficulty] - DIFF_RANK[a.difficulty] || byId(a, b),
+    topic: (a, b) => a.topic.localeCompare(b.topic) || DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || byId(a, b),
+    status: (a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || DIFF_RANK[a.difficulty] - DIFF_RANK[b.difficulty] || byId(a, b),
+    newest: (a, b) => b.id - a.id,
+  };
+  return [...list].sort(cmp[key]);
+}
 
 export function DsaPracticePage({ onNotify, onChanged }: PageProps) {
   const [data, setData] = useState<DsaListResult | null>(null);
   const [filter, setFilter] = useState<DsaFilter>({});
   const [form, setForm] = useState({ title: '', topic: '', difficulty: 'Medium' as DsaDifficulty, platform: 'LeetCode', pattern: '', referenceLink: '' });
   const [openNotes, setOpenNotes] = useState<number | null>(null);
+  const [sort, setSort] = useState<SortKey>('easy-first');
+  const problems = useMemo(() => sortProblems(data?.problems ?? [], sort), [data, sort]);
 
   const load = useCallback(async () => {
     const res = await unwrap(window.preptrack.dsa.list(filter), onNotify);
@@ -92,6 +118,9 @@ export function DsaPracticePage({ onNotify, onChanged }: PageProps) {
             <option value="">All statuses</option>
             {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
+          <select className={inputCls} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} aria-label="Sort problems">
+            {SORTS.map(([k, label]) => <option key={k} value={k}>Sort: {label}</option>)}
+          </select>
         </div>
 
         {!data || data.problems.length === 0 ? (
@@ -103,7 +132,7 @@ export function DsaPracticePage({ onNotify, onChanged }: PageProps) {
                 <tr><th className="py-2 pr-3">Problem</th><th className="pr-3">Topic</th><th className="pr-3">Difficulty</th><th className="pr-3">Status</th><th className="pr-3">Solved</th><th /></tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
-                {data.problems.map((p) => (
+                {problems.map((p) => (
                   <Fragment key={p.id}>
                     <tr>
                       <td className="py-2 pr-3">

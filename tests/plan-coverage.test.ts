@@ -8,7 +8,7 @@ import { runMigrations } from '../electron/database/migrator';
 import { DailyService } from '../electron/services/dailyService';
 import { addDays, todayStr } from '../electron/services/dates';
 import { DsaService } from '../electron/services/dsaService';
-import { PlanService, selectDsa, selectTopics } from '../electron/services/planService';
+import { PlanService, selectDsa, selectDsaForDays, selectTopics } from '../electron/services/planService';
 import { SubjectService } from '../electron/services/subjectService';
 
 const coreSubjects = STARTER_SUBJECTS.filter((s) => s.queue === 'core');
@@ -21,6 +21,20 @@ describe('starter plan coverage', () => {
     manager.getDb().prepare(`SELECT title, module, topic_id, dsa_problem_id, task_date FROM DailyTasks ORDER BY task_date, id`).all() as Array<{
       title: string; module: string; topic_id: number | null; dsa_problem_id: number | null; task_date: string;
     }>;
+
+  /** Every day has 1 or 2 DSA problems, and 2 only when both are quick (fundamentals or Easy). */
+  const expectDsaDays = (days: number) => {
+    for (let d = 0; d < days; d++) {
+      const rows = manager.getDb()
+        .prepare(`SELECT p.title, p.difficulty FROM DailyTasks t JOIN DSAProblems p ON p.id = t.dsa_problem_id WHERE t.task_date = ?`)
+        .all(addDays(todayStr(), d)) as Array<{ title: string; difficulty: string }>;
+      expect(rows.length, `day ${d}`).toBeGreaterThanOrEqual(1);
+      expect(rows.length, `day ${d}`).toBeLessThanOrEqual(2);
+      if (rows.length === 2) {
+        for (const x of rows) expect(DSA_BASICS_TITLES.has(x.title) || x.difficulty === 'Easy', x.title).toBe(true);
+      }
+    }
+  };
 
   beforeEach(async () => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), 'preptrack-cov-'));
@@ -48,8 +62,9 @@ describe('starter plan coverage', () => {
     const t = tasks();
     const db = manager.getDb();
 
-    // DSA: one per day, and every topic in the bank appears at least once.
-    expect(r.coverage.dsa.planned).toBe(90);
+    // DSA: quick problems two a day, so a 90-day plan holds well over 90 problems, and every topic appears.
+    expect(r.coverage.dsa.planned).toBeGreaterThan(110);
+    expectDsaDays(90);
     const plannedProblems = db
       .prepare(`SELECT p.topic, p.difficulty, p.title FROM DailyTasks d JOIN DSAProblems p ON p.id = d.dsa_problem_id ORDER BY d.task_date`)
       .all() as Array<{ topic: string; difficulty: string; title: string }>;
@@ -90,7 +105,9 @@ describe('starter plan coverage', () => {
 
   it('a 30-day plan takes the most important items and spreads them across subjects', () => {
     const r = new PlanService(manager).loadStarter(30, todayStr());
-    expect(r.coverage.dsa.planned).toBe(30);
+    // 30 days of quick problems at two a day: all fundamentals plus most Easy problems.
+    expect(r.coverage.dsa.planned).toBeGreaterThanOrEqual(55);
+    expectDsaDays(30);
     const db = manager.getDb();
     const coreRows = db
       .prepare(`SELECT s.name, t.priority FROM DailyTasks d JOIN Topics t ON t.id = d.topic_id JOIN Subjects s ON s.id = t.subject_id
@@ -99,11 +116,6 @@ describe('starter plan coverage', () => {
     expect(coreRows.length).toBe(r.coverage.core.planned);
     expect(coreRows.every((x) => x.priority === 'high')).toBe(true);
     for (const s of coreSubjects) expect(coreRows.filter((x) => x.name === s.name).length, s.name).toBeGreaterThanOrEqual(7);
-    // Every day has exactly one DSA problem.
-    for (let d = 0; d < 30; d++) {
-      const n = db.prepare(`SELECT COUNT(*) c FROM DailyTasks WHERE task_date = ? AND dsa_problem_id IS NOT NULL`).get(addDays(todayStr(), d)) as { c: number };
-      expect(n.c).toBe(1);
-    }
   });
 
   it('extending a plan continues with new items and never repeats finished ones', () => {
@@ -155,5 +167,9 @@ describe('starter plan coverage', () => {
       { id: 3, title: 'x3', topic: 'B', difficulty: 'Medium' },
     ];
     expect(selectDsa(q, 2).map((x) => x.id)).toEqual([1, 3]);
+    // Quick problems pair up, so 2 days hold 4 Easy problems but only 2 Medium ones.
+    const easy = [1, 2, 3, 4, 5].map((i) => ({ id: i, title: `e${i}`, topic: 'A', difficulty: 'Easy' }));
+    expect(selectDsaForDays(easy, 2).length).toBe(4);
+    expect(selectDsaForDays(q, 2).length).toBe(2);
   });
 });

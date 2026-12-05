@@ -13,6 +13,10 @@ import { SettingsService } from './settingsService';
 
 /** Weekly mock tests start once this many DSA problems are done or planned. */
 const MOCK_AFTER_PROBLEMS = 25;
+/** Fundamentals and Easy problems are quick, so the plan gives two of them per day; Medium/Hard get a day each. */
+const isQuick = (p: { title: string; difficulty: string }) => DSA_BASICS_TITLES.has(p.title) || p.difficulty === 'Easy';
+const dsaMinutes = (p: { title: string; difficulty: string }) => (isQuick(p) ? 25 : p.difficulty === 'Hard' ? 60 : 40);
+
 /** Core concepts per day: 1 on weekdays, 2 on Saturday so a 90-day plan has room for every important topic. */
 const coreSlotsFor = (weekday: number) => (weekday === 6 ? 2 : 1);
 
@@ -98,6 +102,34 @@ export function selectDsa<T extends DsaItem>(queue: T[], slots: number): T[] {
   return queue.filter((p) => chosen.has(p));
 }
 
+/** Days needed to work through `list` when quick problems are done two a day. */
+function daysNeeded(list: Array<{ title: string; difficulty: string }>): number {
+  let days = 0;
+  for (let i = 0; i < list.length; days++) i += isQuick(list[i]) && list[i + 1] && isQuick(list[i + 1]) ? 2 : 1;
+  return days;
+}
+
+/** Like selectDsa, but sized so the picks fill `days` days with quick problems paired up. */
+export function selectDsaForDays<T extends DsaItem>(queue: T[], days: number): T[] {
+  let slots = days;
+  let picked = selectDsa(queue, slots);
+  for (let i = 0; i < 10; i++) {
+    const spare = days - daysNeeded(picked);
+    if (spare <= 0 || picked.length >= queue.length) break;
+    slots += spare;
+    picked = selectDsa(queue, slots);
+  }
+  // Fill any half-empty last day, one problem at a time while it still fits.
+  while (picked.length < queue.length) {
+    const next = selectDsa(queue, picked.length + 1);
+    if (daysNeeded(next) > days) break;
+    picked = next;
+  }
+  // Never overshoot: trim from the end if an adjustment added too much.
+  while (picked.length && daysNeeded(picked) > days) picked = picked.slice(0, -1);
+  return picked;
+}
+
 const emptyCoverage = (): PlanCoverage => ({
   dsa: { planned: 0, done: 0, total: 0 },
   core: { planned: 0, done: 0, total: 0 },
@@ -114,7 +146,7 @@ const QUEUE_COVERAGE_KEY: Record<PlanQueue, keyof PlanCoverage> = {
 /**
  * Loads the built-in starter content and (re)builds the daily plan from `startDate`.
  *
- * Every day:  1 DSA problem, 1 core concept (OOP/DBMS/OS/CN rotating; 2 on Saturday), 1 aptitude topic,
+ * Every day:  DSA (2 quick fundamentals/Easy problems, or 1 Medium/Hard), 1 core concept (OOP/DBMS/OS/CN rotating; 2 on Saturday), 1 aptitude topic,
  *             30 min revision.
  * Tue/Thu:    SQL practice.   Saturday: catch-up for the first ~25 problems, then a timed mock.
  * Sunday:     project/resume work, HR/communication, weekly review.
@@ -244,7 +276,7 @@ export class PlanService {
       });
 
       // Choose what fits: most important first, spread across topics.
-      const dsa = selectDsa(dsaQueue, daysInfo.reduce((n, x) => n + x.dsaSlots, 0));
+      const dsa = selectDsaForDays(dsaQueue, daysInfo.reduce((n, x) => n + x.dsaSlots, 0));
       const core = selectTopics(byQueue.get('core') ?? [], daysInfo.reduce((n, x) => n + x.coreSlots, 0));
       const queue = (q: PlanQueue) => interleave(byQueue.get(q) ?? []);
       const apt = queue('aptitude');
@@ -265,11 +297,15 @@ export class PlanService {
       for (const day of daysInfo) {
         const { date, weekday } = day;
 
-        for (let i = 0; i < day.dsaSlots; i++) {
-          const p = dsa[used.dsa];
-          if (!p) break;
-          used.dsa++;
-          add(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa', p.difficulty === 'Hard' ? 'high' : 'medium', p.difficulty === 'Hard' ? 60 : 40, undefined, p.id);
+        if (day.dsaSlots > 0 && dsa[used.dsa]) {
+          // Two quick (fundamental/Easy) problems in a day, otherwise one.
+          const first = dsa[used.dsa];
+          const second = dsa[used.dsa + 1];
+          const today = isQuick(first) && second && isQuick(second) ? [first, second] : [first];
+          for (const p of today) {
+            used.dsa++;
+            add(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa', p.difficulty === 'Hard' ? 'high' : 'medium', dsaMinutes(p), undefined, p.id);
+          }
         }
 
         for (let i = 0; i < day.coreSlots; i++) {

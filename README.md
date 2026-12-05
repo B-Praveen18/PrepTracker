@@ -26,7 +26,7 @@ It is built for CSE students preparing for campus placements, and is shared so c
 
 Click **Daily Tracker → Load starter plan** and pick a length (7 to 90 days). From today it plans, for every day:
 
-- **1 DSA problem**, ordered basics, then Easy, then Medium, then Hard
+- **DSA**: two quick problems a day while you are on fundamentals and Easy problems, then one Medium or Hard problem a day
 - **1 core concept**, rotating through OOP, DBMS, Operating Systems and Computer Networks
 - **1 aptitude topic** (Quant, Logical and Verbal in turn)
 - **30 minutes of revision** from the Revision Tracker
@@ -37,8 +37,8 @@ plus **SQL practice** on Tuesday and Thursday, a **catch-up / mock test** on Sat
 
 | Plan length | DSA (136 problems) | Core CS topics (115) | Aptitude, SQL, Projects, HR |
 | --- | --- | --- | --- |
-| 90 days | 90: all fundamentals and Easy problems, plus Medium problems from every topic (Graphs, DP, Trees, ...) | 103: every high- and medium-priority topic (Saturdays have a second concept) | all of them |
-| 30 days | 30: fundamentals plus Easy problems across topics | about 34: the high-priority topics, shared across OOP, DBMS, OS and CN | the first ones of each |
+| 90 days | 116: all fundamentals and Easy problems (two a day, since they are quick), then one Medium problem a day from every topic (Graphs, DP, Trees, ...) | 103: every high- and medium-priority topic (Saturdays have a second concept) | all of them |
+| 30 days | about 60: fundamentals and Easy problems, two a day | about 34: the high-priority topics, shared across OOP, DBMS, OS and CN | the first ones of each |
 
 After loading, the app shows exactly what your plan covers. Set the start date and length from the **Dashboard** (Your study plan) or the **Daily Tracker**.
 
