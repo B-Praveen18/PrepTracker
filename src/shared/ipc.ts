@@ -123,6 +123,9 @@ export interface AppSettings {
   dailyDsaGoal: number;
   autoBackupEnabled: boolean;
   autoBackupRetention: number;
+  /** Start date and length of the last starter plan the user loaded ('' / 0 when none). */
+  planStartDate: string;
+  planDays: number;
 }
 
 export type UpdateSettingsInput = Partial<AppSettings>;
@@ -390,6 +393,8 @@ export interface DailyDayResult {
   streak: number;
   dsaSolvedToday: number;
   revisionsDueToday: number;
+  /** Which day of the loaded starter plan this date is, or null if outside the plan. */
+  plan: { day: number; total: number; startDate: string } | null;
   subjects: Array<{ id: number; name: string }>;
 }
 
@@ -479,6 +484,7 @@ export interface LoadStarterPlanInput {
 }
 
 export interface LoadStarterPlanResult {
+  planDays: number;
   subjectsAdded: number;
   topicsAdded: number;
   problemsAdded: number;
@@ -560,6 +566,10 @@ export interface PreptrackApi {
   };
   analytics: {
     getSummary: () => Promise<IpcResult<AnalyticsSummary>>;
+  };
+  /** Only present in the browser build. */
+  web?: {
+    resetData: () => Promise<IpcResult<{ reset: true }>>;
   };
   settings: {
     getAll: () => Promise<IpcResult<AppSettings>>;

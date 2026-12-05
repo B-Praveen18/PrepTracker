@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dailyDsaGoal: 3,
   autoBackupEnabled: true,
   autoBackupRetention: 10,
+  planStartDate: '',
+  planDays: 0,
 };
 
 function parseSettingValue<T extends string | number | boolean>(
@@ -55,6 +57,8 @@ export class SettingsService {
         map.get('autoBackupRetention'),
         DEFAULT_SETTINGS.autoBackupRetention
       ),
+      planStartDate: parseSettingValue(map.get('planStartDate'), DEFAULT_SETTINGS.planStartDate),
+      planDays: parseSettingValue(map.get('planDays'), DEFAULT_SETTINGS.planDays),
     };
   }
 

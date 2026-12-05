@@ -7,6 +7,7 @@ import type {
   UpdateTaskInput,
 } from '../../src/shared/ipc';
 import { dbManager, type DatabaseManager } from '../database/connection';
+import { daysBetween } from './dates';
 import { DsaService } from './dsaService';
 import { SettingsService } from './settingsService';
 import { StatsService } from './statsService';
@@ -71,16 +72,19 @@ export class DailyService {
     const due = db
       .prepare(`SELECT COUNT(*) AS c FROM RevisionItems WHERE status = 'pending' AND due_date <= ?`)
       .get(date) as { c: number };
+    const cfg = this.settings.getAll();
+    const planDay = cfg.planStartDate ? daysBetween(cfg.planStartDate, date) + 1 : 0;
     const subjects = db.prepare(`SELECT id, name FROM Subjects ORDER BY name`).all() as Array<{ id: number; name: string }>;
     return {
       date,
       tasks,
       sessions,
       totalMinutes: minutes,
-      goalMinutes: this.settings.getAll().dailyStudyGoalMinutes,
+      goalMinutes: cfg.dailyStudyGoalMinutes,
       streak: this.stats.streak().current,
       dsaSolvedToday: solved.c,
       revisionsDueToday: due.c,
+      plan: planDay >= 1 && planDay <= cfg.planDays ? { day: planDay, total: cfg.planDays, startDate: cfg.planStartDate } : null,
       subjects,
     };
   }

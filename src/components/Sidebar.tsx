@@ -7,18 +7,23 @@ interface SidebarProps {
   activeModule: ModuleId;
   onSelectModule: (id: ModuleId) => void;
   appInfo: AppInfo | null;
+  /** Mobile drawer state; on large screens the sidebar is always visible. */
+  mobileOpen?: boolean;
 }
 
-export function Sidebar({ activeModule, onSelectModule, appInfo }: SidebarProps) {
+export function Sidebar({ activeModule, onSelectModule, appInfo, mobileOpen = false }: SidebarProps) {
+  const isWeb = appInfo?.platform === 'web';
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900/80">
+    <aside
+      className={`${mobileOpen ? 'fixed inset-y-0 left-0 z-40 flex' : 'hidden'} h-full w-64 shrink-0 flex-col border-r border-slate-800 bg-slate-900 lg:static lg:z-auto lg:flex lg:bg-slate-900/80`}
+    >
       <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
         <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
           <span className="text-base font-bold tracking-tight">P✓</span>
         </div>
         <div>
           <div className="text-sm font-semibold tracking-tight text-white">PrepTrack</div>
-          <div className="text-xs text-slate-400">Offline Desktop v{appInfo?.appVersion ?? '0.1.0'}</div>
+          <div className="text-xs text-slate-400">{isWeb ? 'Web' : 'Offline Desktop'} v{appInfo?.appVersion ?? '0.1.0'}</div>
         </div>
       </div>
 
@@ -51,7 +56,7 @@ export function Sidebar({ activeModule, onSelectModule, appInfo }: SidebarProps)
       <div className="space-y-2 border-t border-slate-800 p-4 text-xs">
         <div className="flex items-center gap-2 text-emerald-300">
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>100% Offline • Context Isolated</span>
+          <span>{isWeb ? 'No login • Saved in this browser' : '100% Offline • Context Isolated'}</span>
         </div>
         <div className="flex items-center gap-2 text-slate-400">
           <Database className="h-4 w-4 shrink-0 text-slate-400" />

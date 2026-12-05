@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { ConfirmButton } from '../../components/ui';
 import {
   ArchiveRestore,
   Download,
@@ -25,6 +26,8 @@ interface SettingsPageProps {
   onExportBackup: () => Promise<void>;
   onImportBackup: () => Promise<void>;
   onOpenBackupsFolder: () => Promise<void>;
+  /** Browser build only. */
+  onResetData?: () => Promise<void>;
   isBusy: boolean;
 }
 
@@ -44,8 +47,10 @@ export function SettingsPage({
   onExportBackup,
   onImportBackup,
   onOpenBackupsFolder,
+  onResetData,
   isBusy,
 }: SettingsPageProps) {
+  const isWeb = appInfo?.platform === 'web';
   const [profileName, setProfileName] = useState('Candidate');
   const [targetRole, setTargetRole] = useState('Software Engineer');
   const [targetDate, setTargetDate] = useState('');
@@ -199,12 +204,21 @@ export function SettingsPage({
             <h2 className="text-base font-semibold text-white">
               Local Database Backup &amp; Restore
             </h2>
-            <p className="text-xs text-slate-400">
-              Backups use SQLite&apos;s online backup API and live in{' '}
-              <code className="text-slate-300">{appInfo?.backupsDir ?? 'userData/backups'}</code>.
-            </p>
+            {isWeb ? (
+              <p className="text-xs text-slate-400">
+                Your data lives <strong className="text-slate-200">only in this browser</strong>. Clearing site data erases
+                it, and it does not sync to other devices. Download a backup file now and then, and use Import to restore
+                it here or on another device.
+              </p>
+            ) : (
+              <p className="text-xs text-slate-400">
+                Backups use SQLite&apos;s online backup API and live in{' '}
+                <code className="text-slate-300">{appInfo?.backupsDir ?? 'userData/backups'}</code>.
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
+            {!isWeb && (
             <button
               type="button"
               onClick={() => void onOpenBackupsFolder()}
@@ -213,6 +227,7 @@ export function SettingsPage({
               <FolderOpen className="h-3.5 w-3.5" />
               Open Folder
             </button>
+            )}
             <button
               type="button"
               disabled={isBusy}
@@ -257,6 +272,20 @@ export function SettingsPage({
           </button>
         </div>
 
+        {onResetData && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-500/30 bg-rose-500/5 p-3 text-xs text-slate-300">
+            <span>Start over: erase everything you entered in this browser and restore the starter content.</span>
+            <ConfirmButton
+              className="rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-500/10"
+              confirmText="Click again to erase my data"
+              onConfirm={() => void onResetData()}
+            >
+              Reset my data
+            </ConfirmButton>
+          </div>
+        )}
+
+        {!isWeb && (
         <div className="overflow-hidden rounded-lg border border-slate-800">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-950 text-slate-400">
@@ -331,6 +360,7 @@ export function SettingsPage({
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

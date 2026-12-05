@@ -35,6 +35,7 @@ export function App() {
   const [backups, setBackups] = useState<BackupEntry[]>([]);
   const [isBusy, setIsBusy] = useState(false);
   const [banner, setBanner] = useState<BannerMessage | null>(null);
+  const [navOpen, setNavOpen] = useState(false);
 
   const notify = useCallback(
     (kind: 'success' | 'error', text: string) => setBanner({ kind, text }),
@@ -156,6 +157,21 @@ export function App() {
     }
   };
 
+  const handleResetData = async () => {
+    setIsBusy(true);
+    try {
+      const res = await window.preptrack.web?.resetData();
+      if (res && !res.ok) {
+        setBanner({ kind: 'error', text: res.error.message });
+        return;
+      }
+      setBanner({ kind: 'success', text: 'Your data was reset. The starter subjects and DSA problems are back; load the starter plan again to schedule days.' });
+      await loadAll();
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
   const handleExportBackup = async () => {
     setIsBusy(true);
     try {
@@ -218,10 +234,17 @@ export function App() {
 
   return (
     <div className="flex h-full bg-slate-950 text-slate-100">
+      {navOpen && (
+        <div className="fixed inset-0 z-30 bg-black/60 lg:hidden" onClick={() => setNavOpen(false)} aria-hidden="true" />
+      )}
       <Sidebar
         activeModule={activeModule}
-        onSelectModule={setActiveModule}
+        onSelectModule={(id) => {
+          setActiveModule(id);
+          setNavOpen(false);
+        }}
         appInfo={appInfo}
+        mobileOpen={navOpen}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -230,9 +253,11 @@ export function App() {
           onQuickBackup={() => handleCreateBackup('quick')}
           onRefresh={loadAll}
           isBusy={isBusy}
+          isWeb={appInfo?.platform === 'web'}
+          onMenu={() => setNavOpen(true)}
         />
 
-        <main className="flex-1 overflow-y-auto p-6">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           {banner && (
             <div
               className={`mb-5 flex items-center justify-between rounded-xl border px-4 py-3 text-xs ${
@@ -283,6 +308,7 @@ export function App() {
               onRestoreBackup={handleRestoreBackup}
               onExportBackup={handleExportBackup}
               onImportBackup={handleImportBackup}
+              onResetData={window.preptrack.web ? handleResetData : undefined}
               onOpenBackupsFolder={async () => {
                 await window.preptrack.app.openBackupsFolder();
               }}

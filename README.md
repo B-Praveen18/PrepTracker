@@ -1,8 +1,8 @@
 # PrepTrack
 
-**PrepTrack is a free, offline desktop app that helps engineering students prepare for campus placements.**
-It runs on your own computer, stores everything in a local database, needs no account and no internet,
-and comes with a ready-made day-by-day study plan so you always know what to do today.
+**PrepTrack is a free app that helps engineering students prepare for campus placements.**
+Use it as a **website** (nothing to install, no login) or as an **offline desktop app**. Everything is stored
+on your own device, and it comes with a ready-made day-by-day study plan so you always know what to do today.
 
 It is built for CSE students preparing for campus placements, and is shared so classmates can follow the same plan and study alongside each other.
 
@@ -39,7 +39,17 @@ The plan content (problems, subjects, topics, schedule rules) lives in [`electro
 
 ---
 
-## Quick start
+## Use it online (no install, no login)
+
+Open the website, and the built-in subjects, topics and about 135 DSA problems are already there.
+Go to **Daily Tracker**, choose a **start date** and length, and click **Load starter plan** (twice, to confirm).
+
+- Your progress is saved **in your own browser**. Nobody else can see it, and you can add, edit or delete anything.
+- It does not sync between devices. Use **Settings → Export** to download a backup file, and **Import** to restore it elsewhere.
+- Clearing your browser's site data erases your progress, so export a backup now and then.
+- The plan starts on the date *you* pick, so you can begin whenever you like. Reloading the plan later rebuilds only your unfinished tasks.
+
+## Quick start (desktop app / developers)
 
 You need [Node.js](https://nodejs.org) 20 or newer and Git. Windows is the tested platform.
 
@@ -60,7 +70,10 @@ Then, in the app:
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the app in development mode |
+| `npm run dev` | Start the desktop app in development mode |
+| `npm run dev:web` | Start the website version locally (http://localhost:5174) |
+| `npm run build:web` | Build the website into `dist-web/` |
+| `npm run preview:web` | Preview the built website locally |
 | `npm test` | Run the automated tests |
 | `npm run typecheck` | Type-check the renderer and the Electron code |
 | `npm run build` | Production build |
@@ -73,27 +86,40 @@ Then, in the app:
 
 ## Your data and privacy
 
-- Everything is stored **locally** in a SQLite file at `%APPDATA%\preptrack\data\preptrack.db` (Windows). Nothing is sent anywhere.
+- **Desktop app:** everything is stored **locally** in a SQLite file at `%APPDATA%\preptrack\data\preptrack.db` (Windows). Nothing is sent anywhere.
+- **Website:** the same SQLite runs inside your browser (WebAssembly) and is saved in that browser's storage. There is no server and no database in the cloud, so nothing about you is collected.
 - **Your progress is never uploaded to this repository.** Each person starts clean and gets the shared starter plan; their own ticks, notes and college work stay on their computer.
 - Settings has **automatic daily backups**, manual backups, and export / import of the database file.
 
 ---
+
+## Deploying the website (free)
+
+The website is a static site (`dist-web/`), so any static host works. There is no backend, database or secret key to set up.
+
+**Vercel** (recommended): sign in at vercel.com with GitHub, click **Add New → Project**, import this repository and click **Deploy**.
+[`vercel.json`](vercel.json) already holds the install and build settings and the security headers.
+
+**GitHub Pages:** in the repository go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) then builds and publishes the site on every push to `main`
+(at `https://<your-username>.github.io/PrepTracker/`).
 
 ## How it works
 
 - **Revisions are stored, not just displayed.** When you solve a problem or complete a topic, four revision rows (Day 2, 7, 15, 30) are written to SQLite with their due dates. Each revision has its own status, so completing the original never completes the future revisions.
 - **One source of truth.** The Study Calendar and Analytics read the same tables as the trackers and keep no records of their own.
 - **Practice subjects are not revised.** Aptitude, SQL drills, projects and HR are improved by doing, so only DSA and core CS topics get spaced revisions.
-- **Safe database upgrades.** Schema changes are numbered migrations; a backup is taken automatically before any migration runs.
+- **Safe database upgrades.** Schema changes are numbered migrations; the desktop app takes a backup automatically before any migration runs.
+- **One codebase, two targets.** The services, SQL and request handlers in `electron/` are shared. The desktop app runs them on `better-sqlite3`; the website swaps in `sql.js` (SQLite compiled to WebAssembly) through a small adapter in `web/`.
 
 ---
 
 ## Tech stack
 
 - **Electron** desktop shell (context isolation on, Node integration off, sandboxed, strict offline CSP)
-- **React 19** + **TypeScript** + **Vite** for the interface
+- **React 19** + **TypeScript** + **Vite** for the interface (one UI for both desktop and web)
 - **Tailwind CSS 4** with the design tokens from the project's Stitch design system (fonts are bundled, so it works offline)
-- **SQLite** through `better-sqlite3`, running only in the main process
+- **SQLite**: `better-sqlite3` in the desktop main process, `sql.js` (WebAssembly) in the browser
 - **Vitest** for tests, **electron-builder** for the Windows installer
 
 ---
@@ -121,11 +147,17 @@ PrepTracker/
 │   │   ├── statsService.ts       # Calendar and analytics aggregates
 │   │   ├── planService.ts        # Builds the starter plan from the dataset
 │   │   ├── dashboardService.ts, settingsService.ts, backupService.ts, dates.ts
-│   └── ipc/                      # Validated IPC handlers (every input is checked)
-│       ├── index.ts, schema.ts, validators.ts
-│       └── subjectHandlers.ts, moduleHandlers.ts, dashboardHandlers.ts,
-│           settingsHandlers.ts, backupHandlers.ts, appHandlers.ts
-├── src/                          # Renderer (React UI)
+│   └── ipc/                      # Validated request handlers (every input is checked)
+│       ├── routes.ts             # All data channels as plain functions, shared by desktop and web
+│       ├── index.ts              # Mounts the routes on Electron IPC
+│       └── schema.ts, validators.ts, backupHandlers.ts, appHandlers.ts
+├── web/                          # Website build (browser)
+│   ├── bridge.ts                 # Replaces the Electron preload: starts the in-browser database, exposes window.preptrack
+│   ├── sqljsDb.ts                # Makes sql.js look like better-sqlite3 so the shared services run unchanged
+│   ├── connection.ts, logger.ts  # Browser versions of electron/database/connection.ts and electron/logger.ts
+│   ├── storage.ts                # Saves the database in the browser (IndexedDB)
+│   └── index.html, main.tsx, web.css
+├── src/                          # Renderer (React UI), shared by desktop and web
 │   ├── App.tsx, main.tsx, index.css   # Shell and the design-system theme
 │   ├── components/               # Sidebar, TopBar, shared UI pieces
 │   ├── lib/format.ts             # Date and duration formatting
@@ -140,19 +172,22 @@ PrepTracker/
 ├── build/                        # App icons
 ├── stitch_preptrack_placement_workspace/   # Design reference exported from Stitch
 ├── electron-builder.yml          # Windows installer settings
+├── vite.config.mts, vite.web.config.mts   # Desktop and website builds
+├── vercel.json                   # Vercel settings and security headers
+├── .github/workflows/pages.yml   # Optional GitHub Pages deployment
 └── package.json
 ```
 
 ### How a click travels through the app
 
 ```
-React screen  →  window.preptrack.<module>.<action>()      (preload bridge)
-              →  IPC handler: validates the input           (electron/ipc)
+React screen  →  window.preptrack.<module>.<action>()      (desktop: preload bridge, web: web/bridge.ts)
+              →  route: validates the input                  (electron/ipc/routes.ts)
               →  service: runs the logic and SQL             (electron/services)
-              →  SQLite file on your computer
+              →  SQLite (a file on your computer, or inside your browser)
 ```
 
-The UI never touches the database or Node directly; it can only call the validated actions listed in `src/shared/ipc.ts`.
+The UI never touches the database directly; it can only call the validated actions listed in `src/shared/ipc.ts`.
 
 ---
 
@@ -160,7 +195,7 @@ The UI never touches the database or Node directly; it can only call the validat
 
 - To change the study plan, edit `electron/data/starterPlan.ts`, run `npm test`, and reload the plan in the app.
 - To add a database table, add a new numbered file in `electron/database/migrations/` and register it in `index.ts`.
-- Please keep the app fully offline: no analytics, no external network calls.
+- Please keep the app private: no analytics and no external network calls.
 
 ---
 

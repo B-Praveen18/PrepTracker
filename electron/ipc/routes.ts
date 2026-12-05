@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron';
 import type {
   CreateCollegeInput,
   CreateDsaInput,
@@ -13,13 +12,24 @@ import type {
 } from '../../src/shared/ipc';
 import { IPC_CHANNELS as C } from '../../src/shared/ipc';
 import { collegeService } from '../services/collegeService';
+import { dashboardService } from '../services/dashboardService';
 import { dailyService } from '../services/dailyService';
 import { planService } from '../services/planService';
 import { dsaService } from '../services/dsaService';
+import { settingsService } from '../services/settingsService';
+import { subjectService } from '../services/subjectService';
 import { revisionService } from '../services/revisionService';
 import { statsService } from '../services/statsService';
 import { date, id, int, oneOf, parse, parseOptional, str } from './schema';
-import { validatePositiveIntId, wrapIpcHandler } from './validators';
+import {
+  validateCreateSubjectInput,
+  validateCreateTopicInput,
+  validateDailyCheckInInput,
+  validatePositiveIntId,
+  validateUpdateSettingsInput,
+  validateUpdateSubjectInput,
+  validateUpdateTopicInput,
+} from './validators';
 
 const DIFF = ['Easy', 'Medium', 'Hard'] as const;
 const DSA_STATUS = ['todo', 'attempted', 'solved', 'revisit'] as const;
@@ -37,11 +47,35 @@ const dsaFields = {
   notes: str(4000),
 };
 
-function handle<R>(channel: string, fn: (arg: unknown) => R): void {
-  ipcMain.handle(channel, (_e, arg: unknown) => wrapIpcHandler(channel, () => fn(arg)));
-}
+export type Route = (arg: unknown) => unknown;
 
-export function registerModuleHandlers(): void {
+/**
+ * Every data channel the UI can call, as plain functions (validate input, then call a service).
+ * The desktop app mounts these on Electron IPC; the browser build calls them directly.
+ */
+export function buildRoutes(): Record<string, Route> {
+  const routes: Record<string, Route> = {};
+  const handle = <R>(channel: string, fn: (arg: unknown) => R): void => {
+    routes[channel] = fn;
+  };
+
+  // Dashboard & settings
+  handle(C.DASHBOARD_GET_SUMMARY, () => dashboardService.getSummary());
+  handle(C.DASHBOARD_SAVE_CHECKIN, (p) => dashboardService.saveDailyCheckIn(validateDailyCheckInInput(p)));
+  handle(C.SETTINGS_GET_ALL, () => settingsService.getAll());
+  handle(C.SETTINGS_UPDATE, (p) => settingsService.update(validateUpdateSettingsInput(p)));
+
+  // Subjects & topics
+  handle(C.SUBJECTS_LIST, () => subjectService.list());
+  handle(C.SUBJECTS_CREATE, (p) => subjectService.create(validateCreateSubjectInput(p)));
+  handle(C.SUBJECTS_UPDATE, (p) => subjectService.update(validateUpdateSubjectInput(p)));
+  handle(C.SUBJECTS_DELETE, (p) => subjectService.delete(validatePositiveIntId(p)));
+  handle(C.SUBJECTS_CLEAR_TEST_RECORDS, () => subjectService.clearTestRecords());
+  handle(C.TOPICS_LIST, (p) => subjectService.listTopics(validatePositiveIntId(p)));
+  handle(C.TOPICS_CREATE, (p) => subjectService.createTopic(validateCreateTopicInput(p)));
+  handle(C.TOPICS_UPDATE, (p) => subjectService.updateTopic(validateUpdateTopicInput(p)));
+  handle(C.TOPICS_DELETE, (p) => subjectService.deleteTopic(validatePositiveIntId(p)));
+
   // DSA Practice
   handle(C.DSA_LIST, (p) =>
     dsaService.list(
@@ -148,4 +182,5 @@ export function registerModuleHandlers(): void {
   });
   handle(C.CAL_DAY, (p) => statsService.getDayDetail(parse<{ date: string }>({ date: p }, { date: date(true) }).date));
   handle(C.ANALYTICS_SUMMARY, () => statsService.getAnalytics());
+  return routes;
 }

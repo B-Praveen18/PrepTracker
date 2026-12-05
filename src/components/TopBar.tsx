@@ -1,4 +1,4 @@
-import { HardDriveDownload, RefreshCw, WifiOff } from 'lucide-react';
+import { HardDriveDownload, Menu, RefreshCw, WifiOff } from 'lucide-react';
 import type { RegisteredModule } from '../modules/registry';
 
 interface TopBarProps {
@@ -6,20 +6,27 @@ interface TopBarProps {
   onQuickBackup: () => Promise<void>;
   onRefresh: () => Promise<void>;
   isBusy: boolean;
+  isWeb?: boolean;
+  onMenu?: () => void;
 }
 
-export function TopBar({ module, onQuickBackup, onRefresh, isBusy }: TopBarProps) {
+export function TopBar({ module, onQuickBackup, onRefresh, isBusy, isWeb = false, onMenu }: TopBarProps) {
   return (
-    <header className="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-950/80 px-6 py-4">
-      <div>
+    <header className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-800 bg-slate-950/80 px-4 py-3 sm:px-6 sm:py-4">
+      {onMenu && (
+        <button type="button" onClick={onMenu} aria-label="Open menu" className="rounded-lg border border-slate-700 p-2 text-slate-200 lg:hidden">
+          <Menu className="h-4 w-4" />
+        </button>
+      )}
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2.5">
           <h1 className="text-lg font-semibold text-white">{module.name}</h1>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/25">
             <WifiOff className="h-3 w-3" />
-            Offline Local DB
+            {isWeb ? 'Saved in this browser' : 'Offline Local DB'}
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-slate-400">{module.shortDescription}</p>
+        <p className="mt-0.5 hidden text-xs text-slate-400 sm:block">{module.shortDescription}</p>
       </div>
 
       <div className="flex items-center gap-2.5">

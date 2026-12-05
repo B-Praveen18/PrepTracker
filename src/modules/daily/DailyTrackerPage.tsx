@@ -12,7 +12,8 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
   const [date, setDate] = useState(localToday());
   const [day, setDay] = useState<DailyDayResult | null>(null);
   const [task, setTask] = useState({ title: '', priority: 'medium' as TopicPriority, estimatedMinutes: 30, subjectId: '' });
-  const [planDays, setPlanDays] = useState(30);
+  const [planDays, setPlanDays] = useState(90);
+  const [planStart, setPlanStart] = useState(localToday());
   const [sess, setSess] = useState({ title: '', durationMinutes: 45, subjectId: '', focusScore: 4, module: 'study' });
 
   const load = useCallback(async () => {
@@ -51,10 +52,10 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
     if (r) { setSess({ ...sess, title: '' }); await refresh(); }
   };
   const loadPlan = async () => {
-    const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: localToday() }), onNotify);
+    const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: planStart }), onNotify);
     if (r) {
       onNotify('success', `Plan rebuilt: ${r.tasksAdded} tasks through ${r.lastPlannedDate}. Completed work was kept; unfinished future tasks were replaced.`);
-      setDate(localToday());
+      setDate(planStart < localToday() ? localToday() : planStart);
       await refresh();
     }
   };
@@ -70,13 +71,17 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
     <div className="space-y-6">
       <PageHeader
         title="Daily Tracker"
-        subtitle={fmtDateLong(date)}
+        subtitle={day?.plan ? `${fmtDateLong(date)} · Plan day ${day.plan.day} of ${day.plan.total}` : fmtDateLong(date)}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-1 text-[11px] text-outline">
+              Start on
+              <input type="date" className={inputCls} value={planStart} onChange={(e) => e.target.value && setPlanStart(e.target.value)} aria-label="Plan start date" />
+            </label>
             <select className={inputCls} value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} aria-label="Plan length">
               {[7, 14, 30, 60, 90].map((n) => <option key={n} value={n}>{n} days</option>)}
             </select>
-            <ConfirmButton className={btnCls} confirmText={`Click again: build ${planDays}-day plan`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
+            <ConfirmButton className={btnCls} confirmText={`Click again: start ${planDays}-day plan`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day"><ChevronLeft className="h-3.5 w-3.5" /></button>
             <button type="button" className={ghostBtnCls} disabled={isToday} onClick={() => setDate(localToday())}>Today</button>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day"><ChevronRight className="h-3.5 w-3.5" /></button>

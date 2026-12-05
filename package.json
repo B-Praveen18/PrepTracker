@@ -16,9 +16,12 @@
     "dev": "npm run native:electron && node scripts/dev.mjs",
     "preview:electron": "npm run native:electron && npm run build && electron .",
     "test": "npm run native:node && vitest run",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit && tsc -p tsconfig.web.json --noEmit",
     "dist:win": "npm run native:electron && npm run build && electron-builder --win --x64",
-    "pack:win": "npm run native:electron && npm run build && electron-builder --win --x64 --dir"
+    "pack:win": "npm run native:electron && npm run build && electron-builder --win --x64 --dir",
+    "dev:web": "vite --config vite.web.config.mts",
+    "build:web": "vite build --config vite.web.config.mts",
+    "preview:web": "vite preview --config vite.web.config.mts"
   },
   "dependencies": {
     "better-sqlite3": "12.11.1"
@@ -32,12 +35,14 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/sql.js": "^1.16.1",
     "@vitejs/plugin-react": "^6.0.0",
     "electron": "42.11.18",
     "electron-builder": "^26.18.0",
     "lucide-react": "^1.88.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "sql.js": "^1.17.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.8.3",
     "vite": "^8.4.1",

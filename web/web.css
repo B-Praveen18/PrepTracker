@@ -1,0 +1,4 @@
+@import '../src/index.css';
+/* The web build's Vite root is web/, so tell Tailwind where the shared UI code lives. */
+@source '../src';
+@source './';
