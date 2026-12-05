@@ -76,6 +76,38 @@ function pickFile(accept: string): Promise<File | null> {
   });
 }
 
+/**
+ * Downloads the whole database as a .db file and records it in backup_history, so the Dashboard can
+ * show "last backup" and remind people who have never saved a copy outside the browser.
+ */
+async function downloadBackup(): Promise<{ name: string; size: number }> {
+  const conn = dbManager.getConnection();
+  const now = new Date().toISOString();
+  const name = `preptrack-backup-${todayStr()}.db`;
+  conn
+    .prepare(
+      `INSERT INTO backup_history (file_name, file_path, backup_type, size_bytes, schema_version, created_at, status)
+       VALUES (?, 'Downloaded to your computer', 'manual', 0, ?, ?, 'completed')`
+    )
+    .run(`${name}#${now}`, dbManager.getSchemaVersion(), now);
+  const bytes = conn.export();
+  download(bytes, name);
+  await saveNow();
+  return { name, size: bytes.length };
+}
+
+let storagePersisted = false;
+
+/** Asks the browser not to evict this site's data when disk space runs low (it may say no). */
+async function requestPersistentStorage(): Promise<void> {
+  try {
+    if (!navigator.storage?.persist) return;
+    storagePersisted = (await navigator.storage.persisted()) || (await navigator.storage.persist());
+  } catch {
+    storagePersisted = false;
+  }
+}
+
 const ok = <T,>(data: T): Promise<IpcResult<T>> => Promise.resolve({ ok: true, data });
 const fail = <T,>(message: string): Promise<IpcResult<T>> =>
   Promise.resolve({ ok: false, error: { code: 'UNSUPPORTED', message } });
@@ -90,7 +122,6 @@ function buildApi(): PreptrackApi {
     return result;
   };
 
-  const stamp = () => todayStr();
 
   const backupEntry = (fileName: string, size: number): BackupEntry => ({
     fileName, filePath: 'Downloaded to your computer', backupType: 'manual', sizeBytes: size,
@@ -106,6 +137,7 @@ function buildApi(): PreptrackApi {
           userDataPath: 'This browser', databasePath: 'This browser (IndexedDB)', backupsDir: 'Downloads',
           logsDir: '', schemaVersion: dbManager.getSchemaVersion(), offlineMode: true,
           databaseStatus: dbManager.isConnected() ? 'connected' : 'error', databaseSizeBytes: lastSavedBytes,
+          storagePersisted,
         }),
       openUserDataFolder: () => ok({ opened: false }),
       openBackupsFolder: () => ok({ opened: false }),
@@ -140,16 +172,12 @@ function buildApi(): PreptrackApi {
     backup: {
       list: () => ok<BackupEntry[]>([]),
       create: async () => {
-        await saveNow();
-        const bytes = dbManager.getConnection().export();
-        const name = `preptrack-backup-${stamp()}.db`;
-        download(bytes, name);
-        return { ok: true as const, data: { backup: backupEntry(name, bytes.length), prunedCount: 0 } };
+        const { name, size } = await downloadBackup();
+        return { ok: true as const, data: { backup: backupEntry(name, size), prunedCount: 0 } };
       },
-      restore: () => fail('Restore from the list is not available in the browser. Use "Import & Restore .db" instead.'),
+      restore: () => fail('Restore from the list is not available in the browser. Use "Restore from file" instead.'),
       exportToFile: async () => {
-        const bytes = dbManager.getConnection().export();
-        download(bytes, `preptrack-backup-${stamp()}.db`);
+        await downloadBackup();
         return { ok: true as const, data: { canceled: false, exportedPath: 'Downloaded to your computer' } };
       },
       importFromFile: async () => {
@@ -183,6 +211,7 @@ export async function initWebApp(): Promise<void> {
   migrate(conn);
   if (!saved) planService.loadContent(); // first visit: subjects, topics and DSA problems are ready; the dated plan starts on request
   await saveNow();
+  await requestPersistentStorage();
 
   window.preptrack = buildApi();
   const flush = () => void saveNow();

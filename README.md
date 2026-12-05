@@ -55,7 +55,9 @@ Go to **Daily Tracker**, choose a **start date** and length, and click **Load st
 
 - Your progress is saved **in your own browser**. Nobody else can see it, and you can add, edit or delete anything.
 - It does not sync between devices. Use **Settings → Export** to download a backup file, and **Import** to restore it elsewhere.
-- Clearing your browser's site data erases your progress, so export a backup now and then.
+- Clearing **cookies and site data** for the site erases your progress (clearing only cached images and files does not), so download a backup now and then.
+- The Dashboard shows this notice, when you last downloaded a backup, and a one-click **Download backup** button. It turns amber if you have never backed up or it has been more than a week.
+- The site asks the browser for persistent storage, so the browser does not quietly delete your data when the disk is nearly full.
 - The plan starts on the date *you* pick, so you can begin whenever you like. Reloading the plan later rebuilds only your unfinished tasks.
 
 ## Quick start (desktop app / developers)

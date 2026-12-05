@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, CheckCircle2, Circle, Save } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Circle, Download, Save, ShieldCheck, Upload } from 'lucide-react';
 import { Bar, ConfirmButton, Kpi, KpiGrid, Panel, btnCls, ghostBtnCls, inputCls, unwrap, type Notify } from '../../components/ui';
 import { fmtDate, fmtMinutes } from '../../lib/format';
 import { PLAN_LENGTHS, describePlan, planStatus, shiftDays } from '../../lib/plan';
 import type {
+  AppInfo,
   CollegeListResult,
   DailyCheckInInput,
   DailyDayResult,
@@ -15,6 +16,7 @@ import type {
 import type { ModuleId } from '../../shared/modules';
 
 interface DashboardPageProps {
+  appInfo: AppInfo | null;
   summary: DashboardSummary | null;
   onSaveCheckIn: (input: DailyCheckInInput) => Promise<void>;
   onNavigateModule: (id: ModuleId) => void;
@@ -34,7 +36,85 @@ const SUBJECT_BLURB: Record<string, string> = {
   'HR & Communication': 'Introductions, STAR answers, interviews',
 };
 
-export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, onNotify, onChanged, isBusy }: DashboardPageProps) {
+/** Days since an ISO timestamp, counted in local calendar days. */
+function daysSince(iso: string, today: string): number {
+  const d = new Date(iso);
+  const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const [y1, m1, d1] = local.split('-').map(Number);
+  const [y2, m2, d2] = today.split('-').map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2, 12).getTime() - new Date(y1, m1 - 1, d1, 12).getTime()) / 86_400_000);
+}
+
+/**
+ * Website only: explains that there is no login and that progress lives in this browser, shows when the
+ * last backup was downloaded, and offers one-click backup / restore.
+ */
+function DataNotice({
+  lastBackupAt,
+  today,
+  persisted,
+  onBackup,
+  onRestore,
+}: {
+  lastBackupAt: string | null;
+  today: string;
+  persisted: boolean;
+  onBackup: () => void;
+  onRestore: () => void;
+}) {
+  const age = lastBackupAt ? daysSince(lastBackupAt, today) : null;
+  const stale = age === null || age > 7;
+  const backupText =
+    age === null
+      ? 'You have not downloaded a backup yet.'
+      : age === 0
+        ? 'Last backup: today.'
+        : `Last backup: ${age} ${age === 1 ? 'day' : 'days'} ago.`;
+  return (
+    <section
+      aria-label="How your data is stored"
+      className={`rounded-xl border p-4 ${stale ? 'border-amber-500/40 bg-amber-500/5' : 'border-outline-variant bg-surface-low'}`}
+    >
+      <div className="flex items-center gap-2 text-sm font-semibold text-on-surface">
+        <ShieldCheck className="h-4 w-4 text-success" />
+        No login needed. Your progress is saved only in this browser.
+      </div>
+      <ul className="mt-2 grid gap-x-6 gap-y-1.5 text-xs leading-relaxed text-on-surface-variant md:grid-cols-3">
+        <li>
+          <b className="font-medium text-on-surface">Private.</b> There is no account and nothing is sent to a server. Nobody else
+          can see your data.
+        </li>
+        <li>
+          <b className="font-medium text-on-surface">This device only.</b> Another browser, another device or a private/incognito
+          window starts empty. Use a backup file to move your progress.
+        </li>
+        <li>
+          <b className="font-medium text-on-surface">Can be erased.</b> Clearing &quot;cookies and site data&quot; for this site
+          deletes your progress. Clearing only cached images and files does not.
+        </li>
+      </ul>
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-outline-variant pt-3 text-xs">
+        <span className={`flex items-center gap-1.5 ${stale ? 'text-amber-300' : 'text-on-surface-variant'}`}>
+          {stale && <AlertTriangle className="h-3.5 w-3.5" />}
+          {backupText} {stale && 'Download one now and then, and keep it somewhere safe (Drive, email, a pen drive).'}
+        </span>
+        <span className="text-outline">
+          · {persisted ? 'Browser storage is protected.' : 'Your browser may clear site data if the disk gets full.'}
+        </span>
+        <span className="ml-auto flex gap-2">
+          <button type="button" className={btnCls} onClick={onBackup}>
+            <Download className="h-3.5 w-3.5" /> Download backup
+          </button>
+          <button type="button" className={ghostBtnCls} onClick={onRestore}>
+            <Upload className="h-3.5 w-3.5" /> Restore from file
+          </button>
+        </span>
+      </div>
+    </section>
+  );
+}
+
+export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModule, onNotify, onChanged, isBusy }: DashboardPageProps) {
   const [studyMinutes, setStudyMinutes] = useState(90);
   const [dsaSolvedCount, setDsaSolvedCount] = useState(2);
   const [focusScore, setFocusScore] = useState(4);
@@ -112,6 +192,15 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, onNoti
 
   const name = summary?.settings.profileName;
   const greeting = name && name !== 'Candidate' ? `Welcome back, ${name}` : 'Welcome to PrepTrack';
+  const isWeb = appInfo?.platform === 'web';
+  const downloadBackup = async () => {
+    const r = await unwrap(window.preptrack.backup.exportToFile(), onNotify);
+    if (r && !r.canceled) {
+      onNotify('success', 'Backup downloaded. Keep the .db file somewhere safe; use Settings → Restore from file to bring it back.');
+      onChanged();
+    }
+  };
+
   const status = planStatus(savedStart, savedDays, summary?.todayDate ?? '');
   const tasksDone = day?.tasks.filter((t) => t.status === 'completed').length ?? 0;
   const tasksTotal = day?.tasks.filter((t) => t.status !== 'skipped').length ?? 0;
@@ -197,6 +286,16 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, onNoti
           )}
         </section>
       </div>
+
+      {isWeb && summary && (
+        <DataNotice
+          lastBackupAt={summary.lastBackupAt}
+          today={summary.todayDate}
+          persisted={Boolean(appInfo?.storagePersisted)}
+          onBackup={() => void downloadBackup()}
+          onRestore={() => onNavigateModule('settings')}
+        />
+      )}
 
       <KpiGrid>
         <article className="rounded-xl border border-outline-variant bg-surface-low p-4">

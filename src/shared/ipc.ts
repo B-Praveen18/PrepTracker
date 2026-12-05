@@ -74,6 +74,8 @@ export interface AppInfo {
   offlineMode: true;
   databaseStatus: 'connected' | 'error';
   databaseSizeBytes: number;
+  /** Browser build only: whether the browser agreed to keep this site's data when space runs low. */
+  storagePersisted?: boolean;
 }
 
 export interface DailyLogRecord {

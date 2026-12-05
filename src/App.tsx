@@ -270,6 +270,7 @@ export function App() {
 
           {activeModule === 'dashboard' && (
             <DashboardPage
+              appInfo={appInfo}
               summary={summary}
               onSaveCheckIn={handleSaveCheckIn}
               onNavigateModule={setActiveModule}
