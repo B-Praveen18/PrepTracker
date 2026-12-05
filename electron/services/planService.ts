@@ -2,6 +2,8 @@ import type { LoadStarterPlanResult, PlanCoverage } from '../../src/shared/ipc';
 import {
   DSA_BASICS_TITLES,
   LEGACY_DSA_TITLES,
+  MOCK_ROTATION,
+  STARTER_CONTENT_VERSION,
   STARTER_DSA,
   STARTER_SUBJECTS,
   WEEKLY_HABITS,
@@ -21,6 +23,7 @@ const dsaMinutes = (p: { title: string; difficulty: string }) => (isQuick(p) ? 2
 const coreSlotsFor = (weekday: number) => (weekday === 6 ? 2 : 1);
 
 interface QueueItem {
+  queue: PlanQueue;
   topicId: number;
   subjectId: number;
   subject: string;
@@ -130,25 +133,30 @@ export function selectDsaForDays<T extends DsaItem>(queue: T[], days: number): T
   return picked;
 }
 
-const emptyCoverage = (): PlanCoverage => ({
-  dsa: { planned: 0, done: 0, total: 0 },
-  core: { planned: 0, done: 0, total: 0 },
-  aptitude: { planned: 0, done: 0, total: 0 },
-  sql: { planned: 0, done: 0, total: 0 },
-  projects: { planned: 0, done: 0, total: 0 },
-  hr: { planned: 0, done: 0, total: 0 },
-});
+const COVERAGE_KEYS = ['dsa', 'core', 'language', 'systemDesign', 'sql', 'tools', 'aptitude', 'projects', 'hr'] as const;
+const emptyCoverage = (): PlanCoverage =>
+  Object.fromEntries(COVERAGE_KEYS.map((k) => [k, { planned: 0, done: 0, total: 0 }])) as PlanCoverage;
 
-const QUEUE_COVERAGE_KEY: Record<PlanQueue, keyof PlanCoverage> = {
-  core: 'core', sql: 'sql', aptitude: 'aptitude', projects: 'projects', hr: 'hr',
+/**
+ * The weekday "extra" slot (Mon-Fri) rotates through these subjects. Each entry gives the task prefix,
+ * the module name stored on the task, and the minutes planned.
+ */
+const EXTRA_SLOT: Partial<Record<PlanQueue, { module: string; minutes: number }>> = {
+  language: { module: 'language', minutes: 20 },
+  sql: { module: 'sql', minutes: 20 },
+  systemDesign: { module: 'system-design', minutes: 30 },
+  tools: { module: 'tools', minutes: 20 },
 };
+const EXTRA_QUEUES: PlanQueue[] = ['language', 'sql', 'systemDesign', 'tools'];
+const EXTRA_MODULES = new Set(Object.values(EXTRA_SLOT).map((x) => x!.module));
 
 /**
  * Loads the built-in starter content and (re)builds the daily plan from `startDate`.
  *
  * Every day:  DSA (2 quick fundamentals/Easy problems, or 1 Medium/Hard), 1 core concept (OOP/DBMS/OS/CN rotating; 2 on Saturday), 1 aptitude topic,
  *             30 min revision.
- * Tue/Thu:    SQL practice.   Saturday: catch-up for the first ~25 problems, then a timed mock.
+ * Mon-Fri:    one extra slot: interview language, SQL, system design or tools (most important first).
+ * Saturday:   catch-up for the first ~25 problems, then a timed mock (contest / company-pattern rotation).
  * Sunday:     project/resume work, HR/communication, weekly review.
  *
  * Shorter plans cannot hold everything, so they take the most important items first and spread them across
@@ -165,6 +173,7 @@ export class PlanService {
   private ensureContent(result: LoadStarterPlanResult) {
     const db = this.manager.getDb();
     const now = new Date().toISOString();
+    const language = new SettingsService(this.manager).getAll().interviewLanguage;
 
     // Subjects and topics, grouped by the slot they feed. Only unfinished topics go into the lists.
     const byQueue = new Map<PlanQueue, QueueItem[][]>();
@@ -177,7 +186,9 @@ export class PlanService {
         row = { id: Number(info.lastInsertRowid) };
         result.subjectsAdded++;
       }
-      const cov = result.coverage[QUEUE_COVERAGE_KEY[subj.queue]];
+      // Both language subjects exist to browse, but only the chosen one is planned and counted.
+      const planned = subj.queue !== 'language' || subj.language === language;
+      const cov = planned ? result.coverage[subj.queue] : { planned: 0, done: 0, total: 0 };
       const list: QueueItem[] = [];
       for (const [title, priority] of subj.topics) {
         let t = db.prepare(`SELECT id, status FROM Topics WHERE subject_id = ? AND title = ?`).get(row.id, title) as
@@ -192,9 +203,9 @@ export class PlanService {
         }
         cov.total++;
         if (t.status === 'completed') cov.done++;
-        else list.push({ topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
+        else list.push({ queue: subj.queue, topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
       }
-      byQueue.set(subj.queue, [...(byQueue.get(subj.queue) ?? []), list]);
+      if (planned) byQueue.set(subj.queue, [...(byQueue.get(subj.queue) ?? []), list]);
     }
 
     // Problems renamed to their exact LeetCode titles: migrate older databases instead of duplicating.
@@ -239,6 +250,18 @@ export class PlanService {
     return result;
   }
 
+  /**
+   * Adds built-in content that is newer than what this database has seen (new subjects, problems).
+   * Runs at startup; does nothing once the stored content version is current, so deleted items stay deleted.
+   */
+  syncContent(): boolean {
+    const settings = new SettingsService(this.manager);
+    if (settings.getAll().contentVersion >= STARTER_CONTENT_VERSION) return false;
+    this.loadContent();
+    settings.update({ contentVersion: STARTER_CONTENT_VERSION });
+    return true;
+  }
+
   loadStarter(days: number, startDate: string): LoadStarterPlanResult {
     const db = this.manager.getDb();
     const now = new Date().toISOString();
@@ -251,7 +274,7 @@ export class PlanService {
       // Replace the unfinished part of any earlier generated plan.
       db.prepare(
         `DELETE FROM DailyTasks WHERE status = 'pending' AND task_date >= ?
-           AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module IN ('habit','project','interview','review','sql','aptitude','mock')
+           AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module IN ('habit','project','interview','review','sql','language','system-design','tools','aptitude','mock')
                 OR title LIKE 'Weekly timed mock%' OR title LIKE 'Weekly catch-up%')`
       ).run(startDate);
 
@@ -270,7 +293,7 @@ export class PlanService {
           dsaSlots: done.some((r) => r.dsa_problem_id !== null) ? 0 : 1,
           coreSlots: Math.max(0, coreSlotsFor(weekday) - done.filter((r) => coreModules.has(r.module)).length),
           doneApt: done.some((r) => r.module === 'aptitude'),
-          doneSql: done.some((r) => r.module === 'sql'),
+          extraSlots: weekday >= 1 && weekday <= 5 && !done.some((r) => EXTRA_MODULES.has(r.module)) ? 1 : 0,
           doneHabit: done.some((r) => r.module === 'habit'),
         };
       });
@@ -280,7 +303,7 @@ export class PlanService {
       const core = selectTopics(byQueue.get('core') ?? [], daysInfo.reduce((n, x) => n + x.coreSlots, 0));
       const queue = (q: PlanQueue) => interleave(byQueue.get(q) ?? []);
       const apt = queue('aptitude');
-      const sql = queue('sql');
+      const extra = selectTopics(EXTRA_QUEUES.map((q) => interleave(byQueue.get(q) ?? [])), daysInfo.reduce((n, x) => n + x.extraSlots, 0));
       const projects = queue('projects');
       const hr = queue('hr');
 
@@ -293,7 +316,7 @@ export class PlanService {
         result.tasksAdded++;
       };
 
-      const used = { dsa: 0, core: 0, sql: 0, apt: 0, projects: 0, hr: 0 };
+      const used = { dsa: 0, core: 0, extra: 0, apt: 0, projects: 0, hr: 0, mock: 0 };
       for (const day of daysInfo) {
         const { date, weekday } = day;
 
@@ -327,11 +350,15 @@ export class PlanService {
 
         if (!day.doneHabit) add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 30);
 
-        if ((weekday === 2 || weekday === 4) && !day.doneSql) {
-          const q = sql[used.sql];
+        if (day.extraSlots > 0) {
+          // Weekday extra slot: interview language, SQL, system design or tools, most important first.
+          const q = extra[used.extra];
           if (q) {
-            used.sql++;
-            add(date, `SQL: ${q.title} (20 min)`, 'sql', 'medium', 20, q);
+            used.extra++;
+            const slot = EXTRA_SLOT[q.queue]!;
+            const prefix = q.queue === 'sql' ? 'SQL' : q.queue === 'language' ? q.subject.replace(' Fundamentals', '') : q.subject;
+            add(date, `${prefix}: ${q.title} (${slot.minutes} min)`, slot.module, q.priority, slot.minutes, q);
+            result.coverage[q.queue].planned++;
           } else {
             add(date, 'SQL: write 3 practice queries (20 min)', 'sql', 'medium', 20);
           }
@@ -339,8 +366,14 @@ export class PlanService {
 
         for (const hb of WEEKLY_HABITS[weekday] ?? []) {
           // Mocks only help once there is a base: until ~25 problems are done, Saturday is catch-up.
-          if (hb.module === 'mock' && solvedBefore + used.dsa < MOCK_AFTER_PROBLEMS) {
-            add(date, "Weekly catch-up: finish pending tasks, re-solve 2 of this week's problems without help", 'mock', 'medium', 60);
+          if (hb.module === 'mock') {
+            if (solvedBefore + used.dsa < MOCK_AFTER_PROBLEMS) {
+              add(date, "Weekly catch-up: finish pending tasks, re-solve 2 of this week's problems without help", 'mock', 'medium', 60);
+            } else {
+              // Rotate a contest-style set with the two common online-test patterns.
+              const mock = MOCK_ROTATION[used.mock++ % MOCK_ROTATION.length];
+              add(date, mock.title, 'mock', 'high', mock.minutes);
+            }
             continue;
           }
           if (hb.module === 'project' && projects[used.projects]) {
@@ -359,7 +392,6 @@ export class PlanService {
       result.coverage.dsa.planned = used.dsa;
       result.coverage.core.planned = used.core;
       result.coverage.aptitude.planned = used.apt;
-      result.coverage.sql.planned = used.sql;
       result.coverage.projects.planned = used.projects;
       result.coverage.hr.planned = used.hr;
     })();

@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { TopNav } from './components/TopNav';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
 import { AnalyticsPage } from './modules/analytics/AnalyticsPage';
+import { CompaniesPage } from './modules/companies/CompaniesPage';
 import { CollegeWorkPage } from './modules/college/CollegeWorkPage';
 import { StudyCalendarPage } from './modules/calendar/StudyCalendarPage';
 import { DailyTrackerPage } from './modules/daily/DailyTrackerPage';
@@ -94,7 +95,7 @@ export function App() {
       }
       setBanner({
         kind: 'success',
-        text: `Saved check-in for ${res.data.logDate} to local SQLite.`,
+        text: 'Check-in saved.',
       });
       await loadAll();
     } finally {
@@ -111,7 +112,7 @@ export function App() {
         return;
       }
       setSettings(res.data);
-      setBanner({ kind: 'success', text: 'Settings saved locally to SQLite.' });
+      setBanner({ kind: 'success', text: 'Settings saved.' });
       await loadAll();
     } finally {
       setIsBusy(false);
@@ -128,7 +129,7 @@ export function App() {
       }
       setBanner({
         kind: 'success',
-        text: `Backup created: ${res.data.backup.fileName}`,
+        text: appInfo?.platform === 'web' ? 'Backup downloaded. Keep the file somewhere safe (Drive, email or a pen drive).' : 'Backup saved.',
       });
       await loadAll();
     } finally {
@@ -146,7 +147,7 @@ export function App() {
       }
       setBanner({
         kind: 'success',
-        text: `Database restored from ${fileName}. Safety snapshot saved before restore.`,
+        text: 'Your data was restored from the backup. A copy of what you had before was saved first, just in case.',
       });
       await loadAll();
     } finally {
@@ -162,7 +163,7 @@ export function App() {
         setBanner({ kind: 'error', text: res.error.message });
         return;
       }
-      setBanner({ kind: 'success', text: 'Your data was reset. The starter subjects and DSA problems are back; load the starter plan again to schedule days.' });
+      setBanner({ kind: 'success', text: 'Your data was reset. The built-in subjects and problems are back; start a new plan from the Dashboard.' });
       await loadAll();
     } finally {
       setIsBusy(false);
@@ -180,7 +181,7 @@ export function App() {
       if (!res.data.canceled && res.data.exportedPath) {
         setBanner({
           kind: 'success',
-          text: `Exported backup to ${res.data.exportedPath}`,
+          text: appInfo?.platform === 'web' ? 'Backup downloaded. Keep the file somewhere safe (Drive, email or a pen drive).' : `Backup saved to ${res.data.exportedPath}`,
         });
       }
     } finally {
@@ -199,7 +200,7 @@ export function App() {
       if (!res.data.canceled && res.data.restore) {
         setBanner({
           kind: 'success',
-          text: `Imported and restored backup from ${res.data.restore.restoredFrom}`,
+          text: `Your data was restored from ${res.data.restore.restoredFrom}.`,
         });
         await loadAll();
       }
@@ -306,6 +307,7 @@ export function App() {
           {activeModule === 'daily-tracker' && <DailyTrackerPage {...pageProps} />}
           {activeModule === 'study-calendar' && <StudyCalendarPage {...pageProps} />}
           {activeModule === 'college-work' && <CollegeWorkPage {...pageProps} />}
+          {activeModule === 'companies' && <CompaniesPage {...pageProps} />}
           {activeModule === 'analytics' && <AnalyticsPage {...pageProps} />}
         </div>
       </main>

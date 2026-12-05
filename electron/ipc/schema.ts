@@ -4,7 +4,8 @@ type Spec =
   | { kind: 'str'; max: number; req: boolean }
   | { kind: 'int'; min: number; max: number; req: boolean; nullable: boolean }
   | { kind: 'enum'; values: readonly string[]; req: boolean }
-  | { kind: 'date'; req: boolean };
+  | { kind: 'date'; req: boolean; nullable?: boolean }
+  | { kind: 'num'; min: number; max: number; req: boolean; nullable: boolean };
 
 export const str = (max: number, req = false): Spec => ({ kind: 'str', max, req });
 export const int = (min: number, max: number, req = false, nullable = false): Spec => ({
@@ -15,7 +16,9 @@ export const int = (min: number, max: number, req = false, nullable = false): Sp
   nullable,
 });
 export const oneOf = (values: readonly string[], req = false): Spec => ({ kind: 'enum', values, req });
-export const date = (req = false): Spec => ({ kind: 'date', req });
+export const date = (req = false, nullable = false): Spec => ({ kind: 'date', req, nullable });
+/** Any finite number (decimals allowed), e.g. a package of 4.5 LPA. */
+export const num = (min: number, max: number, req = false, nullable = false): Spec => ({ kind: 'num', min, max, req, nullable });
 export const id = (): Spec => int(1, Number.MAX_SAFE_INTEGER, true);
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -29,7 +32,8 @@ export function parse<T>(payload: unknown, schema: Record<string, Spec>): T {
   const out: Record<string, unknown> = {};
   for (const [key, spec] of Object.entries(schema)) {
     const v = src[key];
-    if (v === undefined || (v === null && !(spec.kind === 'int' && spec.nullable))) {
+    const allowsNull = (spec.kind === 'int' || spec.kind === 'num' || spec.kind === 'date') && Boolean(spec.nullable);
+    if (v === undefined || (v === null && !allowsNull)) {
       if (spec.req) throw new IpcValidationError(`${key} is required.`);
       continue;
     }
@@ -59,7 +63,21 @@ export function parse<T>(payload: unknown, schema: Record<string, Spec>): T {
         }
         out[key] = v;
         break;
+      case 'num':
+        if (v === null) {
+          out[key] = null;
+          break;
+        }
+        if (typeof v !== 'number' || !Number.isFinite(v) || v < spec.min || v > spec.max) {
+          throw new IpcValidationError(`${key} must be a number between ${spec.min} and ${spec.max}.`);
+        }
+        out[key] = v;
+        break;
       case 'date':
+        if (v === null) {
+          out[key] = null;
+          break;
+        }
         if (typeof v !== 'string' || !DATE_RE.test(v) || Number.isNaN(Date.parse(v))) {
           throw new IpcValidationError(`${key} must be a YYYY-MM-DD date.`);
         }

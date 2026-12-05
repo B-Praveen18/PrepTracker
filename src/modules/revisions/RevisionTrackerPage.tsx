@@ -153,7 +153,7 @@ export function RevisionTrackerPage({ onNotify, onChanged, onNavigate }: Props) 
                           {expanded === i.id && (
                             <tr>
                               <td colSpan={6} className="pb-3">
-                                <div className="grid gap-3 rounded-lg bg-surface-container p-3 md:grid-cols-2">
+                                <div className="grid gap-3 rounded-lg border border-outline-variant bg-surface p-3 md:grid-cols-2">
                                   <div className="space-y-2">
                                     <label className="block text-[11px] text-outline">Personal notes</label>
                                     <textarea className={`${inputCls} h-20 w-full`} defaultValue={i.notes} maxLength={4000} placeholder="What to remember next time…"

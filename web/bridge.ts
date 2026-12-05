@@ -12,7 +12,7 @@ import { SqlJsConnection } from './sqljsDb';
 import { loadDatabaseBytes, saveDatabaseBytes } from './storage';
 
 const APP_VERSION = '0.1.0';
-const READ_ONLY = /:(list|getAll|getSummary|getMonth|getDay|history|getInfo)$/;
+const READ_ONLY = /:(list|listQuestions|getAll|getSummary|getMonth|getDay|history|getInfo)$/;
 
 let SQL: SqlJsStatic;
 let lastSavedBytes = 0;
@@ -159,6 +159,10 @@ function buildApi(): PreptrackApi {
       deleteTask: call('daily:deleteTask'), createSession: call('daily:createSession'), deleteSession: call('daily:deleteSession'),
     },
     calendar: { getMonth: call('calendar:getMonth'), getDay: call('calendar:getDay') },
+    companies: {
+      list: call('companies:list'), create: call('companies:create'), update: call('companies:update'), delete: call('companies:delete'),
+      listQuestions: call('companyQuestions:list'), addQuestion: call('companyQuestions:create'), deleteQuestion: call('companyQuestions:delete'),
+    },
     college: { list: call('college:list'), create: call('college:create'), update: call('college:update'), delete: call('college:delete') },
     plan: { loadStarter: call('plan:loadStarter') },
     analytics: { getSummary: call('analytics:getSummary') },
@@ -209,7 +213,9 @@ export async function initWebApp(): Promise<void> {
   const conn = openConnection(saved ?? undefined);
   dbManager.attach(conn);
   migrate(conn);
-  if (!saved) planService.loadContent(); // first visit: subjects, topics and DSA problems are ready; the dated plan starts on request
+  // First visit gets all built-in subjects, topics and DSA problems; returning visitors get anything newer.
+  // The dated plan only starts when the person asks for it.
+  planService.syncContent();
   await saveNow();
   await requestPersistentStorage();
 
@@ -227,6 +233,6 @@ export async function resetWebData(): Promise<void> {
   const conn = openConnection();
   dbManager.attach(conn);
   migrate(conn);
-  planService.loadContent();
+  planService.syncContent();
   await saveNow();
 }

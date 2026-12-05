@@ -39,7 +39,7 @@ describe('services running on sql.js (the browser build)', () => {
 
     // First-visit content has no dated tasks.
     const content = plan.loadContent();
-    expect(content.subjectsAdded).toBe(8);
+    expect(content.subjectsAdded).toBe(12);
     expect(content.problemsAdded).toBeGreaterThan(100);
     expect((conn.prepare('SELECT COUNT(*) c FROM DailyTasks').get() as { c: number }).c).toBe(0);
 
@@ -55,7 +55,7 @@ describe('services running on sql.js (the browser build)', () => {
     // Completing the DSA and concept tasks schedules revisions; aptitude does not.
     const day = daily.getDay(start);
     // Revisions come from DSA and core-CS tasks only (Saturday has two core topics).
-    const revisable = day.tasks.filter((t) => t.dsaProblemId || /^(OOP|DBMS|Operating Systems|Computer Networks):/.test(t.title));
+    const revisable = day.tasks.filter((t) => t.dsaProblemId || /^(OOP|DBMS|Operating Systems|Computer Networks|Java|C\+\+|System Design):/.test(t.title));
     for (const t of day.tasks.filter((t) => t.dsaProblemId || t.topicId)) {
       daily.updateTask({ id: t.id, status: 'completed' });
     }

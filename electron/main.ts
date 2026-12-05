@@ -6,6 +6,7 @@ import { runMigrations } from './database/migrator';
 import { registerAllIpcHandlers } from './ipc';
 import { logger } from './logger';
 import { backupService } from './services/backupService';
+import { planService } from './services/planService';
 
 if (process.env.PREPTRACK_USER_DATA_DIR) {
   app.setPath('userData', process.env.PREPTRACK_USER_DATA_DIR);
@@ -78,6 +79,8 @@ async function initializeBackend(): Promise<void> {
   const db = dbManager.init(databasePath, backupsDir);
   await runMigrations(db, backupsDir);
   await backupService.ensureDailyAutoBackup();
+  // Add any newer built-in subjects/problems (runs once per content version).
+  planService.syncContent();
   registerAllIpcHandlers();
 }
 

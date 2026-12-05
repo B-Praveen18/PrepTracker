@@ -1,6 +1,7 @@
 import {
   BarChart3,
   BookOpen,
+  Building2,
   CalendarDays,
   CheckSquare,
   Code2,
@@ -28,6 +29,7 @@ const MODULE_ICONS: Record<ModuleId, LucideIcon> = {
   'revision-tracker': RotateCcw,
   'study-calendar': CalendarDays,
   'college-work': GraduationCap,
+  companies: Building2,
   analytics: BarChart3,
   settings: Settings,
 };

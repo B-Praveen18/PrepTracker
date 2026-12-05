@@ -33,8 +33,8 @@ describe('SQLite foundation, migrations, persistence, and backups', () => {
     const firstRun = await runMigrations(db, backupsDir);
 
     expect(firstRun.previousVersion).toBe(0);
-    expect(firstRun.currentVersion).toBe(4);
-    expect(firstRun.applied).toEqual(['001_initial_schema', '002_revision_schedule', '003_task_links', '004_college_items']);
+    expect(firstRun.currentVersion).toBe(5);
+    expect(firstRun.applied).toEqual(['001_initial_schema', '002_revision_schedule', '003_task_links', '004_college_items', '005_companies']);
     expect(db.pragma('journal_mode', { simple: true })).toBe('wal');
     expect(db.pragma('foreign_keys', { simple: true })).toBe(1);
 
@@ -58,13 +58,15 @@ describe('SQLite foundation, migrations, persistence, and backups', () => {
       'RevisionItems',
       'RevisionEvents',
       'CollegeItems',
+      'Companies',
+      'CompanyQuestions',
     ]) {
       expect(tableNames.has(expected)).toBe(true);
     }
 
     const secondRun = await runMigrations(db, backupsDir);
     expect(secondRun.applied).toEqual([]);
-    expect(secondRun.currentVersion).toBe(4);
+    expect(secondRun.currentVersion).toBe(5);
   });
 
   it('creates a pre-migration backup when upgrading an existing schema', async () => {
@@ -72,17 +74,17 @@ describe('SQLite foundation, migrations, persistence, and backups', () => {
     await runMigrations(db, backupsDir);
 
     const v4Migration: Migration = {
-      version: 5,
-      name: '005_test_column',
+      version: 6,
+      name: '006_test_column',
       up(database) {
         database.exec(`ALTER TABLE DSAProblems ADD COLUMN source_site TEXT DEFAULT ''`);
       },
     };
 
     const upgrade = await runMigrations(db, backupsDir, [...MIGRATIONS, v4Migration]);
-    expect(upgrade.previousVersion).toBe(4);
-    expect(upgrade.currentVersion).toBe(5);
-    expect(upgrade.applied).toEqual(['005_test_column']);
+    expect(upgrade.previousVersion).toBe(5);
+    expect(upgrade.currentVersion).toBe(6);
+    expect(upgrade.applied).toEqual(['006_test_column']);
     expect(upgrade.preMigrationBackupPath).toBeTruthy();
     expect(fs.existsSync(upgrade.preMigrationBackupPath!)).toBe(true);
   });
@@ -158,7 +160,7 @@ describe('SQLite foundation, migrations, persistence, and backups', () => {
 
     // Restore from the earlier snapshot
     const restoreResult = await backupService.restoreFromBackupName(auto1!.backup.fileName);
-    expect(restoreResult.schemaVersion).toBe(4);
+    expect(restoreResult.schemaVersion).toBe(5);
     expect(fs.existsSync(restoreResult.safetyBackupPath)).toBe(true);
     expect(settingsService.getAll().profileName).toBe('BeforeBackup');
   });

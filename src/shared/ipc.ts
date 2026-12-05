@@ -42,6 +42,13 @@ export const IPC_CHANNELS = {
   CAL_DAY: 'calendar:getDay',
   ANALYTICS_SUMMARY: 'analytics:getSummary',
   PLAN_LOAD_STARTER: 'plan:loadStarter',
+  COMPANIES_LIST: 'companies:list',
+  COMPANIES_CREATE: 'companies:create',
+  COMPANIES_UPDATE: 'companies:update',
+  COMPANIES_DELETE: 'companies:delete',
+  COMPANY_QUESTIONS_LIST: 'companyQuestions:list',
+  COMPANY_QUESTIONS_CREATE: 'companyQuestions:create',
+  COMPANY_QUESTIONS_DELETE: 'companyQuestions:delete',
   COLLEGE_LIST: 'college:list',
   COLLEGE_CREATE: 'college:create',
   COLLEGE_UPDATE: 'college:update',
@@ -128,6 +135,10 @@ export interface AppSettings {
   /** Start date and length of the last starter plan the user loaded ('' / 0 when none). */
   planStartDate: string;
   planDays: number;
+  /** Which language's fundamentals the study plan schedules. */
+  interviewLanguage: 'java' | 'cpp';
+  /** Version of the built-in content last loaded into this database (internal). */
+  contentVersion: number;
 }
 
 export type UpdateSettingsInput = Partial<AppSettings>;
@@ -416,6 +427,7 @@ export interface CalendarDay {
   revisionsDue: number;
   revisionsDone: number;
   collegeDue: number;
+  companyEvents: number;
   state: 'completed' | 'partial' | 'missed' | 'none';
 }
 
@@ -446,6 +458,7 @@ export interface CalendarDayDetail {
   dsaSolved: DsaProblemRecord[];
   revisionsDue: RevisionItem[];
   college: CollegeItem[];
+  companies: Array<{ id: number; name: string; event: 'deadline' | 'round'; status: CompanyStatus }>;
   totalMinutes: number;
   logNotes: string;
 }
@@ -485,6 +498,64 @@ export interface CollegeListResult {
   stats: { pending: number; overdue: number; dueToday: number; dueThisWeek: number; done: number };
 }
 
+// ---------- Companies (placement drives) ----------
+export type CompanyStatus = 'interested' | 'applied' | 'online-test' | 'interview' | 'hr' | 'offer' | 'rejected' | 'withdrawn';
+export type CompanyType = 'product' | 'service' | 'startup' | 'other';
+
+export interface CompanyRecord {
+  id: number;
+  name: string;
+  role: string;
+  companyType: CompanyType;
+  packageLpa: number | null;
+  location: string;
+  applyLink: string;
+  deadline: string | null;
+  nextRoundDate: string | null;
+  status: CompanyStatus;
+  notes: string;
+  questionCount: number;
+  /** Days until the application deadline (negative when passed), or null without a deadline. */
+  daysToDeadline: number | null;
+}
+
+export interface CreateCompanyInput {
+  name: string;
+  role?: string;
+  companyType?: CompanyType;
+  packageLpa?: number | null;
+  location?: string;
+  applyLink?: string;
+  deadline?: string | null;
+  nextRoundDate?: string | null;
+  status?: CompanyStatus;
+  notes?: string;
+}
+
+export type UpdateCompanyInput = { id: number } & Partial<CreateCompanyInput>;
+
+export interface CompanyListResult {
+  today: string;
+  companies: CompanyRecord[];
+  stats: { total: number; applied: number; inProgress: number; offers: number; rejected: number; deadlinesThisWeek: number };
+}
+
+export interface CompanyQuestion {
+  id: number;
+  companyId: number;
+  round: string;
+  question: string;
+  answerNotes: string;
+  createdAt: string;
+}
+
+export interface CreateCompanyQuestionInput {
+  companyId: number;
+  round: string;
+  question: string;
+  answerNotes?: string;
+}
+
 // ---------- Starter plan ----------
 export interface LoadStarterPlanInput {
   days: number;
@@ -500,7 +571,10 @@ export interface PlanCoverageItem {
   total: number;
 }
 
-export type PlanCoverage = Record<'dsa' | 'core' | 'aptitude' | 'sql' | 'projects' | 'hr', PlanCoverageItem>;
+export type PlanCoverage = Record<
+  'dsa' | 'core' | 'language' | 'systemDesign' | 'sql' | 'tools' | 'aptitude' | 'projects' | 'hr',
+  PlanCoverageItem
+>;
 
 export interface LoadStarterPlanResult {
   planDays: number;
@@ -574,6 +648,15 @@ export interface PreptrackApi {
   calendar: {
     getMonth: (input: { year: number; month: number }) => Promise<IpcResult<CalendarMonthResult>>;
     getDay: (date: string) => Promise<IpcResult<CalendarDayDetail>>;
+  };
+  companies: {
+    list: () => Promise<IpcResult<CompanyListResult>>;
+    create: (input: CreateCompanyInput) => Promise<IpcResult<CompanyRecord>>;
+    update: (input: UpdateCompanyInput) => Promise<IpcResult<CompanyRecord>>;
+    delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+    listQuestions: (companyId: number) => Promise<IpcResult<CompanyQuestion[]>>;
+    addQuestion: (input: CreateCompanyQuestionInput) => Promise<IpcResult<CompanyQuestion>>;
+    deleteQuestion: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
   };
   college: {
     list: () => Promise<IpcResult<CollegeListResult>>;

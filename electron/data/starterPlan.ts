@@ -1,4 +1,7 @@
-/** Built-in starter content: one DSA problem + one concept per day. Titles only; no external links. */
+/** Built-in starter content for the study plan. Titles only; no external links. */
+
+/** Bump when the built-in content changes, so existing installs pick up the new subjects and problems. */
+export const STARTER_CONTENT_VERSION = 2;
 
 export type StarterDsa = [title: string, topic: string, difficulty: 'Easy' | 'Medium' | 'Hard', pattern: string];
 
@@ -132,6 +135,180 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   ['Design Add and Search Words Data Structure', 'Tries', 'Medium', 'Trie + DFS'],
 ];
 
+/** More problems (about 160), added so the bank goes well beyond the essentials: graph algorithms, DP patterns, string matching, ... */
+const DSA_EXTRA: readonly StarterDsa[] = [
+  ["Pascal's Triangle", "Arrays", "Easy", "Simulation"],
+  ["Find All Numbers Disappeared in an Array", "Arrays", "Easy", "Index marking"],
+  ["Squares of a Sorted Array", "Two Pointers", "Easy", "Two pointers"],
+  ["Remove Element", "Arrays", "Easy", "Two pointers"],
+  ["Maximum Product of Three Numbers", "Arrays", "Easy", "Sorting"],
+  ["Rearrange Array Elements by Sign", "Arrays", "Medium", "Two pointers"],
+  ["Majority Element II", "Arrays", "Medium", "Boyer-Moore voting"],
+  ["Longest Consecutive Sequence", "Arrays", "Medium", "Hash set"],
+  ["Find the Duplicate Number", "Arrays", "Medium", "Floyd"],
+  ["Insert Interval", "Arrays", "Medium", "Intervals"],
+  ["Rotate Image", "Arrays", "Medium", "Matrix"],
+  ["4Sum", "Two Pointers", "Medium", "Sort + two pointers"],
+  ["Reverse Pairs", "Arrays", "Hard", "Merge sort"],
+  ["First Missing Positive", "Arrays", "Hard", "Cyclic sort"],
+  ["Roman to Integer", "Strings", "Easy", "Map"],
+  ["Isomorphic Strings", "Strings", "Easy", "Hash map"],
+  ["Rotate String", "Strings", "Easy", "Concatenation"],
+  ["Maximum Nesting Depth of the Parentheses", "Strings", "Easy", "Counter"],
+  ["Largest Odd Number in String", "Strings", "Easy", "Scan"],
+  ["Integer to Roman", "Strings", "Medium", "Greedy"],
+  ["Sort Characters By Frequency", "Strings", "Medium", "Bucket sort"],
+  ["Count and Say", "Strings", "Medium", "Simulation"],
+  ["Zigzag Conversion", "Strings", "Medium", "Simulation"],
+  ["Find the Index of the First Occurrence in a String", "String Matching", "Easy", "KMP"],
+  ["Repeated String Match", "String Matching", "Medium", "Rabin-Karp"],
+  ["Repeated DNA Sequences", "String Matching", "Medium", "Rolling hash"],
+  ["Longest Happy Prefix", "String Matching", "Hard", "KMP prefix function"],
+  ["Shortest Palindrome", "String Matching", "Hard", "KMP"],
+  ["Sqrt(x)", "Binary Search", "Easy", "Binary search on answer"],
+  ["Kth Missing Positive Number", "Binary Search", "Easy", "Binary search"],
+  ["Single Element in a Sorted Array", "Binary Search", "Medium", "Index parity"],
+  ["Find Peak Element", "Binary Search", "Medium", "Binary search"],
+  ["Search a 2D Matrix", "Binary Search", "Medium", "Flattened search"],
+  ["Search a 2D Matrix II", "Binary Search", "Medium", "Staircase search"],
+  ["Capacity To Ship Packages Within D Days", "Binary Search", "Medium", "Binary search on answer"],
+  ["Minimum Number of Days to Make m Bouquets", "Binary Search", "Medium", "Binary search on answer"],
+  ["Magnetic Force Between Two Balls", "Binary Search", "Medium", "Binary search on answer"],
+  ["Find the Smallest Divisor Given a Threshold", "Binary Search", "Medium", "Binary search on answer"],
+  ["Split Array Largest Sum", "Binary Search", "Hard", "Binary search on answer"],
+  ["Max Consecutive Ones III", "Sliding Window", "Medium", "Window"],
+  ["Fruit Into Baskets", "Sliding Window", "Medium", "Window + map"],
+  ["Permutation in String", "Sliding Window", "Medium", "Fixed window"],
+  ["Find All Anagrams in a String", "Sliding Window", "Medium", "Fixed window"],
+  ["Number of Substrings Containing All Three Characters", "Sliding Window", "Medium", "Window"],
+  ["Maximum Points You Can Obtain from Cards", "Sliding Window", "Medium", "Prefix/suffix window"],
+  ["Minimum Size Subarray Sum", "Sliding Window", "Medium", "Window"],
+  ["Subarrays with K Different Integers", "Sliding Window", "Hard", "At most K trick"],
+  ["Remove Duplicates from Sorted List", "Linked List", "Easy", "Pointer walk"],
+  ["Odd Even Linked List", "Linked List", "Medium", "Two lists"],
+  ["Sort List", "Linked List", "Medium", "Merge sort"],
+  ["Rotate List", "Linked List", "Medium", "Ring"],
+  ["Reorder List", "Linked List", "Medium", "Split + reverse + merge"],
+  ["Delete the Middle Node of a Linked List", "Linked List", "Medium", "Slow/fast"],
+  ["Flatten a Multilevel Doubly Linked List", "Linked List", "Medium", "DFS"],
+  ["LFU Cache", "Linked List", "Hard", "Hash map + lists"],
+  ["Baseball Game", "Stack & Queue", "Easy", "Stack"],
+  ["Remove Outermost Parentheses", "Stack & Queue", "Easy", "Counter"],
+  ["Implement Stack using Queues", "Stack & Queue", "Easy", "Queues"],
+  ["Evaluate Reverse Polish Notation", "Stack & Queue", "Medium", "Stack"],
+  ["Asteroid Collision", "Stack & Queue", "Medium", "Stack"],
+  ["Online Stock Span", "Stack & Queue", "Medium", "Monotonic stack"],
+  ["Sum of Subarray Minimums", "Stack & Queue", "Medium", "Monotonic stack"],
+  ["Remove K Digits", "Stack & Queue", "Medium", "Monotonic stack"],
+  ["Next Greater Element II", "Stack & Queue", "Medium", "Monotonic stack"],
+  ["Maximal Rectangle", "Stack & Queue", "Hard", "Histogram per row"],
+  ["Subsets II", "Backtracking", "Medium", "Skip duplicates"],
+  ["Combination Sum II", "Backtracking", "Medium", "Skip duplicates"],
+  ["Combination Sum III", "Backtracking", "Medium", "Backtracking"],
+  ["Permutations II", "Backtracking", "Medium", "Skip duplicates"],
+  ["Palindrome Partitioning", "Backtracking", "Medium", "Backtracking"],
+  ["Sudoku Solver", "Backtracking", "Hard", "Backtracking"],
+  ["Binary Tree Inorder Traversal", "Trees", "Easy", "Traversal"],
+  ["Binary Tree Preorder Traversal", "Trees", "Easy", "Traversal"],
+  ["Binary Tree Postorder Traversal", "Trees", "Easy", "Traversal"],
+  ["Symmetric Tree", "Trees", "Easy", "Mirror DFS"],
+  ["Balanced Binary Tree", "Trees", "Easy", "DFS height"],
+  ["Path Sum", "Trees", "Easy", "DFS"],
+  ["Minimum Depth of Binary Tree", "Trees", "Easy", "BFS"],
+  ["Search in a Binary Search Tree", "Trees", "Easy", "BST"],
+  ["Count Complete Tree Nodes", "Trees", "Easy", "Height trick"],
+  ["Binary Tree Zigzag Level Order Traversal", "Trees", "Medium", "BFS"],
+  ["Maximum Width of Binary Tree", "Trees", "Medium", "BFS with index"],
+  ["Path Sum II", "Trees", "Medium", "DFS + backtracking"],
+  ["Flatten Binary Tree to Linked List", "Trees", "Medium", "Reverse preorder"],
+  ["Insert into a Binary Search Tree", "Trees", "Medium", "BST"],
+  ["Delete Node in a BST", "Trees", "Medium", "BST"],
+  ["Lowest Common Ancestor of a Binary Search Tree", "Trees", "Medium", "BST"],
+  ["All Nodes Distance K in Binary Tree", "Trees", "Medium", "Parent map + BFS"],
+  ["Recover Binary Search Tree", "Trees", "Medium", "Inorder"],
+  ["Vertical Order Traversal of a Binary Tree", "Trees", "Hard", "BFS + sort"],
+  ["Binary Tree Cameras", "Trees", "Hard", "Greedy DFS"],
+  ["Last Stone Weight", "Heap", "Easy", "Max-heap"],
+  ["Kth Largest Element in a Stream", "Heap", "Easy", "Min-heap"],
+  ["K Closest Points to Origin", "Heap", "Medium", "Heap"],
+  ["Kth Smallest Element in a Sorted Matrix", "Heap", "Medium", "Heap / binary search"],
+  ["Reorganize String", "Heap", "Medium", "Greedy + heap"],
+  ["Hand of Straights", "Heap", "Medium", "Ordered map"],
+  ["Ugly Number II", "Heap", "Medium", "Heap / DP"],
+  ["IPO", "Heap", "Hard", "Two heaps"],
+  ["Flood Fill", "Graphs", "Easy", "DFS"],
+  ["Find if Path Exists in Graph", "Graphs", "Easy", "BFS / union-find"],
+  ["Find the Town Judge", "Graphs", "Easy", "Degrees"],
+  ["Number of Provinces", "Graphs", "Medium", "DFS / union-find"],
+  ["Surrounded Regions", "Graphs", "Medium", "Boundary DFS"],
+  ["Number of Enclaves", "Graphs", "Medium", "Boundary BFS"],
+  ["01 Matrix", "Graphs", "Medium", "Multi-source BFS"],
+  ["Is Graph Bipartite?", "Graphs", "Medium", "BFS colouring"],
+  ["Course Schedule II", "Graphs", "Medium", "Topological sort (Kahn)"],
+  ["Find Eventual Safe States", "Graphs", "Medium", "Topological sort"],
+  ["Shortest Path in Binary Matrix", "Graphs", "Medium", "BFS"],
+  ["Path With Minimum Effort", "Graphs", "Medium", "Dijkstra"],
+  ["Number of Operations to Make Network Connected", "Graphs", "Medium", "Union-find"],
+  ["Accounts Merge", "Graphs", "Medium", "Union-find"],
+  ["Redundant Connection", "Graphs", "Medium", "Union-find"],
+  ["Min Cost to Connect All Points", "Graphs", "Medium", "MST (Prim/Kruskal)"],
+  ["Find the City With the Smallest Number of Neighbors at a Threshold Distance", "Graphs", "Medium", "Floyd-Warshall"],
+  ["Number of Ways to Arrive at Destination", "Graphs", "Medium", "Dijkstra + counting"],
+  ["Making A Large Island", "Graphs", "Hard", "Union-find"],
+  ["Swim in Rising Water", "Graphs", "Hard", "Dijkstra / binary search"],
+  ["Critical Connections in a Network", "Graphs", "Hard", "Tarjan bridges"],
+  ["Word Ladder II", "Graphs", "Hard", "BFS + backtracking"],
+  ["Assign Cookies", "Greedy", "Easy", "Sort + two pointers"],
+  ["Lemonade Change", "Greedy", "Easy", "Greedy"],
+  ["Valid Parenthesis String", "Greedy", "Medium", "Range of opens"],
+  ["Minimum Number of Arrows to Burst Balloons", "Greedy", "Medium", "Interval end sort"],
+  ["Candy", "Greedy", "Hard", "Two passes"],
+  ["Min Cost Climbing Stairs", "Dynamic Programming", "Easy", "1D DP"],
+  ["House Robber II", "Dynamic Programming", "Medium", "1D DP"],
+  ["Coin Change II", "Dynamic Programming", "Medium", "Unbounded knapsack"],
+  ["Target Sum", "Dynamic Programming", "Medium", "0/1 knapsack"],
+  ["Perfect Squares", "Dynamic Programming", "Medium", "Unbounded knapsack"],
+  ["Triangle", "Dynamic Programming", "Medium", "DP on grids"],
+  ["Minimum Path Sum", "Dynamic Programming", "Medium", "DP on grids"],
+  ["Unique Paths II", "Dynamic Programming", "Medium", "DP on grids"],
+  ["Maximal Square", "Dynamic Programming", "Medium", "DP on grids"],
+  ["Longest Palindromic Subsequence", "Dynamic Programming", "Medium", "DP on strings"],
+  ["Delete Operation for Two Strings", "Dynamic Programming", "Medium", "DP on strings"],
+  ["Interleaving String", "Dynamic Programming", "Medium", "DP on strings"],
+  ["Number of Longest Increasing Subsequence", "Dynamic Programming", "Medium", "LIS"],
+  ["Largest Divisible Subset", "Dynamic Programming", "Medium", "LIS"],
+  ["Best Time to Buy and Sell Stock II", "Dynamic Programming", "Medium", "State DP"],
+  ["Best Time to Buy and Sell Stock III", "Dynamic Programming", "Hard", "State DP"],
+  ["Distinct Subsequences", "Dynamic Programming", "Hard", "DP on strings"],
+  ["Wildcard Matching", "Dynamic Programming", "Hard", "DP on strings"],
+  ["Longest Valid Parentheses", "Dynamic Programming", "Hard", "DP / stack"],
+  ["Burst Balloons", "Dynamic Programming", "Hard", "Interval DP"],
+  ["Palindrome Partitioning II", "Dynamic Programming", "Hard", "Partition DP"],
+  ["Russian Doll Envelopes", "Dynamic Programming", "Hard", "LIS"],
+  ["Shortest Common Supersequence", "Dynamic Programming", "Hard", "DP on strings"],
+  ["Reverse Bits", "Bit Manipulation", "Easy", "Bit tricks"],
+  ["Minimum Bit Flips to Convert Number", "Bit Manipulation", "Easy", "XOR"],
+  ["Sum of Two Integers", "Bit Manipulation", "Medium", "Bit addition"],
+  ["Single Number III", "Bit Manipulation", "Medium", "XOR partition"],
+  ["Replace Words", "Tries", "Medium", "Trie"],
+  ["Maximum XOR of Two Numbers in an Array", "Tries", "Medium", "Bit trie"],
+  ["Word Search II", "Tries", "Hard", "Trie + DFS"],
+  ["Happy Number", "Math", "Easy", "Cycle detection"],
+  ["Excel Sheet Column Number", "Math", "Easy", "Base conversion"],
+  ["Pow(x, n)", "Math", "Medium", "Fast exponentiation"],
+  ["Count Primes", "Math", "Medium", "Sieve"],
+];
+
+/** Merges problem lists by topic, keeping the first-seen topic order and each list's order inside a topic. */
+function mergeByTopic(...lists: ReadonlyArray<readonly StarterDsa[]>): StarterDsa[] {
+  const all = lists.flat();
+  const topics = [...new Set(all.map((p) => p[1]))];
+  return topics.flatMap((t) => all.filter((p) => p[1] === t));
+}
+
+const DSA_ALL_BY_TOPIC = mergeByTopic(DSA_BY_TOPIC, DSA_EXTRA);
+
+
 /** Fundamentals done before any interview-style problem. */
 const DSA_BASICS: readonly StarterDsa[] = [
   ['Largest Element in an Array', 'Basics', 'Easy', 'Linear scan'],
@@ -177,9 +354,9 @@ export const DSA_BASICS_TITLES: ReadonlySet<string> = new Set(DSA_BASICS.map((p)
  */
 export const STARTER_DSA: readonly StarterDsa[] = [
   ...DSA_BASICS,
-  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Easy'),
-  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Medium'),
-  ...DSA_BY_TOPIC.filter((p) => p[2] === 'Hard'),
+  ...DSA_ALL_BY_TOPIC.filter((p) => p[2] === 'Easy'),
+  ...DSA_ALL_BY_TOPIC.filter((p) => p[2] === 'Medium'),
+  ...DSA_ALL_BY_TOPIC.filter((p) => p[2] === 'Hard'),
 ];
 
 export const APTITUDE_TOPICS: ReadonlyArray<{ category: string; topics: readonly string[] }> = [
@@ -199,12 +376,17 @@ function aptitudeTopicList(): Array<[string, 'low' | 'medium' | 'high']> {
 }
 
 /** Which daily/weekly slot a subject's topics feed. */
-export type PlanQueue = 'core' | 'sql' | 'aptitude' | 'projects' | 'hr';
+export type PlanQueue = 'core' | 'sql' | 'language' | 'systemDesign' | 'tools' | 'aptitude' | 'projects' | 'hr';
+
+/** Interview language whose fundamentals the plan schedules (both subjects are always available to browse). */
+export type InterviewLanguage = 'java' | 'cpp';
 
 export interface StarterSubject {
   name: string;
   category: string;
   queue: PlanQueue;
+  /** Only for the language queue: which interview language this subject is. */
+  language?: InterviewLanguage;
   topics: Array<[title: string, priority: 'low' | 'medium' | 'high']>;
 }
 
@@ -324,9 +506,78 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
       ['Questions to ask the interviewer', m], ['Body language and virtual interview setup', l], ['Salary and offer discussion basics', l],
     ],
   },
+  {
+    name: 'System Design',
+    category: 'Core CS',
+    queue: 'systemDesign',
+    topics: [
+      ['How the web works: client, server, DNS, HTTP', h], ['REST API design basics', h], ['UML class diagrams basics', h],
+      ['LLD approach: requirements, entities, relationships', h], ['LLD: Design a parking lot', h], ['LLD: Design a library management system', h],
+      ['LLD: Design Tic-Tac-Toe or Snake and Ladder', m], ['LLD: Design a vending machine (State pattern)', m], ['LLD: Design an elevator system', m],
+      ['LLD: Design a movie ticket booking system', m], ['Vertical vs horizontal scaling', h], ['Load balancers', h],
+      ['Caching: CDN, application cache, Redis', h], ['Cache eviction policies: LRU, LFU', m], ['Choosing SQL or NoSQL for a design', h],
+      ['Database replication', m], ['Sharding and partitioning in design', m], ['CAP theorem in practice', m],
+      ['Message queues and asynchronous processing', m], ['Rate limiting', m], ['Monolith vs microservices', m],
+      ['Consistent hashing', l], ['HLD: Design a URL shortener', h], ['HLD: Design a chat application', m], ['HLD: Design a news feed', l],
+    ],
+  },
+  {
+    name: 'Java Fundamentals',
+    category: 'Language',
+    queue: 'language',
+    language: 'java',
+    topics: [
+      ['JVM, JRE and JDK', h], ['Java memory: stack, heap and garbage collection', h], ['String, StringBuilder and the string pool', h],
+      ['equals() vs == and hashCode()', h], ['static and instance members', m], ['final, finally and finalize', m],
+      ['Exceptions: checked vs unchecked', h], ['Interfaces, abstract classes and default methods', h], ['Collections framework overview', h],
+      ['ArrayList vs LinkedList', h], ['HashMap internals', h], ['HashSet, TreeMap and LinkedHashMap', m], ['Comparable vs Comparator', h],
+      ['Generics and type erasure', m], ['Immutability and why String is immutable', m], ['Multithreading: Thread vs Runnable', h],
+      ['synchronized, volatile and locks', m], ['Executor framework basics', l], ['Java 8: lambdas and streams', h],
+      ['Optional and functional interfaces', m],
+    ],
+  },
+  {
+    name: 'C++ Fundamentals',
+    category: 'Language',
+    queue: 'language',
+    language: 'cpp',
+    topics: [
+      ['Compilation, linking and memory layout (stack vs heap)', h], ['Pointers vs references', h], ['new/delete vs malloc/free', h],
+      ['Struct vs class and access specifiers', m], ['Constructors: default, copy and move', h], ['Rule of three and rule of five', m],
+      ['Shallow vs deep copy in C++', m], ['Virtual functions and the vtable', h], ['Pure virtual functions and abstract classes', h],
+      ['Function and operator overloading', m], ['const correctness', m], ['static members and inline functions', l],
+      ['Templates basics', m], ['STL containers: vector, list, deque', h], ['STL: map vs unordered_map, set', h], ['STL iterators', m],
+      ['STL algorithms: sort, lower_bound, next_permutation', h], ['Smart pointers: unique_ptr, shared_ptr, weak_ptr', h],
+      ['Exception handling in C++', m], ['Multithreading basics: std::thread and mutex', l],
+    ],
+  },
+  {
+    name: 'Tools & SE Basics',
+    category: 'Placement skills',
+    queue: 'tools',
+    topics: [
+      ['Git basics: init, add, commit, log', h], ['Git branching, merge and rebase', h], ['GitHub workflow: pull requests and code review', m],
+      ['Linux basics: files, permissions, processes', h], ['Common Linux commands: grep, find, ps, chmod', h], ['SDLC phases', h],
+      ['SDLC models: Waterfall, V-model, Spiral', m], ['Agile and Scrum', h], ['Software testing types: unit, integration, system', h],
+      ['Black-box vs white-box testing', m], ['Calling REST APIs in practice (Postman, curl)', m], ['JSON and API authentication basics', m],
+      ['Docker basics: images and containers', m], ['CI/CD basics', l], ['Cloud basics: IaaS, PaaS, SaaS', h],
+      ['Core cloud services overview: compute and storage', l], ['Generative AI basics: LLMs and prompts', m], ['Using AI coding tools responsibly', l],
+    ],
+  },
 ];
 
 /** Daily habits added to every planned day. */
+
+/**
+ * Saturday mock tests rotate between these once the basics are done: a contest-style DSA set and the two
+ * common online-test patterns (mass recruiters and product companies). Patterns change every year, so the
+ * titles describe the style, not exact section counts.
+ */
+export const MOCK_ROTATION: ReadonlyArray<{ title: string; minutes: number }> = [
+  { title: 'Timed coding contest: 3-4 DSA problems in 90 min (LeetCode or CodeChef contest)', minutes: 90 },
+  { title: 'Company-pattern mock: mass-recruiter style (TCS NQT, Infosys, Accenture): aptitude, reasoning, verbal and 1-2 coding problems', minutes: 90 },
+  { title: 'Company-pattern mock: product-company online test style: 2-3 DSA problems and MCQs on OS, DBMS, CN, OOP', minutes: 90 },
+];
 
 /** Weekly habits keyed by weekday (0 = Sunday ... 6 = Saturday). */
 export const WEEKLY_HABITS: Record<number, Array<{ title: string; minutes: number; module: string }>> = {

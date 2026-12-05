@@ -146,6 +146,13 @@ export function validateUpdateSettingsInput(payload: unknown): UpdateSettingsInp
     out.targetDate = payload.targetDate;
   }
 
+  if (payload.interviewLanguage !== undefined) {
+    if (payload.interviewLanguage !== 'java' && payload.interviewLanguage !== 'cpp') {
+      throw new IpcValidationError('interviewLanguage must be java or cpp.');
+    }
+    out.interviewLanguage = payload.interviewLanguage;
+  }
+
   if (payload.dailyStudyGoalMinutes !== undefined) {
     if (
       typeof payload.dailyStudyGoalMinutes !== 'number' ||

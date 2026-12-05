@@ -56,6 +56,7 @@ export function SettingsPage({
   const [targetDate, setTargetDate] = useState('');
   const [dailyStudyGoalMinutes, setDailyStudyGoalMinutes] = useState(180);
   const [dailyDsaGoal, setDailyDsaGoal] = useState(3);
+  const [interviewLanguage, setInterviewLanguage] = useState<'java' | 'cpp'>('java');
   const [autoBackupEnabled, setAutoBackupEnabled] = useState(true);
   const [autoBackupRetention, setAutoBackupRetention] = useState(10);
   const [backupLabel, setBackupLabel] = useState('');
@@ -68,6 +69,7 @@ export function SettingsPage({
       setTargetDate(settings.targetDate);
       setDailyStudyGoalMinutes(settings.dailyStudyGoalMinutes);
       setDailyDsaGoal(settings.dailyDsaGoal);
+      setInterviewLanguage(settings.interviewLanguage);
       setAutoBackupEnabled(settings.autoBackupEnabled);
       setAutoBackupRetention(settings.autoBackupRetention);
     }
@@ -81,6 +83,7 @@ export function SettingsPage({
       targetDate,
       dailyStudyGoalMinutes,
       dailyDsaGoal,
+      interviewLanguage,
       autoBackupEnabled,
       autoBackupRetention,
     });
@@ -157,6 +160,19 @@ export function SettingsPage({
               onChange={(e) => setDailyDsaGoal(Number(e.target.value))}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
             />
+          </label>
+
+          <label className="block text-xs">
+            <span className="text-slate-300">Interview language</span>
+            <select
+              value={interviewLanguage}
+              onChange={(e) => setInterviewLanguage(e.target.value === 'cpp' ? 'cpp' : 'java')}
+              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+            >
+              <option value="java">Java</option>
+              <option value="cpp">C++</option>
+            </select>
+            <span className="mt-1 block text-[11px] text-slate-500">The plan schedules this language&apos;s fundamentals. Reload your plan after changing it.</span>
           </label>
 
           {!isWeb && (

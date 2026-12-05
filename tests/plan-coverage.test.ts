@@ -9,6 +9,11 @@ import { DailyService } from '../electron/services/dailyService';
 import { addDays, todayStr } from '../electron/services/dates';
 import { DsaService } from '../electron/services/dsaService';
 import { PlanService, selectDsa, selectDsaForDays, selectTopics } from '../electron/services/planService';
+import { MOCK_ROTATION, STARTER_CONTENT_VERSION } from '../electron/data/starterPlan';
+import { CompanyService } from '../electron/services/companyService';
+import { SettingsService } from '../electron/services/settingsService';
+import { StatsService } from '../electron/services/statsService';
+import { RevisionService } from '../electron/services/revisionService';
 import { SubjectService } from '../electron/services/subjectService';
 
 const coreSubjects = STARTER_SUBJECTS.filter((s) => s.queue === 'core');
@@ -92,7 +97,18 @@ describe('starter plan coverage', () => {
 
     // Practice subjects are fully covered.
     expect(r.coverage.aptitude).toMatchObject({ planned: 39, total: 39 });
-    expect(r.coverage.sql).toMatchObject({ planned: 15, total: 15 });
+    // Weekday extra slot: every high-priority topic of the interview language, SQL, system design and tools fits.
+    const extraNames = STARTER_SUBJECTS.filter((x) => ['language', 'sql', 'systemDesign', 'tools'].includes(x.queue) && x.language !== 'cpp');
+    const plannedExtra = new Set(
+      (db.prepare(`SELECT s.name || '|' || t.title k FROM DailyTasks d JOIN Topics t ON t.id = d.topic_id JOIN Subjects s ON s.id = t.subject_id`).all() as Array<{ k: string }>).map((x) => x.k)
+    );
+    for (const subj of extraNames) {
+      for (const [title, p] of subj.topics) if (p === 'high') expect(plannedExtra.has(`${subj.name}|${title}`), `${subj.name}: ${title}`).toBe(true);
+    }
+    // Only the chosen language (Java by default) is scheduled.
+    expect([...plannedExtra].some((k) => k.startsWith('C++ Fundamentals|'))).toBe(false);
+    expect(r.coverage.language.planned).toBeGreaterThan(10);
+    expect(r.coverage.systemDesign.planned).toBeGreaterThan(8);
     expect(r.coverage.projects).toMatchObject({ planned: 12, total: 12 });
     expect(r.coverage.hr).toMatchObject({ planned: 12, total: 12 });
 
@@ -171,5 +187,75 @@ describe('starter plan coverage', () => {
     const easy = [1, 2, 3, 4, 5].map((i) => ({ id: i, title: `e${i}`, topic: 'A', difficulty: 'Easy' }));
     expect(selectDsaForDays(easy, 2).length).toBe(4);
     expect(selectDsaForDays(q, 2).length).toBe(2);
+  });
+
+  it('switching the interview language to C++ schedules C++ topics instead of Java', () => {
+    new SettingsService(manager).update({ interviewLanguage: 'cpp' });
+    const r = new PlanService(manager).loadStarter(90, todayStr());
+    const names = (manager.getDb().prepare(`SELECT DISTINCT s.name n FROM DailyTasks d JOIN Topics t ON t.id = d.topic_id JOIN Subjects s ON s.id = t.subject_id`).all() as Array<{ n: string }>).map((x) => x.n);
+    expect(names).toContain('C++ Fundamentals');
+    expect(names).not.toContain('Java Fundamentals');
+    expect(r.coverage.language.total).toBe(STARTER_SUBJECTS.find((x) => x.language === 'cpp')!.topics.length);
+  });
+
+  it('language and system design topics get revisions; tools topics do not', () => {
+    const plan = new PlanService(manager);
+    plan.loadContent();
+    const db = manager.getDb();
+    const topicOf = (subject: string) =>
+      (db.prepare(`SELECT t.id FROM Topics t JOIN Subjects s ON s.id = t.subject_id WHERE s.name = ? LIMIT 1`).get(subject) as { id: number }).id;
+    const subjects = new SubjectService(manager);
+    subjects.updateTopic({ id: topicOf('Java Fundamentals'), status: 'completed' });
+    subjects.updateTopic({ id: topicOf('System Design'), status: 'completed' });
+    subjects.updateTopic({ id: topicOf('Tools & SE Basics'), status: 'completed' });
+    const bySubject = new RevisionService(manager).list().items.map((i) => i.subjectName);
+    expect(bySubject.filter((n) => n === 'Java Fundamentals')).toHaveLength(4);
+    expect(bySubject.filter((n) => n === 'System Design')).toHaveLength(4);
+    expect(bySubject).not.toContain('Tools & SE Basics');
+  });
+
+  it('Saturday mocks rotate contest and company-pattern tests once the basics are done', () => {
+    new PlanService(manager).loadStarter(120, todayStr());
+    const mocks = (manager.getDb().prepare(`SELECT title FROM DailyTasks WHERE module = 'mock' ORDER BY task_date`).all() as Array<{ title: string }>).map((x) => x.title);
+    expect(mocks[0]).toContain('Weekly catch-up');
+    for (const m of MOCK_ROTATION) expect(mocks).toContain(m.title);
+  });
+
+  it('content sync adds new built-in items once and then leaves deletions alone', () => {
+    const plan = new PlanService(manager);
+    expect(plan.syncContent()).toBe(true);
+    expect(new SettingsService(manager).getAll().contentVersion).toBe(STARTER_CONTENT_VERSION);
+    const sd = manager.getDb().prepare(`SELECT id FROM Subjects WHERE name = 'System Design'`).get() as { id: number };
+    new SubjectService(manager).delete(sd.id);
+    expect(plan.syncContent()).toBe(false);
+    expect(manager.getDb().prepare(`SELECT 1 FROM Subjects WHERE name = 'System Design'`).get()).toBeUndefined();
+    expect(STARTER_DSA.length).toBeGreaterThan(250);
+  });
+
+  it('companies: pipeline, deadlines on the calendar and a question bank', () => {
+    const svc = new CompanyService(manager);
+    const today = todayStr();
+    const a = svc.create({ name: 'Acme Corp', role: 'SDE', companyType: 'product', packageLpa: 12.5, deadline: addDays(today, 2) });
+    const b = svc.create({ name: 'Globex', status: 'applied', deadline: today, nextRoundDate: addDays(today, 5) });
+    expect(svc.list().stats).toMatchObject({ total: 2, applied: 1, deadlinesThisWeek: 2, offers: 0 });
+    expect(a.daysToDeadline).toBe(2);
+    expect(svc.update({ id: a.id, status: 'interview', packageLpa: null }).packageLpa).toBeNull();
+    expect(svc.update({ id: b.id, status: 'offer' }).status).toBe('offer');
+    expect(svc.list().stats).toMatchObject({ inProgress: 1, offers: 1 });
+
+    const q = svc.addQuestion({ companyId: a.id, round: 'Technical 1', question: 'Explain HashMap internals' });
+    svc.addQuestion({ companyId: a.id, round: 'HR', question: 'Why this company?' });
+    expect(svc.listQuestions(a.id)).toHaveLength(2);
+    expect(svc.list().companies.find((c) => c.id === a.id)!.questionCount).toBe(2);
+    svc.deleteQuestion(q.id);
+    expect(svc.listQuestions(a.id)).toHaveLength(1);
+
+    const [y, m] = today.split('-').map(Number);
+    const stats = new StatsService(manager);
+    expect(stats.getMonth(y, m).days.find((d) => d.date === today)!.companyEvents).toBe(1);
+    expect(stats.getDayDetail(today).companies).toEqual([{ id: b.id, name: 'Globex', status: 'offer', event: 'deadline' }]);
+
+    svc.delete(a.id);
+    expect(manager.getDb().prepare(`SELECT COUNT(*) c FROM CompanyQuestions`).get()).toEqual({ c: 0 }); // cascade
   });
 });

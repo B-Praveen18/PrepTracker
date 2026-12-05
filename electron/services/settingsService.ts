@@ -11,6 +11,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoBackupRetention: 10,
   planStartDate: '',
   planDays: 0,
+  interviewLanguage: 'java',
+  contentVersion: 0,
 };
 
 function parseSettingValue<T extends string | number | boolean>(
@@ -59,6 +61,8 @@ export class SettingsService {
       ),
       planStartDate: parseSettingValue(map.get('planStartDate'), DEFAULT_SETTINGS.planStartDate),
       planDays: parseSettingValue(map.get('planDays'), DEFAULT_SETTINGS.planDays),
+      interviewLanguage: parseSettingValue<string>(map.get('interviewLanguage'), 'java') === 'cpp' ? 'cpp' : 'java',
+      contentVersion: parseSettingValue(map.get('contentVersion'), DEFAULT_SETTINGS.contentVersion),
     };
   }
 

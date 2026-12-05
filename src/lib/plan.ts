@@ -1,16 +1,26 @@
 import type { LoadStarterPlanResult, PlanCoverageItem } from '../shared/ipc';
 import { daysBetween, fmtDate } from './format';
 
-export const PLAN_LENGTHS = [7, 14, 30, 60, 90] as const;
+export const PLAN_LENGTHS = [7, 14, 30, 60, 90, 120, 180] as const;
 
 /** One-line summary shown after a plan is built, e.g. "Covers 90/136 DSA problems, ...". */
 export function describePlan(r: LoadStarterPlanResult, startDate: string): string {
   const part = (x: PlanCoverageItem, label: string) => `${Math.min(x.total, x.planned + x.done)}/${x.total} ${label}`;
   const c = r.coverage;
+  const parts = [
+    part(c.dsa, 'DSA problems'),
+    part(c.core, 'core CS topics'),
+    part(c.language, 'language topics'),
+    part(c.systemDesign, 'system design'),
+    part(c.sql, 'SQL'),
+    part(c.tools, 'tools & SE'),
+    part(c.aptitude, 'aptitude'),
+    part(c.projects, 'project'),
+    part(c.hr, 'HR'),
+  ];
   return (
-    `Plan ready: ${r.planDays} days, ${fmtDate(startDate)} to ${fmtDate(r.lastPlannedDate)}. Covers ${part(c.dsa, 'DSA problems')}, ` +
-    `${part(c.core, 'core topics')}, ${part(c.aptitude, 'aptitude')}, ${part(c.sql, 'SQL')}, ${part(c.projects, 'project')} and ` +
-    `${part(c.hr, 'HR')} topics (including ones you already finished). Completed work was kept.`
+    `Plan ready: ${r.planDays} days, ${fmtDate(startDate)} to ${fmtDate(r.lastPlannedDate)}. Covers ${parts.join(', ')} ` +
+    `(including ones you already finished). Completed work was kept.`
   );
 }
 

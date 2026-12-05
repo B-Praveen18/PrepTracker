@@ -14,11 +14,12 @@ It is built for CSE students preparing for campus placements, and is shared so c
 | --- | --- |
 | **Dashboard** | Today's check-in, database health and a summary of every module. |
 | **Daily Tracker** | Today's tasks and study sessions, a study-time goal bar, streak, and one-click **Load starter plan**. |
-| **DSA Practice** | A problem bank (about 135 problems) with topic, difficulty and status filters, notes and links. |
-| **Subject Tracker** | Subjects and topics (OOP, DBMS, OS, Networks, SQL, Aptitude, Projects, HR) with progress and confidence. |
+| **DSA Practice** | A LeetCode-style problem bank (about 300 problems across 20 topics, including graph algorithms, DP patterns and string matching) with a solved ring, topic filters, sorting, notes and links. |
+| **Subject Tracker** | Subjects and topics (OOP, DBMS, OS, Networks, System Design, Java, C++, SQL, Tools & SE, Aptitude, Projects, HR) with progress and confidence. |
 | **Revision Tracker** | Spaced revision at **Day 2, 7, 15 and 30** for every DSA problem and core topic you complete. |
 | **Study Calendar** | Month and week views of study time, tasks, DSA, revisions and college deadlines, with monthly goal progress. |
 | **College Work** | Assignments, lab records, exams and class study for your semester, with due and overdue tracking. |
+| **Companies** | Every placement drive: package, deadline, next round date and stage (applied → online test → interview → HR → offer), plus a bank of interview questions per company and round. Deadlines and rounds show on the calendar. |
 | **Analytics** | 30-day and weekly study time, time by subject, subject progress, DSA by difficulty and topic. |
 | **Settings** | Daily goals, automatic and manual backups, export and import of your data. |
 
@@ -31,14 +32,15 @@ Click **Daily Tracker → Load starter plan** and pick a length (7 to 90 days). 
 - **1 aptitude topic** (Quant, Logical and Verbal in turn)
 - **30 minutes of revision** from the Revision Tracker
 
-plus **SQL practice** on Tuesday and Thursday, a **catch-up / mock test** on Saturday, and on Sunday a **project or resume task**, a **communication / HR topic** and a **weekly review**.
+plus one **weekday extra slot** (Mon–Fri) that rotates through your interview language (Java or C++, set in Settings), **SQL**, **System Design** and **Tools & SE basics**; a **catch-up** on Saturday until you have done about 25 problems, then a **mock test** that rotates between a coding contest and company-pattern tests (mass-recruiter and product-company styles); and on Sunday a **project or resume task**, a **communication / HR topic** and a **weekly review**.
 
 **What a plan covers.** A plan can't always hold everything, so it takes the most important items first and spreads them across topics:
 
-| Plan length | DSA (136 problems) | Core CS topics (115) | Aptitude, SQL, Projects, HR |
-| --- | --- | --- | --- |
-| 90 days | 116: all fundamentals and Easy problems (two a day, since they are quick), then one Medium problem a day from every topic (Graphs, DP, Trees, ...) | 103: every high- and medium-priority topic (Saturdays have a second concept) | all of them |
-| 30 days | about 60: fundamentals and Easy problems, two a day | about 34: the high-priority topics, shared across OOP, DBMS, OS and CN | the first ones of each |
+| Plan length | DSA (about 300 problems) | Core CS (115 topics) | Java/C++, System Design, SQL, Tools | Aptitude, Projects, HR |
+| --- | --- | --- | --- | --- |
+| 90 days | about 135: all fundamentals and Easy problems (two a day), then one Medium problem a day from every topic | 103: every high- and medium-priority topic | every high-priority topic, most of the rest | all of them |
+| 180 days | about 225: all fundamentals and Easy problems and most Medium ones (Hard problems stay in the bank for extra practice) | all of them | all of them | all of them |
+| 30 days | about 60: fundamentals and Easy problems | about 35 high-priority topics, shared across subjects | about 5 of each | the first ones of each |
 
 After loading, the app shows exactly what your plan covers. Set the start date and length from the **Dashboard** (Your study plan) or the **Daily Tracker**.
 
@@ -148,7 +150,7 @@ PrepTracker/
 │   ├── database/
 │   │   ├── connection.ts         # Opens the database (WAL mode, foreign keys)
 │   │   ├── migrator.ts           # Runs migrations, backs up first
-│   │   └── migrations/           # 001 base schema, 002 revisions, 003 task links, 004 college work
+│   │   └── migrations/           # 001 base schema, 002 revisions, 003 task links, 004 college work, 005 companies
 │   ├── services/                 # Business logic, one file per area
 │   │   ├── subjectService.ts     # Subjects and topics
 │   │   ├── dsaService.ts         # DSA problems
@@ -177,7 +179,7 @@ PrepTracker/
 │   │   └── modules.ts            # Module list
 │   └── modules/                  # One folder per screen
 │       ├── dashboard/  daily/  dsa/  subjects/  revisions/
-│       └── calendar/  college/  analytics/  settings/
+│       └── calendar/  college/  companies/  analytics/  settings/
 ├── tests/                        # Vitest: database, validators, all module services
 ├── scripts/                      # dev server, Electron build, native-module and icon helpers
 ├── build/                        # App icons

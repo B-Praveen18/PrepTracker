@@ -66,6 +66,15 @@ const api: PreptrackApi = {
     getMonth: call('calendar:getMonth'),
     getDay: call('calendar:getDay'),
   },
+  companies: {
+    list: call('companies:list'),
+    create: call('companies:create'),
+    update: call('companies:update'),
+    delete: call('companies:delete'),
+    listQuestions: call('companyQuestions:list'),
+    addQuestion: call('companyQuestions:create'),
+    deleteQuestion: call('companyQuestions:delete'),
+  },
   college: {
     list: call('college:list'),
     create: call('college:create'),

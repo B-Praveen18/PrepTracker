@@ -11,6 +11,7 @@ import { RevisionService } from '../electron/services/revisionService';
 import { StatsService } from '../electron/services/statsService';
 import { SubjectService } from '../electron/services/subjectService';
 import { PlanService } from '../electron/services/planService';
+import { STARTER_SUBJECTS } from '../electron/data/starterPlan';
 import { parse, int, str, oneOf } from '../electron/ipc/schema';
 
 describe('module services', () => {
@@ -123,7 +124,7 @@ describe('module services', () => {
     const today = todayStr();
 
     const r1 = plan.loadStarter(7, today);
-    expect(r1.subjectsAdded).toBe(8);
+    expect(r1.subjectsAdded).toBe(STARTER_SUBJECTS.length);
     expect(r1.problemsAdded).toBeGreaterThan(90);
     const total = count();
     expect(total).toBe(r1.tasksAdded);

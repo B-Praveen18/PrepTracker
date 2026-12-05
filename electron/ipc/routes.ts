@@ -1,5 +1,8 @@
 import type {
   CreateCollegeInput,
+  CreateCompanyInput,
+  CreateCompanyQuestionInput,
+  UpdateCompanyInput,
   CreateDsaInput,
   CreateRevisionInput,
   CreateSessionInput,
@@ -12,6 +15,7 @@ import type {
 } from '../../src/shared/ipc';
 import { IPC_CHANNELS as C } from '../../src/shared/ipc';
 import { collegeService } from '../services/collegeService';
+import { companyService } from '../services/companyService';
 import { dashboardService } from '../services/dashboardService';
 import { dailyService } from '../services/dailyService';
 import { planService } from '../services/planService';
@@ -20,7 +24,7 @@ import { settingsService } from '../services/settingsService';
 import { subjectService } from '../services/subjectService';
 import { revisionService } from '../services/revisionService';
 import { statsService } from '../services/statsService';
-import { date, id, int, oneOf, parse, parseOptional, str } from './schema';
+import { date, id, int, num, oneOf, parse, parseOptional, str } from './schema';
 import {
   validateCreateSubjectInput,
   validateCreateTopicInput,
@@ -151,6 +155,25 @@ export function buildRoutes(): Record<string, Route> {
     )
   );
   handle(C.DAILY_SESSION_DELETE, (p) => dailyService.deleteSession(validatePositiveIntId(p)));
+
+  // Companies (placement drives) and their interview-question bank
+  const COMPANY_STATUS = ['interested', 'applied', 'online-test', 'interview', 'hr', 'offer', 'rejected', 'withdrawn'] as const;
+  const companyFields = {
+    name: str(100), role: str(100), companyType: oneOf(['product', 'service', 'startup', 'other']),
+    packageLpa: num(0, 500, false, true), location: str(100), applyLink: str(500),
+    deadline: date(false, true), nextRoundDate: date(false, true), status: oneOf(COMPANY_STATUS), notes: str(4000),
+  };
+  handle(C.COMPANIES_LIST, () => companyService.list());
+  handle(C.COMPANIES_CREATE, (p) => companyService.create(parse<CreateCompanyInput>(p, { ...companyFields, name: str(100, true) })));
+  handle(C.COMPANIES_UPDATE, (p) => companyService.update(parse<UpdateCompanyInput>(p, { id: id(), ...companyFields })));
+  handle(C.COMPANIES_DELETE, (p) => companyService.delete(validatePositiveIntId(p)));
+  handle(C.COMPANY_QUESTIONS_LIST, (p) => companyService.listQuestions(validatePositiveIntId(p)));
+  handle(C.COMPANY_QUESTIONS_CREATE, (p) =>
+    companyService.addQuestion(
+      parse<CreateCompanyQuestionInput>(p, { companyId: id(), round: str(40, true), question: str(1000, true), answerNotes: str(4000) })
+    )
+  );
+  handle(C.COMPANY_QUESTIONS_DELETE, (p) => companyService.deleteQuestion(validatePositiveIntId(p)));
 
   // College work
   const KIND = ['assignment', 'lab', 'exam', 'class-study', 'project', 'other'] as const;

@@ -6,6 +6,7 @@ import { PLAN_LENGTHS, describePlan, planStatus, shiftDays } from '../../lib/pla
 import type {
   AppInfo,
   CollegeListResult,
+  CompanyListResult,
   DailyCheckInInput,
   DailyDayResult,
   DashboardSummary,
@@ -34,6 +35,10 @@ const SUBJECT_BLURB: Record<string, string> = {
   Aptitude: 'Quant, logical reasoning, verbal',
   'Projects & Resume': 'Resume, GitHub, project explanation',
   'HR & Communication': 'Introductions, STAR answers, interviews',
+  'System Design': 'LLD (parking lot, library) and HLD basics',
+  'Java Fundamentals': 'JVM, collections, HashMap, threads, streams',
+  'C++ Fundamentals': 'Pointers, OOP in C++, STL, smart pointers',
+  'Tools & SE Basics': 'Git, Linux, SDLC, Agile, testing, cloud',
 };
 
 /** Days since an ISO timestamp, counted in local calendar days. */
@@ -126,6 +131,7 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
   const [dsa, setDsa] = useState<DsaListResult['stats'] | null>(null);
   const [rev, setRev] = useState<RevisionStats | null>(null);
   const [college, setCollege] = useState<CollegeListResult['stats'] | null>(null);
+  const [companies, setCompanies] = useState<CompanyListResult | null>(null);
 
   // Plan settings form (defaults to the saved plan, or today + 90 days).
   const savedStart = summary?.settings.planStartDate ?? '';
@@ -169,8 +175,8 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
     let cancelled = false;
     void (async () => {
       const p = window.preptrack;
-      const [s, d, dsaRes, r, c] = await Promise.all([
-        p.subjects.list(), p.daily.getDay(summary.todayDate), p.dsa.list(), p.revisions.list(), p.college.list(),
+      const [s, d, dsaRes, r, c, co] = await Promise.all([
+        p.subjects.list(), p.daily.getDay(summary.todayDate), p.dsa.list(), p.revisions.list(), p.college.list(), p.companies.list(),
       ]);
       if (cancelled) return;
       if (s.ok) setSubjects([...s.data].sort((a, b) => a.name.localeCompare(b.name)));
@@ -178,6 +184,7 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
       if (dsaRes.ok) setDsa(dsaRes.data.stats);
       if (r.ok) setRev(r.data.stats);
       if (c.ok) setCollege(c.data.stats);
+      if (co.ok) setCompanies(co.data);
     })();
     return () => {
       cancelled = true;
@@ -196,7 +203,7 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
   const downloadBackup = async () => {
     const r = await unwrap(window.preptrack.backup.exportToFile(), onNotify);
     if (r && !r.canceled) {
-      onNotify('success', 'Backup downloaded. Keep the .db file somewhere safe; use Settings → Restore from file to bring it back.');
+      onNotify('success', 'Backup downloaded. Keep the file somewhere safe; use Restore from file in Settings to bring it back.');
       onChanged();
     }
   };
@@ -254,7 +261,7 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
             <div className="mt-1 text-base font-semibold text-on-surface">No plan started yet</div>
           )}
 
-          <div className="mt-4 space-y-2 rounded-lg border border-outline-variant bg-surface-container p-3">
+          <div className="mt-4 space-y-2 rounded-lg border border-outline-variant bg-surface p-3">
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <label className="flex items-center gap-1.5 text-on-surface-variant">
                 Start
@@ -441,6 +448,16 @@ export function DashboardPage({ appInfo, summary, onSaveCheckIn, onNavigateModul
             <div className="mt-3 text-[11px] text-on-surface-variant">
               {college?.overdue ? <span className="text-error">{college.overdue} overdue · </span> : null}
               {college?.dueThisWeek ?? 0} due in the next 7 days
+            </div>
+          </button>
+          <button type="button" onClick={() => onNavigateModule('companies')} className="rounded-xl border border-outline-variant bg-surface-low p-4 text-left transition hover:border-indigo-400/50">
+            <div className="flex items-center justify-between text-sm font-semibold text-on-surface"><span>Companies</span><span className="text-xs font-normal text-on-surface-variant">{companies?.stats.total ?? 0} tracked</span></div>
+            <div className="mt-0.5 text-[11px] text-outline">Placement drives, rounds and interview questions</div>
+            <div className="mt-3 text-[11px] text-on-surface-variant">
+              {(() => {
+                const next = companies?.companies.find((x) => x.daysToDeadline !== null && x.daysToDeadline >= 0 && (x.status === 'interested' || x.status === 'applied'));
+                return next ? <>Next deadline: <span className="text-primary">{next.name}</span> in {next.daysToDeadline} {next.daysToDeadline === 1 ? 'day' : 'days'}</> : `${companies?.stats.offers ?? 0} offers · ${companies?.stats.inProgress ?? 0} in progress`;
+              })()}
             </div>
           </button>
         </div>

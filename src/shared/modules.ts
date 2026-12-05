@@ -6,6 +6,7 @@ export type ModuleId =
   | 'revision-tracker'
   | 'study-calendar'
   | 'college-work'
+  | 'companies'
   | 'analytics'
   | 'settings';
 
@@ -104,6 +105,14 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
       'Due-date and overdue tracking',
       'Shown on the Study Calendar',
     ],
+  },
+  {
+    id: 'companies',
+    name: 'Companies',
+    shortDescription: 'Placement drives: deadlines, rounds, results and an interview-question bank per company.',
+    status: 'active',
+    tables: ['Companies', 'CompanyQuestions'],
+    plannedCapabilities: ['Application pipeline per company', 'Deadline and round dates on the calendar', 'Questions asked in each round'],
   },
   {
     id: 'analytics',

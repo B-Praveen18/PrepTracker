@@ -13,6 +13,7 @@ const SHORT_LABEL: Record<ModuleId, string> = {
   'revision-tracker': 'Revisions',
   'study-calendar': 'Calendar',
   'college-work': 'College',
+  companies: 'Companies',
   analytics: 'Analytics',
   settings: 'Settings',
 };
@@ -45,7 +46,7 @@ export function TopNav({ activeModule, onSelectModule, appInfo, onQuickBackup, o
           <span className="text-[15px] font-semibold text-on-surface">PrepTrack</span>
         </button>
 
-        <nav className="ml-3 hidden h-full items-stretch gap-1 lg:flex" aria-label="Primary">
+        <nav className="ml-3 hidden h-full items-stretch gap-0.5 xl:flex" aria-label="Primary">
           {REGISTERED_MODULES.map((mod) => {
             const active = mod.id === activeModule;
             return (
@@ -56,7 +57,7 @@ export function TopNav({ activeModule, onSelectModule, appInfo, onQuickBackup, o
                 data-nav={mod.id}
                 onClick={() => select(mod.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`relative px-2.5 text-[14px] transition ${
+                className={`relative px-2 text-[14px] transition ${
                   active ? 'font-medium text-on-surface' : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
@@ -68,21 +69,21 @@ export function TopNav({ activeModule, onSelectModule, appInfo, onQuickBackup, o
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
-          <span className="mr-2 hidden text-[11px] text-outline xl:inline">{isWeb ? 'Saved in this browser' : 'Works offline'}</span>
+          <span className="mr-2 hidden text-[11px] text-outline 2xl:inline">{isWeb ? 'Saved in this browser' : 'Works offline'}</span>
           <button type="button" className={iconBtn} onClick={() => void onRefresh()} disabled={isBusy} title="Refresh" aria-label="Refresh">
             <RefreshCw className={`h-4 w-4 ${isBusy ? 'animate-spin' : ''}`} />
           </button>
           <button type="button" className={iconBtn} onClick={() => void onQuickBackup()} disabled={isBusy} title={isWeb ? 'Download a backup' : 'Back up now'} aria-label="Backup now">
             <HardDriveDownload className="h-4 w-4" />
           </button>
-          <button type="button" className={`${iconBtn} lg:hidden`} onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
+          <button type="button" className={`${iconBtn} xl:hidden`} onClick={() => setMenuOpen((v) => !v)} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>
             {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <nav className="absolute inset-x-0 top-full border-b border-outline-variant bg-surface-low p-2 shadow-xl lg:hidden" aria-label="Menu">
+        <nav className="absolute inset-x-0 top-full border-b border-outline-variant bg-surface-low p-2 shadow-xl xl:hidden" aria-label="Menu">
           {REGISTERED_MODULES.map((mod) => {
             const Icon = mod.icon;
             const active = mod.id === activeModule;
