@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Check, History, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import {
-  Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
+  ConfirmButton, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
 } from '../../components/ui';
 import { fmtDate, localToday, shiftDate } from '../../lib/format';
 import type { RevisionEvent, RevisionItem, RevisionListResult, RevisionState } from '../../shared/ipc';
@@ -164,8 +164,8 @@ export function RevisionTrackerPage({ onNotify, onChanged, onNavigate }: Props) 
                                       {i.sourceType !== 'custom' && (
                                         <button type="button" className={ghostBtnCls} onClick={() => onNavigate(i.sourceType === 'dsa' ? 'dsa-practice' : 'subject-tracker')}>Open original</button>
                                       )}
-                                      <button type="button" className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" aria-label="Delete revision"
-                                        onClick={() => { if (window.confirm('Delete this revision entry?')) void act(window.preptrack.revisions.delete(i.id)); }}><Trash2 className="h-3.5 w-3.5" /></button>
+                                      <ConfirmButton className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" confirmText="Delete?" ariaLabel="Delete revision"
+                                        onConfirm={() => void act(window.preptrack.revisions.delete(i.id))}><Trash2 className="h-3.5 w-3.5" /></ConfirmButton>
                                     </div>
                                   </div>
                                   <div>

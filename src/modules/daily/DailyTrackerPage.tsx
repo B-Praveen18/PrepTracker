@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { CalendarClock, Check, ChevronLeft, ChevronRight, Plus, SkipForward, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, ChevronLeft, ChevronRight, ListPlus, Plus, SkipForward, Trash2 } from 'lucide-react';
 import {
-  Bar, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
+  Bar, ConfirmButton, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
 } from '../../components/ui';
 import { fmtDateLong, fmtMinutes, localToday, shiftDate } from '../../lib/format';
 import type { DailyDayResult, DailyTaskRecord, TaskStatus, TopicPriority } from '../../shared/ipc';
@@ -12,6 +12,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
   const [date, setDate] = useState(localToday());
   const [day, setDay] = useState<DailyDayResult | null>(null);
   const [task, setTask] = useState({ title: '', priority: 'medium' as TopicPriority, estimatedMinutes: 30, subjectId: '' });
+  const [planDays, setPlanDays] = useState(30);
   const [sess, setSess] = useState({ title: '', durationMinutes: 45, subjectId: '', focusScore: 4 });
 
   const load = useCallback(async () => {
@@ -49,6 +50,15 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
     }), onNotify);
     if (r) { setSess({ ...sess, title: '' }); await refresh(); }
   };
+  const loadPlan = async () => {
+    const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: localToday() }), onNotify);
+    if (r) {
+      onNotify('success', `Plan ready: ${r.tasksAdded} tasks planned through ${r.lastPlannedDate}. Added ${r.problemsAdded} DSA problems and ${r.topicsAdded} topics.`);
+      setDate(localToday());
+      await refresh();
+    }
+  };
+
   const delSession = async (id: number) => { if (await unwrap(window.preptrack.daily.deleteSession(id), onNotify)) await refresh(); };
 
   const done = day?.tasks.filter((t) => t.status === 'completed').length ?? 0;
@@ -62,7 +72,11 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
         title="Daily Tracker"
         subtitle={fmtDateLong(date)}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <select className={inputCls} value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} aria-label="Plan length">
+              {[7, 14, 30, 60, 90].map((n) => <option key={n} value={n}>{n} days</option>)}
+            </select>
+            <ConfirmButton className={btnCls} confirmText={`Click again: plan ${planDays} days`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day"><ChevronLeft className="h-3.5 w-3.5" /></button>
             <button type="button" className={ghostBtnCls} disabled={isToday} onClick={() => setDate(localToday())}>Today</button>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day"><ChevronRight className="h-3.5 w-3.5" /></button>
@@ -94,7 +108,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
             </select>
             <button className={btnCls} disabled={!task.title.trim()}><Plus className="h-3.5 w-3.5" /> Add</button>
           </form>
-          {!day || day.tasks.length === 0 ? <Empty>No tasks planned for this day.</Empty> : (
+          {!day || day.tasks.length === 0 ? <Empty>No tasks planned for this day. Use “Load starter plan” above for a daily DSA + OOP/DBMS routine.</Empty> : (
             <ul className="divide-y divide-slate-800">
               {day.tasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 py-2">

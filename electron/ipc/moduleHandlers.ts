@@ -11,6 +11,7 @@ import type {
 } from '../../src/shared/ipc';
 import { IPC_CHANNELS as C } from '../../src/shared/ipc';
 import { dailyService } from '../services/dailyService';
+import { planService } from '../services/planService';
 import { dsaService } from '../services/dsaService';
 import { revisionService } from '../services/revisionService';
 import { statsService } from '../services/statsService';
@@ -113,6 +114,12 @@ export function registerModuleHandlers(): void {
     )
   );
   handle(C.DAILY_SESSION_DELETE, (p) => dailyService.deleteSession(validatePositiveIntId(p)));
+
+  // Starter plan
+  handle(C.PLAN_LOAD_STARTER, (p) => {
+    const v = parse<{ days: number; startDate: string }>(p, { days: int(1, 365, true), startDate: date(true) });
+    return planService.loadStarter(v.days, v.startDate);
+  });
 
   // Calendar & Analytics (read-only aggregates)
   handle(C.CAL_MONTH, (p) => {

@@ -7,12 +7,15 @@ import type {
   UpdateTaskInput,
 } from '../../src/shared/ipc';
 import { dbManager, type DatabaseManager } from '../database/connection';
+import { DsaService } from './dsaService';
 import { SettingsService } from './settingsService';
 import { StatsService } from './statsService';
+import { SubjectService } from './subjectService';
 
 interface TaskRow {
   id: number; task_date: string; title: string; module: string; priority: DailyTaskRecord['priority'];
-  status: DailyTaskRecord['status']; estimated_minutes: number; subject_id: number | null; notes: string;
+  status: DailyTaskRecord['status']; estimated_minutes: number; subject_id: number | null;
+  topic_id: number | null; dsa_problem_id: number | null; notes: string;
   completed_at: string | null;
 }
 interface SessionRow {
@@ -22,8 +25,8 @@ interface SessionRow {
 
 export const mapTask = (r: TaskRow): DailyTaskRecord => ({
   id: r.id, taskDate: r.task_date, title: r.title, module: r.module, priority: r.priority,
-  status: r.status, estimatedMinutes: r.estimated_minutes, subjectId: r.subject_id, notes: r.notes,
-  completedAt: r.completed_at,
+  status: r.status, estimatedMinutes: r.estimated_minutes, subjectId: r.subject_id,
+  topicId: r.topic_id, dsaProblemId: r.dsa_problem_id, notes: r.notes, completedAt: r.completed_at,
 });
 export const mapSession = (r: SessionRow): StudySessionRecord => ({
   id: r.id, sessionDate: r.session_date, module: r.module, title: r.title,
@@ -37,8 +40,12 @@ export const SESSION_SELECT = `SELECT ss.*, s.name AS subject_name FROM StudySes
 export class DailyService {
   private readonly stats: StatsService;
   private readonly settings: SettingsService;
+  private readonly subjects: SubjectService;
+  private readonly dsa: DsaService;
 
   constructor(private readonly manager: DatabaseManager = dbManager) {
+    this.subjects = new SubjectService(manager);
+    this.dsa = new DsaService(manager);
     this.stats = new StatsService(manager);
     this.settings = new SettingsService(manager);
   }
@@ -89,11 +96,11 @@ export class DailyService {
     const info = this.manager
       .getDb()
       .prepare(
-        `INSERT INTO DailyTasks (task_date, title, module, priority, estimated_minutes, subject_id, notes, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO DailyTasks (task_date, title, module, priority, estimated_minutes, subject_id, topic_id, dsa_problem_id, notes, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(i.taskDate, i.title, i.module || 'general', i.priority ?? 'medium', i.estimatedMinutes ?? 30,
-        i.subjectId ?? null, i.notes ?? '', now, now);
+        i.subjectId ?? null, i.topicId ?? null, i.dsaProblemId ?? null, i.notes ?? '', now, now);
     return this.getTask(Number(info.lastInsertRowid));
   }
 
@@ -110,6 +117,12 @@ export class DailyService {
       .run(i.taskDate ?? c.taskDate, i.title ?? c.title, i.module ?? c.module, i.priority ?? c.priority,
         status, i.estimatedMinutes ?? c.estimatedMinutes, i.notes ?? c.notes, completedAt,
         new Date().toISOString(), i.id);
+    // Finishing a plan task marks its linked topic/problem done, which schedules its revisions.
+    // Un-completing the task never undoes that.
+    if (status === 'completed' && c.status !== 'completed') {
+      if (c.topicId) this.subjects.updateTopic({ id: c.topicId, status: 'completed' });
+      if (c.dsaProblemId) this.dsa.update({ id: c.dsaProblemId, status: 'solved' });
+    }
     return this.getTask(i.id);
   }
 

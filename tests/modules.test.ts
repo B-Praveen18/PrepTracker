@@ -10,6 +10,7 @@ import { DsaService } from '../electron/services/dsaService';
 import { RevisionService } from '../electron/services/revisionService';
 import { StatsService } from '../electron/services/statsService';
 import { SubjectService } from '../electron/services/subjectService';
+import { PlanService } from '../electron/services/planService';
 import { parse, int, str, oneOf } from '../electron/ipc/schema';
 
 describe('module services', () => {
@@ -112,5 +113,36 @@ describe('module services', () => {
     expect(() => parse({ title: 'x', n: 9 }, schema)).toThrow();
     expect(() => parse({ title: 'x', level: 'z' }, schema)).toThrow();
     expect(() => parse('nope', schema)).toThrow();
+  });
+
+  it('starter plan loads content once, plans 1 DSA + 1 concept per day, and completing tasks schedules revisions', () => {
+    const plan = new PlanService(manager);
+    const daily = new DailyService(manager);
+    const rev = new RevisionService(manager);
+    const today = todayStr();
+
+    const r1 = plan.loadStarter(7, today);
+    expect(r1.subjectsAdded).toBe(2);
+    expect(r1.problemsAdded).toBeGreaterThan(90);
+    expect(r1.tasksAdded).toBe(14);
+
+    // Re-running is idempotent for content and does not double-plan the same items.
+    const r2 = plan.loadStarter(7, today);
+    expect(r2.subjectsAdded + r2.topicsAdded + r2.problemsAdded).toBe(0);
+    expect(r2.tasksAdded).toBe(14);
+    expect(plan.loadStarter(7, addDays(today, 7)).tasksAdded).toBe(0);
+
+    const day0 = daily.getDay(today);
+    expect(day0.tasks).toHaveLength(2);
+    const dsaTask = day0.tasks.find((t) => t.dsaProblemId)!;
+    const topicTask = day0.tasks.find((t) => t.topicId)!;
+    expect(dsaTask.title.startsWith('DSA:')).toBe(true);
+
+    daily.updateTask({ id: dsaTask.id, status: 'completed' });
+    daily.updateTask({ id: topicTask.id, status: 'completed' });
+    expect(rev.list().items).toHaveLength(8);
+    // Reopening a task never deletes revisions.
+    daily.updateTask({ id: dsaTask.id, status: 'pending' });
+    expect(rev.list().items).toHaveLength(8);
   });
 });

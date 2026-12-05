@@ -41,6 +41,7 @@ export const IPC_CHANNELS = {
   CAL_MONTH: 'calendar:getMonth',
   CAL_DAY: 'calendar:getDay',
   ANALYTICS_SUMMARY: 'analytics:getSummary',
+  PLAN_LOAD_STARTER: 'plan:loadStarter',
 } as const;
 
 export interface IpcError {
@@ -330,6 +331,8 @@ export interface DailyTaskRecord {
   status: TaskStatus;
   estimatedMinutes: number;
   subjectId: number | null;
+  topicId: number | null;
+  dsaProblemId: number | null;
   notes: string;
   completedAt: string | null;
 }
@@ -341,10 +344,14 @@ export interface CreateTaskInput {
   priority?: TopicPriority;
   estimatedMinutes?: number;
   subjectId?: number | null;
+  topicId?: number | null;
+  dsaProblemId?: number | null;
   notes?: string;
 }
 
-export type UpdateTaskInput = { id: number } & Partial<Omit<CreateTaskInput, 'subjectId'>> & {
+export type UpdateTaskInput = { id: number } & Partial<
+  Omit<CreateTaskInput, 'subjectId' | 'topicId' | 'dsaProblemId'>
+> & {
   status?: TaskStatus;
 };
 
@@ -424,6 +431,20 @@ export interface CalendarDayDetail {
   logNotes: string;
 }
 
+// ---------- Starter plan ----------
+export interface LoadStarterPlanInput {
+  days: number;
+  startDate: string;
+}
+
+export interface LoadStarterPlanResult {
+  subjectsAdded: number;
+  topicsAdded: number;
+  problemsAdded: number;
+  tasksAdded: number;
+  lastPlannedDate: string;
+}
+
 // ---------- Analytics ----------
 export interface AnalyticsSummary {
   totals: { studyMinutes: number; sessions: number; dsaSolved: number; streak: number; longestStreak: number; activeDays: number };
@@ -486,6 +507,9 @@ export interface PreptrackApi {
   calendar: {
     getMonth: (input: { year: number; month: number }) => Promise<IpcResult<CalendarMonthResult>>;
     getDay: (date: string) => Promise<IpcResult<CalendarDayDetail>>;
+  };
+  plan: {
+    loadStarter: (input: LoadStarterPlanInput) => Promise<IpcResult<LoadStarterPlanResult>>;
   };
   analytics: {
     getSummary: () => Promise<IpcResult<AnalyticsSummary>>;

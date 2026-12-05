@@ -66,6 +66,9 @@ const api: PreptrackApi = {
     getMonth: call('calendar:getMonth'),
     getDay: call('calendar:getDay'),
   },
+  plan: {
+    loadStarter: call('plan:loadStarter'),
+  },
   analytics: {
     getSummary: call('analytics:getSummary'),
   },

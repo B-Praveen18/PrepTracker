@@ -236,7 +236,8 @@ export class StatsService {
 // Row mappers (kept local so the calendar needs no dependency on module services).
 function mapTaskRow(r: Record<string, any>): DailyTaskRecord {
   return { id: r.id, taskDate: r.task_date, title: r.title, module: r.module, priority: r.priority, status: r.status,
-    estimatedMinutes: r.estimated_minutes, subjectId: r.subject_id, notes: r.notes, completedAt: r.completed_at };
+    estimatedMinutes: r.estimated_minutes, subjectId: r.subject_id, topicId: r.topic_id ?? null, dsaProblemId: r.dsa_problem_id ?? null,
+    notes: r.notes, completedAt: r.completed_at };
 }
 function mapSessionRow(r: Record<string, any>): StudySessionRecord {
   return { id: r.id, sessionDate: r.session_date, module: r.module, title: r.title, durationMinutes: r.duration_minutes,

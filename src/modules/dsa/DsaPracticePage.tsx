@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ExternalLink, Plus, Trash2 } from 'lucide-react';
 import {
-  Bar, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, inputCls, unwrap, type PageProps,
+  Bar, ConfirmButton, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, inputCls, unwrap, type PageProps,
 } from '../../components/ui';
 import type { DsaDifficulty, DsaFilter, DsaListResult, DsaProblemRecord, DsaStatus } from '../../shared/ipc';
 
@@ -43,7 +43,6 @@ export function DsaPracticePage({ onNotify, onChanged }: PageProps) {
   };
 
   const remove = async (p: DsaProblemRecord) => {
-    if (!window.confirm(`Delete "${p.title}"?`)) return;
     if (await unwrap(window.preptrack.dsa.delete(p.id), onNotify)) await refresh();
   };
 
@@ -126,7 +125,7 @@ export function DsaPracticePage({ onNotify, onChanged }: PageProps) {
                         {/^https?:\/\//i.test(p.referenceLink) && (
                           <a href={p.referenceLink} target="_blank" rel="noreferrer" className="inline-block rounded p-1.5 text-on-surface-variant hover:bg-slate-800" aria-label="Open problem link"><ExternalLink className="h-3.5 w-3.5" /></a>
                         )}
-                        <button type="button" className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => void remove(p)} aria-label={`Delete ${p.title}`}><Trash2 className="h-3.5 w-3.5" /></button>
+                        <ConfirmButton className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" confirmText="Delete?" ariaLabel={`Delete ${p.title}`} onConfirm={() => void remove(p)}><Trash2 className="h-3.5 w-3.5" /></ConfirmButton>
                       </td>
                     </tr>
                     {openNotes === p.id && (

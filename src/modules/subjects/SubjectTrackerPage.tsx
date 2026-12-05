@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { ConfirmButton } from '../../components/ui';
 import type {
   SubjectRecord,
   TopicPriority,
@@ -91,7 +92,6 @@ export function SubjectTrackerPage({ onNotify, onChanged }: SubjectTrackerPagePr
   };
 
   const removeSubject = async (s: SubjectRecord) => {
-    if (!window.confirm(`Delete "${s.name}" and its ${s.topicCount} topic(s)?`)) return;
     const res = await window.preptrack.subjects.delete(s.id);
     if (!res.ok) return fail(res.error.message);
     await refresh();
@@ -242,14 +242,14 @@ export function SubjectTrackerPage({ onNotify, onChanged }: SubjectTrackerPagePr
                     ))}
                   </select>
                 </label>
-                <button
-                  type="button"
-                  onClick={() => void removeSubject(selected)}
+                <ConfirmButton
                   className="rounded p-1.5 text-rose-300 hover:bg-rose-500/10"
-                  aria-label="Delete subject"
+                  confirmText={`Delete subject and ${selected.topicCount} topics?`}
+                  ariaLabel="Delete subject"
+                  onConfirm={() => void removeSubject(selected)}
                 >
                   <Trash2 className="h-4 w-4" />
-                </button>
+                </ConfirmButton>
               </div>
             </div>
 

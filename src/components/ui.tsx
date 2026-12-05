@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { IpcResult } from '../shared/ipc';
 
 export type Notify = (kind: 'success' | 'error', text: string) => void;
@@ -94,5 +94,54 @@ export function Bar({ pct, tone = 'primary' }: { pct: number; tone?: 'primary' |
     <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
       <div className={`h-full ${c}`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} />
     </div>
+  );
+}
+
+/**
+ * Two-step confirm button. Native window.confirm() is avoided on purpose: on Windows it can leave
+ * Electron's text inputs and dropdowns unresponsive until the window is refocused.
+ */
+export function ConfirmButton({
+  onConfirm,
+  className,
+  confirmText = 'Click again to confirm',
+  title,
+  ariaLabel,
+  children,
+}: {
+  onConfirm: () => void;
+  className: string;
+  confirmText?: string;
+  title?: string;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 4000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={ariaLabel}
+      className={
+        armed
+          ? 'inline-flex items-center gap-1.5 rounded-lg border border-rose-500/50 bg-rose-500/15 px-2.5 py-1.5 text-xs font-medium text-rose-200'
+          : className
+      }
+      onClick={() => {
+        if (armed) {
+          setArmed(false);
+          onConfirm();
+        } else {
+          setArmed(true);
+        }
+      }}
+    >
+      {armed ? confirmText : children}
+    </button>
   );
 }
