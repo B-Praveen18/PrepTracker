@@ -115,34 +115,40 @@ describe('module services', () => {
     expect(() => parse('nope', schema)).toThrow();
   });
 
-  it('starter plan loads content once, plans 1 DSA + 1 concept per day, and completing tasks schedules revisions', () => {
+  it('starter plan loads content, plans daily DSA + concept + habits, rebuilds safely, and links completion to revisions', () => {
     const plan = new PlanService(manager);
     const daily = new DailyService(manager);
     const rev = new RevisionService(manager);
+    const count = () => (manager.getDb().prepare(`SELECT COUNT(*) c FROM DailyTasks`).get() as { c: number }).c;
     const today = todayStr();
 
     const r1 = plan.loadStarter(7, today);
-    expect(r1.subjectsAdded).toBe(2);
+    expect(r1.subjectsAdded).toBe(4);
     expect(r1.problemsAdded).toBeGreaterThan(90);
-    expect(r1.tasksAdded).toBe(14);
+    const total = count();
+    expect(total).toBe(r1.tasksAdded);
+    // 7 days x (DSA + concept + aptitude + revisions) + weekend extras (1 Sat + 3 Sun, at most once each in 7 days)
+    expect(total).toBeGreaterThanOrEqual(28 + 4);
 
-    // Re-running is idempotent for content and does not double-plan the same items.
+    // Re-running replaces unfinished generated tasks instead of duplicating them.
     const r2 = plan.loadStarter(7, today);
     expect(r2.subjectsAdded + r2.topicsAdded + r2.problemsAdded).toBe(0);
-    expect(r2.tasksAdded).toBe(14);
-    expect(plan.loadStarter(7, addDays(today, 7)).tasksAdded).toBe(0);
+    expect(count()).toBe(total);
 
     const day0 = daily.getDay(today);
-    expect(day0.tasks).toHaveLength(2);
     const dsaTask = day0.tasks.find((t) => t.dsaProblemId)!;
     const topicTask = day0.tasks.find((t) => t.topicId)!;
     expect(dsaTask.title.startsWith('DSA:')).toBe(true);
+    expect(day0.tasks.some((t) => t.title.startsWith('Aptitude'))).toBe(true);
 
     daily.updateTask({ id: dsaTask.id, status: 'completed' });
     daily.updateTask({ id: topicTask.id, status: 'completed' });
     expect(rev.list().items).toHaveLength(8);
-    // Reopening a task never deletes revisions.
     daily.updateTask({ id: dsaTask.id, status: 'pending' });
     expect(rev.list().items).toHaveLength(8);
+
+    // Completed work is kept and not re-planned on rebuild.
+    plan.loadStarter(7, today);
+    expect(daily.getDay(today).tasks.filter((t) => t.topicId === topicTask.topicId)).toHaveLength(1);
   });
 });

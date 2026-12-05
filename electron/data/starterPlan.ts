@@ -177,4 +177,46 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
       ['Partitioning, sharding and replication', m], ['CAP theorem', m], ['SQL vs NoSQL', h],
     ],
   },
+  {
+    name: 'Operating Systems',
+    category: 'Core CS',
+    topics: [
+      ['Process vs thread', h], ['Process states and PCB', h], ['Context switching', m], ['fork(), exec() and system calls', m],
+      ['Kernel mode vs user mode', m], ['Monolithic vs microkernel', l], ['CPU scheduling: FCFS, SJF, priority', h],
+      ['CPU scheduling: round robin and multilevel queues', h], ['Critical section and race conditions', h],
+      ['Mutex vs semaphore', h], ['Classical sync problems: producer-consumer, readers-writers', h],
+      ['Dining philosophers problem', m], ['Deadlock: conditions and handling', h], ['Banker\'s algorithm', m],
+      ['Paging and address translation', h], ['Segmentation and fragmentation', m], ['Virtual memory and demand paging', h],
+      ['Page replacement algorithms: FIFO, LRU, optimal', h], ['Thrashing and working set', m], ['Inter-process communication', m],
+      ['Multithreading models', l], ['Zombie and orphan processes', m], ['File systems and allocation methods', m],
+      ['Disk scheduling algorithms', m], ['Interrupts and I/O handling', l], ['Cache and memory hierarchy', m], ['Booting process', l],
+    ],
+  },
+  {
+    name: 'Computer Networks',
+    category: 'Core CS',
+    topics: [
+      ['OSI model layers', h], ['TCP/IP model', h], ['IP addressing and subnetting', h], ['IPv4 vs IPv6', m],
+      ['TCP vs UDP', h], ['TCP three-way handshake and teardown', h], ['Flow control and sliding window', m],
+      ['Congestion control', m], ['DNS: how name resolution works', h], ['HTTP: methods and status codes', h],
+      ['HTTP vs HTTPS and TLS basics', h], ['What happens when you type a URL', h], ['Cookies, sessions and JWT', m],
+      ['ARP and DHCP', m], ['NAT', m], ['Hub, switch and router', m], ['MAC address vs IP address', m],
+      ['Routing: distance vector vs link state', m], ['Error detection: parity, checksum, CRC', l],
+      ['Ethernet and CSMA/CD', l], ['Sockets and ports', m], ['Load balancing and CDN', m],
+      ['Proxy, firewall and VPN', l], ['WebSockets vs HTTP polling', l], ['Latency, bandwidth and throughput', m],
+    ],
+  },
 ];
+
+/** Daily habits added to every planned day. */
+export const APTITUDE_ROTATION = ['Quantitative aptitude', 'Logical reasoning', 'Verbal ability'] as const;
+
+/** Weekly habits keyed by weekday (0 = Sunday ... 6 = Saturday). */
+export const WEEKLY_HABITS: Record<number, Array<{ title: string; minutes: number; module: string }>> = {
+  6: [{ title: 'Weekly timed mock test or coding contest (90 min)', minutes: 90, module: 'dsa' }],
+  0: [
+    { title: 'Project / resume work: build, polish or document one thing', minutes: 60, module: 'project' },
+    { title: 'Mock interview: explain 3 concepts aloud as if to an interviewer', minutes: 30, module: 'interview' },
+    { title: 'Weekly review: check progress, plan next week', minutes: 15, module: 'review' },
+  ],
+};

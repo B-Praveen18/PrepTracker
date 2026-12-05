@@ -28,3 +28,13 @@ Dashboard, Daily Tracker, DSA Practice, Subject Tracker, Revision Tracker, Study
 - The Study Calendar and Analytics read from the same tables as the trackers; they store nothing of their own.
 
 `stitch_preptrack_placement_workspace/` holds the Stitch design exports used as the UI reference.
+
+## Starter plan
+
+Daily Tracker → **Load starter plan** builds a day-by-day routine from today:
+
+- every day: 1 DSA problem, 1 core concept (OOP / DBMS / OS / Networks, rotating), 30 min aptitude, clear due revisions
+- Saturday: timed mock test or contest; Sunday: project/resume work, spoken mock interview, weekly review
+
+Ticking a DSA or concept task marks the problem solved / topic completed, which schedules its Day 2/7/15/30 revisions.
+Loading again rebuilds only unfinished future tasks and keeps everything you completed.

@@ -1,12 +1,15 @@
 import type { LoadStarterPlanResult } from '../../src/shared/ipc';
-import { STARTER_DSA, STARTER_SUBJECTS } from '../data/starterPlan';
+import { APTITUDE_ROTATION, STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS } from '../data/starterPlan';
 import { dbManager, type DatabaseManager } from '../database/connection';
-import { addDays } from './dates';
+import { addDays, parseDate } from './dates';
 
 /**
- * Loads the built-in starter content and schedules one DSA problem plus one concept per day.
- * Idempotent: existing subjects/topics/problems are reused, and items that already have a
- * planned task are skipped, so running it again only extends the plan.
+ * Loads the built-in starter content and (re)builds the daily plan from `startDate`:
+ * 1 DSA problem + 1 core concept (OOP/DBMS/OS/CN rotating) + aptitude + revision time each day,
+ * plus weekly mock test / project / mock interview / review.
+ *
+ * Re-running is safe: content is reused, only *pending* auto-generated tasks from `startDate`
+ * onward are replaced, and anything already completed (or solved) is left alone and not re-planned.
  */
 export class PlanService {
   constructor(private readonly manager: DatabaseManager = dbManager) {}
@@ -65,8 +68,11 @@ export class PlanService {
       const max = Math.max(...concepts.map((c) => c.length));
       for (let i = 0; i < max; i++) for (const c of concepts) if (c[i]) queue.push(c[i]);
 
-      const hasTask = (col: 'topic_id' | 'dsa_problem_id', id: number) =>
-        Boolean(db.prepare(`SELECT 1 FROM DailyTasks WHERE ${col} = ? LIMIT 1`).get(id));
+      // Replace the unfinished part of any earlier generated plan.
+      db.prepare(
+        `DELETE FROM DailyTasks WHERE status = 'pending' AND task_date >= ?
+           AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module = 'habit' OR module IN ('project','interview','review'))`
+      ).run(startDate);
       const insert = db.prepare(
         `INSERT INTO DailyTasks (task_date, title, module, priority, estimated_minutes, subject_id, topic_id, dsa_problem_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
@@ -75,11 +81,11 @@ export class PlanService {
       // Skip anything already done or already planned, so re-running continues where you left off.
       const pendingProblems = problems.filter((p) => {
         const r = db.prepare(`SELECT status FROM DSAProblems WHERE id = ?`).get(p.id) as { status: string };
-        return r.status !== 'solved' && !hasTask('dsa_problem_id', p.id);
+        return r.status !== 'solved';
       });
       const pendingConcepts = queue.filter((c) => {
         const r = db.prepare(`SELECT status FROM Topics WHERE id = ?`).get(c.topicId) as { status: string };
-        return r.status !== 'completed' && !hasTask('topic_id', c.topicId);
+        return r.status !== 'completed';
       });
 
       for (let d = 0; d < days; d++) {
@@ -95,7 +101,15 @@ export class PlanService {
           insert.run(date, `${c.subject}: ${c.title}`, c.subject.toLowerCase(), c.priority, 30, c.subjectId, c.topicId, null, now, now);
           result.tasksAdded++;
         }
-        if (p || c) result.lastPlannedDate = date;
+        // Daily habits
+        insert.run(date, `Aptitude: ${APTITUDE_ROTATION[d % APTITUDE_ROTATION.length]} (30 min)`, 'habit', 'medium', 30, null, null, null, now, now);
+        insert.run(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 20, null, null, null, now, now);
+        result.tasksAdded += 2;
+        for (const hb of WEEKLY_HABITS[parseDate(date).getDay()] ?? []) {
+          insert.run(date, hb.title, hb.module, 'medium', hb.minutes, null, null, null, now, now);
+          result.tasksAdded++;
+        }
+        result.lastPlannedDate = date;
       }
     });
     run();

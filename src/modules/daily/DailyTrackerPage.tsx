@@ -53,7 +53,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
   const loadPlan = async () => {
     const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: localToday() }), onNotify);
     if (r) {
-      onNotify('success', `Plan ready: ${r.tasksAdded} tasks planned through ${r.lastPlannedDate}. Added ${r.problemsAdded} DSA problems and ${r.topicsAdded} topics.`);
+      onNotify('success', `Plan rebuilt: ${r.tasksAdded} tasks through ${r.lastPlannedDate}. Completed work was kept; unfinished future tasks were replaced.`);
       setDate(localToday());
       await refresh();
     }
@@ -76,7 +76,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
             <select className={inputCls} value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} aria-label="Plan length">
               {[7, 14, 30, 60, 90].map((n) => <option key={n} value={n}>{n} days</option>)}
             </select>
-            <ConfirmButton className={btnCls} confirmText={`Click again: plan ${planDays} days`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
+            <ConfirmButton className={btnCls} confirmText={`Click again: build ${planDays}-day plan`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day"><ChevronLeft className="h-3.5 w-3.5" /></button>
             <button type="button" className={ghostBtnCls} disabled={isToday} onClick={() => setDate(localToday())}>Today</button>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, 1))} aria-label="Next day"><ChevronRight className="h-3.5 w-3.5" /></button>
@@ -108,7 +108,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
             </select>
             <button className={btnCls} disabled={!task.title.trim()}><Plus className="h-3.5 w-3.5" /> Add</button>
           </form>
-          {!day || day.tasks.length === 0 ? <Empty>No tasks planned for this day. Use “Load starter plan” above for a daily DSA + OOP/DBMS routine.</Empty> : (
+          {!day || day.tasks.length === 0 ? <Empty>No tasks planned for this day. Use “Load starter plan” above for a daily DSA + core CS + aptitude routine.</Empty> : (
             <ul className="divide-y divide-slate-800">
               {day.tasks.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 py-2">
