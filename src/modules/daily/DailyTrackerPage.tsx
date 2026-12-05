@@ -13,7 +13,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
   const [day, setDay] = useState<DailyDayResult | null>(null);
   const [task, setTask] = useState({ title: '', priority: 'medium' as TopicPriority, estimatedMinutes: 30, subjectId: '' });
   const [planDays, setPlanDays] = useState(30);
-  const [sess, setSess] = useState({ title: '', durationMinutes: 45, subjectId: '', focusScore: 4 });
+  const [sess, setSess] = useState({ title: '', durationMinutes: 45, subjectId: '', focusScore: 4, module: 'study' });
 
   const load = useCallback(async () => {
     const res = await unwrap(window.preptrack.daily.getDay(date), onNotify);
@@ -46,7 +46,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
     e.preventDefault();
     const r = await unwrap(window.preptrack.daily.createSession({
       sessionDate: date, title: sess.title, durationMinutes: sess.durationMinutes,
-      subjectId: sess.subjectId ? Number(sess.subjectId) : null, focusScore: sess.focusScore,
+      subjectId: sess.subjectId ? Number(sess.subjectId) : null, focusScore: sess.focusScore, module: sess.module,
     }), onNotify);
     if (r) { setSess({ ...sess, title: '' }); await refresh(); }
   };
@@ -141,6 +141,9 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
             <select className={inputCls} value={sess.subjectId} onChange={(e) => setSess({ ...sess, subjectId: e.target.value })}>
               <option value="">No subject</option>{day?.subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
+            <select className={inputCls} title="Type" value={sess.module} onChange={(e) => setSess({ ...sess, module: e.target.value })}>
+              <option value="study">Placement prep</option><option value="college">College study</option>
+            </select>
             <select className={inputCls} title="Focus" value={sess.focusScore} onChange={(e) => setSess({ ...sess, focusScore: Number(e.target.value) })}>
               {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>Focus {n}</option>)}
             </select>
@@ -152,7 +155,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
                 <li key={s.id} className="flex items-center gap-2 py-2">
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm text-on-surface">{s.title}</div>
-                    <div className="text-[11px] text-outline">{s.subjectName ?? 'No subject'} · focus {s.focusScore}/5</div>
+                    <div className="text-[11px] text-outline">{s.module === 'college' ? 'College · ' : ''}{s.subjectName ?? 'No subject'} · focus {s.focusScore}/5</div>
                   </div>
                   <span className="font-mono text-xs text-on-surface-variant">{fmtMinutes(s.durationMinutes)}</span>
                   <button type="button" aria-label="Delete session" className="rounded p-1.5 text-slate-500 hover:bg-rose-500/10 hover:text-rose-300" onClick={() => void delSession(s.id)}><Trash2 className="h-3.5 w-3.5" /></button>

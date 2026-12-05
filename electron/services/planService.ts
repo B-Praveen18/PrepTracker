@@ -1,15 +1,25 @@
 import type { LoadStarterPlanResult } from '../../src/shared/ipc';
-import { APTITUDE_TOPICS, STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS } from '../data/starterPlan';
+import { STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS, type PlanQueue } from '../data/starterPlan';
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { addDays, parseDate } from './dates';
 
+interface QueueItem {
+  topicId: number;
+  subjectId: number;
+  subject: string;
+  title: string;
+  priority: string;
+}
+
 /**
- * Loads the built-in starter content and (re)builds the daily plan from `startDate`:
- * 1 DSA problem + 1 core concept (OOP/DBMS/OS/CN rotating) + aptitude + revision time each day,
- * plus weekly mock test / project / mock interview / review.
+ * Loads the built-in starter content and (re)builds the daily plan from `startDate`.
  *
- * Re-running is safe: content is reused, only *pending* auto-generated tasks from `startDate`
- * onward are replaced, and anything already completed (or solved) is left alone and not re-planned.
+ * Every day:  1 DSA problem, 1 core concept (OOP/DBMS/OS/CN rotating), 1 aptitude topic, revision time.
+ * Tue/Thu:    SQL practice.   Saturday: timed mock.   Sunday: project/resume work, HR/communication, review.
+ *
+ * Each slot is fed from a subject's topic list, so ticking a task completes that topic and schedules its
+ * Day 2/7/15/30 revisions. Re-running is safe: content is reused, only *pending* auto-generated tasks from
+ * `startDate` onward are replaced, and anything already completed is not re-planned.
  */
 export class PlanService {
   constructor(private readonly manager: DatabaseManager = dbManager) {}
@@ -19,9 +29,9 @@ export class PlanService {
     const now = new Date().toISOString();
     const result: LoadStarterPlanResult = { subjectsAdded: 0, topicsAdded: 0, problemsAdded: 0, tasksAdded: 0, lastPlannedDate: startDate };
 
-    const run = db.transaction(() => {
-      // Subjects and topics
-      const concepts: Array<{ topicId: number; subjectId: number; subject: string; title: string; priority: string }[]> = [];
+    db.transaction(() => {
+      // Subjects and topics, grouped by the slot they feed.
+      const byQueue = new Map<PlanQueue, QueueItem[][]>();
       for (const subj of STARTER_SUBJECTS) {
         let row = db.prepare(`SELECT id FROM Subjects WHERE name = ?`).get(subj.name) as { id: number } | undefined;
         if (!row) {
@@ -31,90 +41,105 @@ export class PlanService {
           row = { id: Number(info.lastInsertRowid) };
           result.subjectsAdded++;
         }
-        const list: (typeof concepts)[number] = [];
+        const list: QueueItem[] = [];
         for (const [title, priority] of subj.topics) {
-          let t = db.prepare(`SELECT id FROM Topics WHERE subject_id = ? AND title = ?`).get(row.id, title) as { id: number } | undefined;
+          let t = db.prepare(`SELECT id, status FROM Topics WHERE subject_id = ? AND title = ?`).get(row.id, title) as
+            | { id: number; status: string }
+            | undefined;
           if (!t) {
             const info = db
               .prepare(`INSERT INTO Topics (subject_id, title, priority, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`)
               .run(row.id, title, priority, now, now);
-            t = { id: Number(info.lastInsertRowid) };
+            t = { id: Number(info.lastInsertRowid), status: 'pending' };
             result.topicsAdded++;
           }
-          list.push({ topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
+          if (t.status !== 'completed') list.push({ topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
         }
-        concepts.push(list);
+        byQueue.set(subj.queue, [...(byQueue.get(subj.queue) ?? []), list]);
       }
+
+      // Interleave subjects inside a queue (e.g. OOP, DBMS, OS, CN, OOP, ...).
+      const queue = (q: PlanQueue): QueueItem[] => {
+        const lists = byQueue.get(q) ?? [];
+        const out: QueueItem[] = [];
+        const max = Math.max(0, ...lists.map((l) => l.length));
+        for (let i = 0; i < max; i++) for (const l of lists) if (l[i]) out.push(l[i]);
+        return out;
+      };
+      const core = queue('core');
+      const sql = queue('sql');
+      const apt = queue('aptitude');
+      const projects = queue('projects');
+      const hr = queue('hr');
 
       // DSA problems
-      const problems: Array<{ id: number; title: string; topic: string; difficulty: string }> = [];
+      const problems: Array<{ id: number; title: string; topic: string; difficulty: string; solved: boolean }> = [];
       for (const [title, topic, difficulty, pattern] of STARTER_DSA) {
-        let p = db.prepare(`SELECT id FROM DSAProblems WHERE title = ?`).get(title) as { id: number } | undefined;
+        let p = db.prepare(`SELECT id, status FROM DSAProblems WHERE title = ?`).get(title) as { id: number; status: string } | undefined;
         if (!p) {
           const info = db
-            .prepare(
-              `INSERT INTO DSAProblems (title, platform, topic, pattern, difficulty, created_at, updated_at)
-               VALUES (?, 'LeetCode', ?, ?, ?, ?, ?)`
-            )
+            .prepare(`INSERT INTO DSAProblems (title, platform, topic, pattern, difficulty, created_at, updated_at) VALUES (?, 'LeetCode', ?, ?, ?, ?, ?)`)
             .run(title, topic, pattern, difficulty, now, now);
-          p = { id: Number(info.lastInsertRowid) };
+          p = { id: Number(info.lastInsertRowid), status: 'todo' };
           result.problemsAdded++;
         }
-        problems.push({ id: p.id, title, topic, difficulty });
+        problems.push({ id: p.id, title, topic, difficulty, solved: p.status === 'solved' });
       }
-
-      // Interleave OOP and DBMS concepts: OOP, DBMS, OOP, DBMS, ...
-      const queue: (typeof concepts)[number] = [];
-      const max = Math.max(...concepts.map((c) => c.length));
-      for (let i = 0; i < max; i++) for (const c of concepts) if (c[i]) queue.push(c[i]);
+      const dsaQueue = problems.filter((p) => !p.solved);
 
       // Replace the unfinished part of any earlier generated plan.
       db.prepare(
         `DELETE FROM DailyTasks WHERE status = 'pending' AND task_date >= ?
-           AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module = 'habit' OR module IN ('project','interview','review'))`
+           AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module IN ('habit','project','interview','review','sql','aptitude','mock')
+                OR title LIKE 'Weekly timed mock%')`
       ).run(startDate);
+
       const insert = db.prepare(
         `INSERT INTO DailyTasks (task_date, title, module, priority, estimated_minutes, subject_id, topic_id, dsa_problem_id, created_at, updated_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       );
+      const add = (date: string, title: string, module: string, priority: string, minutes: number, item?: QueueItem, dsaId?: number) => {
+        insert.run(date, title, module, priority, minutes, item?.subjectId ?? null, item?.topicId ?? null, dsaId ?? null, now, now);
+        result.tasksAdded++;
+      };
 
-      // Skip anything already done or already planned, so re-running continues where you left off.
-      const pendingProblems = problems.filter((p) => {
-        const r = db.prepare(`SELECT status FROM DSAProblems WHERE id = ?`).get(p.id) as { status: string };
-        return r.status !== 'solved';
-      });
-      const pendingConcepts = queue.filter((c) => {
-        const r = db.prepare(`SELECT status FROM Topics WHERE id = ?`).get(c.topicId) as { status: string };
-        return r.status !== 'completed';
-      });
-
+      const used = { dsa: 0, core: 0, sql: 0, apt: 0, projects: 0, hr: 0 };
       for (let d = 0; d < days; d++) {
         const date = addDays(startDate, d);
-        const p = pendingProblems[d];
-        const c = pendingConcepts[d];
-        if (p) {
-          insert.run(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa',
-            p.difficulty === 'Hard' ? 'high' : 'medium', p.difficulty === 'Hard' ? 60 : 40, null, null, p.id, now, now);
-          result.tasksAdded++;
+        const weekday = parseDate(date).getDay();
+
+        const p = dsaQueue[used.dsa++];
+        if (p) add(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa', p.difficulty === 'Hard' ? 'high' : 'medium', p.difficulty === 'Hard' ? 60 : 40, undefined, p.id);
+
+        const c = core[used.core++];
+        if (c) add(date, `${c.subject}: ${c.title}`, c.subject.toLowerCase().replace(/\s+/g, '-'), c.priority, 30, c);
+
+        const a = apt[used.apt++];
+        if (a) add(date, `Aptitude - ${a.title} (30 min)`, 'aptitude', 'medium', 30, a);
+        else add(date, 'Aptitude: timed mixed practice set (30 min)', 'aptitude', 'medium', 30);
+
+        add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 20);
+
+        if (weekday === 2 || weekday === 4) {
+          const q = sql[used.sql++];
+          if (q) add(date, `SQL: ${q.title} (20 min)`, 'sql', 'medium', 20, q);
+          else add(date, 'SQL: write 3 practice queries (20 min)', 'sql', 'medium', 20);
         }
-        if (c) {
-          insert.run(date, `${c.subject}: ${c.title}`, c.subject.toLowerCase(), c.priority, 30, c.subjectId, c.topicId, null, now, now);
-          result.tasksAdded++;
-        }
-        // Daily habits
-        const apt = APTITUDE_TOPICS[d % APTITUDE_TOPICS.length];
-        const aptTopic = apt.topics[Math.floor(d / APTITUDE_TOPICS.length) % apt.topics.length];
-        insert.run(date, `Aptitude (${apt.category}): ${aptTopic} (30 min)`, 'habit', 'medium', 30, null, null, null, now, now);
-        insert.run(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 20, null, null, null, now, now);
-        result.tasksAdded += 2;
-        for (const hb of WEEKLY_HABITS[parseDate(date).getDay()] ?? []) {
-          insert.run(date, hb.title, hb.module, 'medium', hb.minutes, null, null, null, now, now);
-          result.tasksAdded++;
+
+        for (const hb of WEEKLY_HABITS[weekday] ?? []) {
+          if (hb.module === 'project' && projects[used.projects]) {
+            const it = projects[used.projects++];
+            add(date, `Project/resume: ${it.title}`, 'project', 'medium', hb.minutes, it);
+          } else if (hb.module === 'interview' && hr[used.hr]) {
+            const it = hr[used.hr++];
+            add(date, `Communication: ${it.title}`, 'interview', 'medium', hb.minutes, it);
+          } else {
+            add(date, hb.title, hb.module, 'medium', hb.minutes);
+          }
         }
         result.lastPlannedDate = date;
       }
-    });
-    run();
+    })();
     return result;
   }
 }

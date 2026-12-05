@@ -5,6 +5,7 @@ export type ModuleId =
   | 'subject-tracker'
   | 'revision-tracker'
   | 'study-calendar'
+  | 'college-work'
   | 'analytics'
   | 'settings';
 
@@ -90,6 +91,18 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
       'Offline heatmap & monthly consistency view',
       'Day-by-day session & revision inspection',
       'Target placement countdown milestones',
+    ],
+  },
+  {
+    id: 'college-work',
+    name: 'College Work',
+    shortDescription: 'Assignments, lab records, exams and class study for your college semester.',
+    status: 'active',
+    tables: ['CollegeItems'],
+    plannedCapabilities: [
+      'Track assignments, labs and exams by course',
+      'Due-date and overdue tracking',
+      'Shown on the Study Calendar',
     ],
   },
   {

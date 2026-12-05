@@ -131,9 +131,29 @@ export const STARTER_DSA: readonly StarterDsa[] = [
   ['Design Add and Search Words Data Structure', 'Tries', 'Medium', 'Trie + DFS'],
 ];
 
+export const APTITUDE_TOPICS: ReadonlyArray<{ category: string; topics: readonly string[] }> = [
+  { category: 'Quant', topics: ['Percentages', 'Ratio and proportion', 'Profit and loss', 'Time and work', 'Time, speed and distance', 'Averages', 'Simple and compound interest', 'Number system and divisibility', 'HCF and LCM', 'Mixtures and alligations', 'Ages', 'Permutations and combinations', 'Probability', 'Pipes and cisterns', 'Mensuration', 'Data interpretation: tables and charts'] },
+  { category: 'Logical', topics: ['Number and letter series', 'Coding-decoding', 'Blood relations', 'Direction sense', 'Seating arrangement: linear', 'Seating arrangement: circular', 'Syllogisms', 'Statements and conclusions', 'Puzzles', 'Data sufficiency', 'Clocks and calendars', 'Venn diagrams', 'Odd one out and analogies'] },
+  { category: 'Verbal', topics: ['Reading comprehension', 'Subject-verb agreement and tenses', 'Sentence correction', 'Para jumbles', 'Fill in the blanks', 'Synonyms and antonyms', 'Idioms and phrases', 'Error spotting', 'Sentence completion', 'Vocabulary: word roots'] },
+];
+
+/** Aptitude topics interleaved Quant, Logical, Verbal, Quant, ... so each day mixes categories. */
+function aptitudeTopicList(): Array<[string, 'low' | 'medium' | 'high']> {
+  const out: Array<[string, 'low' | 'medium' | 'high']> = [];
+  const longest = Math.max(...APTITUDE_TOPICS.map((c) => c.topics.length));
+  for (let i = 0; i < longest; i++) {
+    for (const c of APTITUDE_TOPICS) if (c.topics[i]) out.push([`${c.category}: ${c.topics[i]}`, 'medium']);
+  }
+  return out;
+}
+
+/** Which daily/weekly slot a subject's topics feed. */
+export type PlanQueue = 'core' | 'sql' | 'aptitude' | 'projects' | 'hr';
+
 export interface StarterSubject {
   name: string;
   category: string;
+  queue: PlanQueue;
   topics: Array<[title: string, priority: 'low' | 'medium' | 'high']>;
 }
 
@@ -145,6 +165,7 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
   {
     name: 'OOP',
     category: 'Core CS',
+    queue: 'core',
     topics: [
       ['Classes and objects', h], ['Four pillars of OOP overview', h], ['Encapsulation and access modifiers', h],
       ['Abstraction: abstract classes vs interfaces', h], ['Inheritance and its types', h],
@@ -163,6 +184,7 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
   {
     name: 'DBMS',
     category: 'Core CS',
+    queue: 'core',
     topics: [
       ['DBMS vs file system', m], ['Three-schema architecture and data independence', m], ['ER model and ER diagrams', h],
       ['Keys: primary, candidate, super, foreign', h], ['Integrity constraints', m], ['Relational algebra basics', m],
@@ -180,6 +202,7 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
   {
     name: 'Operating Systems',
     category: 'Core CS',
+    queue: 'core',
     topics: [
       ['Process vs thread', h], ['Process states and PCB', h], ['Context switching', m], ['fork(), exec() and system calls', m],
       ['Kernel mode vs user mode', m], ['Monolithic vs microkernel', l], ['CPU scheduling: FCFS, SJF, priority', h],
@@ -195,6 +218,7 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
   {
     name: 'Computer Networks',
     category: 'Core CS',
+    queue: 'core',
     topics: [
       ['OSI model layers', h], ['TCP/IP model', h], ['IP addressing and subnetting', h], ['IPv4 vs IPv6', m],
       ['TCP vs UDP', h], ['TCP three-way handshake and teardown', h], ['Flow control and sliding window', m],
@@ -206,18 +230,56 @@ export const STARTER_SUBJECTS: readonly StarterSubject[] = [
       ['Proxy, firewall and VPN', l], ['WebSockets vs HTTP polling', l], ['Latency, bandwidth and throughput', m],
     ],
   },
+  {
+    name: 'SQL Practice',
+    category: 'Core CS',
+    queue: 'sql',
+    topics: [
+      ['SELECT, WHERE, ORDER BY, LIMIT queries', h], ['Aggregates with GROUP BY and HAVING', h], ['INNER and LEFT JOIN problems', h],
+      ['Self joins and multi-table joins', h], ['Subqueries: IN, EXISTS, correlated', h], ['Second highest salary and Nth-highest patterns', h],
+      ['Find duplicates and delete duplicates', h], ['CASE WHEN and conditional aggregation', m], ['Window functions: ROW_NUMBER, RANK, DENSE_RANK', h],
+      ['Running totals and LAG/LEAD', m], ['CTEs and recursive CTEs', m], ['Date functions and string functions', m],
+      ['UNION, INTERSECT, EXCEPT', m], ['Design a schema from requirements', h], ['Optimize a slow query with indexes', m],
+    ],
+  },
+  {
+    name: 'Aptitude',
+    category: 'Aptitude',
+    queue: 'aptitude',
+    topics: aptitudeTopicList(),
+  },
+  {
+    name: 'Projects & Resume',
+    category: 'Placement skills',
+    queue: 'projects',
+    topics: [
+      ['Write a one-page resume (ATS friendly)', h], ['Clean up GitHub: profile README and pinned repos', h],
+      ['Pick or finish your main project', h], ['Write a clear README with screenshots', m],
+      ['Deploy a project so it has a live link', m], ['Document the project architecture and tech choices', h],
+      ['Add tests or error handling to the project', m], ['Prepare a 2-minute project explanation', h],
+      ['Create a LinkedIn profile and connect with alumni', m], ['Quantify resume bullet points with numbers', m],
+      ['Second project: plan and start', m], ['Final resume review with a senior or mentor', h],
+    ],
+  },
+  {
+    name: 'HR & Communication',
+    category: 'Placement skills',
+    queue: 'hr',
+    topics: [
+      ['Tell me about yourself (60-90 seconds)', h], ['Strengths and weaknesses answers', h], ['Why this company / why this role', h],
+      ['Explain your project to a non-technical person', h], ['STAR method for behavioural questions', h],
+      ['Handling failure and conflict questions', m], ['Where do you see yourself in 5 years', m],
+      ['Group discussion basics and practice', m], ['Professional email and LinkedIn messaging', l],
+      ['Questions to ask the interviewer', m], ['Body language and virtual interview setup', l], ['Salary and offer discussion basics', l],
+    ],
+  },
 ];
 
 /** Daily habits added to every planned day. */
-export const APTITUDE_TOPICS: ReadonlyArray<{ category: string; topics: readonly string[] }> = [
-  { category: 'Quant', topics: ['Percentages', 'Ratio and proportion', 'Profit and loss', 'Time and work', 'Time, speed and distance', 'Averages', 'Simple and compound interest', 'Number system and divisibility', 'HCF and LCM', 'Mixtures and alligations', 'Ages', 'Permutations and combinations', 'Probability', 'Pipes and cisterns', 'Mensuration', 'Data interpretation: tables and charts'] },
-  { category: 'Logical', topics: ['Number and letter series', 'Coding-decoding', 'Blood relations', 'Direction sense', 'Seating arrangement: linear', 'Seating arrangement: circular', 'Syllogisms', 'Statements and conclusions', 'Puzzles', 'Data sufficiency', 'Clocks and calendars', 'Venn diagrams', 'Odd one out and analogies'] },
-  { category: 'Verbal', topics: ['Reading comprehension', 'Subject-verb agreement and tenses', 'Sentence correction', 'Para jumbles', 'Fill in the blanks', 'Synonyms and antonyms', 'Idioms and phrases', 'Error spotting', 'Sentence completion', 'Vocabulary: word roots'] },
-];
 
 /** Weekly habits keyed by weekday (0 = Sunday ... 6 = Saturday). */
 export const WEEKLY_HABITS: Record<number, Array<{ title: string; minutes: number; module: string }>> = {
-  6: [{ title: 'Weekly timed mock test or coding contest (90 min)', minutes: 90, module: 'dsa' }],
+  6: [{ title: 'Weekly timed mock test or coding contest (90 min)', minutes: 90, module: 'mock' }],
   0: [
     { title: 'Project / resume work: build, polish or document one thing', minutes: 60, module: 'project' },
     { title: 'Mock interview: explain 3 concepts aloud as if to an interviewer', minutes: 30, module: 'interview' },

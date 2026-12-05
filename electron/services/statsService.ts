@@ -9,6 +9,7 @@ import type {
 } from '../../src/shared/ipc';
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { addDays, daysBetween, fmtDate, parseDate, todayStr } from './dates';
+import { mapCollege } from './collegeService';
 import { mapRevision } from './revisionService';
 import { SettingsService } from './settingsService';
 
@@ -86,6 +87,7 @@ export class StatsService {
     const tasksDone = count(`SELECT task_date d, COUNT(*) c FROM DailyTasks WHERE task_date BETWEEN ? AND ? AND status = 'completed' GROUP BY task_date`);
     const solved = count(`SELECT solved_at d, COUNT(*) c FROM DSAProblems WHERE solved_at BETWEEN ? AND ? GROUP BY solved_at`);
     const revDue = count(`SELECT due_date d, COUNT(*) c FROM RevisionItems WHERE due_date BETWEEN ? AND ? GROUP BY due_date`);
+    const collegeDue = count(`SELECT due_date d, COUNT(*) c FROM CollegeItems WHERE due_date BETWEEN ? AND ? GROUP BY due_date`);
     const revDone = count(`SELECT completed_date d, COUNT(*) c FROM RevisionItems WHERE completed_date BETWEEN ? AND ? GROUP BY completed_date`);
 
     const days: CalendarDay[] = [];
@@ -101,7 +103,7 @@ export class StatsService {
       if (active) state = tt > td ? 'partial' : 'completed';
       else if (tt > 0 && date < today) state = 'missed';
       days.push({ date, minutes: m, tasksDone: td, tasksTotal: tt, dsaSolved: ds,
-        revisionsDue: revDue.get(date) ?? 0, revisionsDone: rd, state });
+        revisionsDue: revDue.get(date) ?? 0, revisionsDone: rd, collegeDue: collegeDue.get(date) ?? 0, state });
     }
 
     const studyDays = days.filter((d) => d.state === 'completed' || d.state === 'partial').length;
@@ -143,9 +145,10 @@ export class StatsService {
     const rev = (
       db.prepare(`SELECT * FROM RevisionItems WHERE due_date = ? OR completed_date = ? ORDER BY id`).all(date, date) as never[]
     ).map((r) => mapRevision(r, today));
+    const college = (db.prepare(`SELECT * FROM CollegeItems WHERE due_date = ? OR completed_date = ? ORDER BY id`).all(date, date) as never[]).map((r) => mapCollege(r, today));
     const log = db.prepare(`SELECT notes FROM daily_logs WHERE log_date = ?`).get(date) as { notes: string } | undefined;
     return {
-      date, sessions, tasks, dsaSolved: dsa, revisionsDue: rev,
+      date, sessions, tasks, dsaSolved: dsa, revisionsDue: rev, college,
       totalMinutes: this.minutesByDate(date, date).get(date) ?? 0,
       logNotes: log?.notes ?? '',
     };

@@ -5,6 +5,7 @@ import { TopBar } from './components/TopBar';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
 import { getRegisteredModule } from './modules/registry';
 import { AnalyticsPage } from './modules/analytics/AnalyticsPage';
+import { CollegeWorkPage } from './modules/college/CollegeWorkPage';
 import { StudyCalendarPage } from './modules/calendar/StudyCalendarPage';
 import { DailyTrackerPage } from './modules/daily/DailyTrackerPage';
 import { DsaPracticePage } from './modules/dsa/DsaPracticePage';
@@ -296,6 +297,7 @@ export function App() {
           )}
           {activeModule === 'daily-tracker' && <DailyTrackerPage {...pageProps} />}
           {activeModule === 'study-calendar' && <StudyCalendarPage {...pageProps} />}
+          {activeModule === 'college-work' && <CollegeWorkPage {...pageProps} />}
           {activeModule === 'analytics' && <AnalyticsPage {...pageProps} />}
         </main>
       </div>

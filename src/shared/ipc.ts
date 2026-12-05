@@ -42,6 +42,10 @@ export const IPC_CHANNELS = {
   CAL_DAY: 'calendar:getDay',
   ANALYTICS_SUMMARY: 'analytics:getSummary',
   PLAN_LOAD_STARTER: 'plan:loadStarter',
+  COLLEGE_LIST: 'college:list',
+  COLLEGE_CREATE: 'college:create',
+  COLLEGE_UPDATE: 'college:update',
+  COLLEGE_DELETE: 'college:delete',
 } as const;
 
 export interface IpcError {
@@ -398,6 +402,7 @@ export interface CalendarDay {
   dsaSolved: number;
   revisionsDue: number;
   revisionsDone: number;
+  collegeDue: number;
   state: 'completed' | 'partial' | 'missed' | 'none';
 }
 
@@ -427,8 +432,44 @@ export interface CalendarDayDetail {
   tasks: DailyTaskRecord[];
   dsaSolved: DsaProblemRecord[];
   revisionsDue: RevisionItem[];
+  college: CollegeItem[];
   totalMinutes: number;
   logNotes: string;
+}
+
+// ---------- College work ----------
+export type CollegeKind = 'assignment' | 'lab' | 'exam' | 'class-study' | 'project' | 'other';
+
+export interface CollegeItem {
+  id: number;
+  course: string;
+  title: string;
+  kind: CollegeKind;
+  dueDate: string;
+  status: 'pending' | 'done';
+  completedDate: string | null;
+  notes: string;
+  state: 'done' | 'overdue' | 'today' | 'upcoming';
+  daysLeft: number;
+}
+
+export interface CreateCollegeInput {
+  course: string;
+  title: string;
+  dueDate: string;
+  kind?: CollegeKind;
+  notes?: string;
+}
+
+export type UpdateCollegeInput = { id: number } & Partial<CreateCollegeInput> & {
+  status?: 'pending' | 'done';
+};
+
+export interface CollegeListResult {
+  today: string;
+  items: CollegeItem[];
+  courses: string[];
+  stats: { pending: number; overdue: number; dueToday: number; dueThisWeek: number; done: number };
 }
 
 // ---------- Starter plan ----------
@@ -507,6 +548,12 @@ export interface PreptrackApi {
   calendar: {
     getMonth: (input: { year: number; month: number }) => Promise<IpcResult<CalendarMonthResult>>;
     getDay: (date: string) => Promise<IpcResult<CalendarDayDetail>>;
+  };
+  college: {
+    list: () => Promise<IpcResult<CollegeListResult>>;
+    create: (input: CreateCollegeInput) => Promise<IpcResult<CollegeItem>>;
+    update: (input: UpdateCollegeInput) => Promise<IpcResult<CollegeItem>>;
+    delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
   };
   plan: {
     loadStarter: (input: LoadStarterPlanInput) => Promise<IpcResult<LoadStarterPlanResult>>;

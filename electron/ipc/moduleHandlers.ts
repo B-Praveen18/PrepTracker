@@ -1,15 +1,18 @@
 import { ipcMain } from 'electron';
 import type {
+  CreateCollegeInput,
   CreateDsaInput,
   CreateRevisionInput,
   CreateSessionInput,
   CreateTaskInput,
   DsaFilter,
   RevisionFilter,
+  UpdateCollegeInput,
   UpdateDsaInput,
   UpdateTaskInput,
 } from '../../src/shared/ipc';
 import { IPC_CHANNELS as C } from '../../src/shared/ipc';
+import { collegeService } from '../services/collegeService';
 import { dailyService } from '../services/dailyService';
 import { planService } from '../services/planService';
 import { dsaService } from '../services/dsaService';
@@ -114,6 +117,23 @@ export function registerModuleHandlers(): void {
     )
   );
   handle(C.DAILY_SESSION_DELETE, (p) => dailyService.deleteSession(validatePositiveIntId(p)));
+
+  // College work
+  const KIND = ['assignment', 'lab', 'exam', 'class-study', 'project', 'other'] as const;
+  handle(C.COLLEGE_LIST, () => collegeService.list());
+  handle(C.COLLEGE_CREATE, (p) =>
+    collegeService.create(
+      parse<CreateCollegeInput>(p, { course: str(80, true), title: str(200, true), dueDate: date(true), kind: oneOf(KIND), notes: str(2000) })
+    )
+  );
+  handle(C.COLLEGE_UPDATE, (p) =>
+    collegeService.update(
+      parse<UpdateCollegeInput>(p, {
+        id: id(), course: str(80), title: str(200), dueDate: date(), kind: oneOf(KIND), notes: str(2000), status: oneOf(['pending', 'done']),
+      })
+    )
+  );
+  handle(C.COLLEGE_DELETE, (p) => collegeService.delete(validatePositiveIntId(p)));
 
   // Starter plan
   handle(C.PLAN_LOAD_STARTER, (p) => {

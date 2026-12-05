@@ -6,8 +6,8 @@ import {
 import { fmtDate, fmtDateLong, fmtMinutes, localToday, shiftDate } from '../../lib/format';
 import type { CalendarDay, CalendarDayDetail, CalendarMonthResult } from '../../shared/ipc';
 
-type Layer = 'study' | 'tasks' | 'dsa' | 'revisions';
-const LAYERS: Array<[Layer, string]> = [['study', 'Study time'], ['tasks', 'Tasks'], ['dsa', 'DSA'], ['revisions', 'Revisions']];
+type Layer = 'study' | 'tasks' | 'dsa' | 'revisions' | 'college';
+const LAYERS: Array<[Layer, string]> = [['study', 'Study time'], ['tasks', 'Tasks'], ['dsa', 'DSA'], ['revisions', 'Revisions'], ['college', 'College']];
 const DOT: Record<CalendarDay['state'], string> = { completed: 'bg-emerald-400', partial: 'bg-amber-400', missed: 'bg-rose-400', none: 'bg-transparent' };
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -15,7 +15,7 @@ export function StudyCalendarPage({ onNotify, onChanged }: PageProps) {
   const now = new Date();
   const [ym, setYm] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
   const [view, setView] = useState<'month' | 'week'>('month');
-  const [layers, setLayers] = useState<Set<Layer>>(new Set(['study', 'tasks', 'dsa', 'revisions']));
+  const [layers, setLayers] = useState<Set<Layer>>(new Set(['study', 'tasks', 'dsa', 'revisions', 'college']));
   const [selected, setSelected] = useState(localToday());
   const [month, setMonth] = useState<CalendarMonthResult | null>(null);
   const [detail, setDetail] = useState<CalendarDayDetail | null>(null);
@@ -129,6 +129,7 @@ export function StudyCalendarPage({ onNotify, onChanged }: PageProps) {
                     {layers.has('tasks') && c.tasksTotal > 0 && <span className="block">☑ {c.tasksDone}/{c.tasksTotal}</span>}
                     {layers.has('dsa') && c.dsaSolved > 0 && <span className="block text-emerald-300">{c.dsaSolved} DSA</span>}
                     {layers.has('revisions') && c.revisionsDue > 0 && <span className="block text-amber-300">↻ {c.revisionsDone}/{c.revisionsDue}</span>}
+                    {layers.has('college') && c.collegeDue > 0 && <span className="block text-sky-300">🎓 {c.collegeDue} due</span>}
                   </span>
                 </button>
               )
@@ -170,6 +171,12 @@ export function StudyCalendarPage({ onNotify, onChanged }: PageProps) {
                   <h3 className="mb-1 font-medium text-on-surface">Revisions</h3>
                   {detail.revisionsDue.length === 0 ? <p className="text-outline">None.</p> : detail.revisionsDue.map((r) => (
                     <div key={r.id} className="py-0.5">{r.status === 'completed' ? '✓' : '↻'} {r.title} <span className="text-outline">· Day {r.intervalDays || '+'}</span></div>
+                  ))}
+                </section>
+                <section>
+                  <h3 className="mb-1 font-medium text-on-surface">College work</h3>
+                  {detail.college.length === 0 ? <p className="text-outline">None.</p> : detail.college.map((c) => (
+                    <div key={c.id} className="py-0.5">{c.status === 'done' ? '✓' : '🎓'} {c.title} <span className="text-outline">· {c.course}</span></div>
                   ))}
                 </section>
                 {detail.logNotes && <section><h3 className="mb-1 font-medium text-on-surface">Notes</h3><p className="text-on-surface-variant">{detail.logNotes}</p></section>}

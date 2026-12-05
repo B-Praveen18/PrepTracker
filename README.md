@@ -22,7 +22,7 @@ npm run dev          # start the app in development mode
 
 ## Modules
 
-Dashboard, Daily Tracker, DSA Practice, Subject Tracker, Revision Tracker, Study Calendar, Analytics, Settings.
+Dashboard, Daily Tracker, DSA Practice, Subject Tracker, Revision Tracker, Study Calendar, College Work, Analytics, Settings.
 
 - Solving a DSA problem or completing a subject topic creates Day 2 / 7 / 15 / 30 revisions, with due dates stored in SQLite. Each revision has an independent status.
 - The Study Calendar and Analytics read from the same tables as the trackers; they store nothing of their own.

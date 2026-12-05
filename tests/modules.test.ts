@@ -123,7 +123,7 @@ describe('module services', () => {
     const today = todayStr();
 
     const r1 = plan.loadStarter(7, today);
-    expect(r1.subjectsAdded).toBe(4);
+    expect(r1.subjectsAdded).toBe(8);
     expect(r1.problemsAdded).toBeGreaterThan(90);
     const total = count();
     expect(total).toBe(r1.tasksAdded);
@@ -140,6 +140,8 @@ describe('module services', () => {
     const topicTask = day0.tasks.find((t) => t.topicId)!;
     expect(dsaTask.title.startsWith('DSA:')).toBe(true);
     expect(day0.tasks.some((t) => t.title.startsWith('Aptitude'))).toBe(true);
+    // Aptitude tasks are linked to topics, so completing them schedules revisions too.
+    expect(day0.tasks.find((t) => t.title.startsWith('Aptitude'))!.topicId).not.toBeNull();
 
     daily.updateTask({ id: dsaTask.id, status: 'completed' });
     daily.updateTask({ id: topicTask.id, status: 'completed' });
@@ -150,5 +152,24 @@ describe('module services', () => {
     // Completed work is kept and not re-planned on rebuild.
     plan.loadStarter(7, today);
     expect(daily.getDay(today).tasks.filter((t) => t.topicId === topicTask.topicId)).toHaveLength(1);
+  });
+
+  it('college work tracks due state and shows on the calendar', async () => {
+    const { CollegeService } = await import('../electron/services/collegeService');
+    const college = new CollegeService(manager);
+    const stats = new StatsService(manager);
+    const today = todayStr();
+    const a = college.create({ course: 'Compiler Design', title: 'Unit 3 assignment', dueDate: addDays(today, 2), kind: 'assignment' });
+    const b = college.create({ course: 'Compiler Design', title: 'Lab record', dueDate: addDays(today, -1), kind: 'lab' });
+    let list = college.list();
+    expect(list.stats).toMatchObject({ pending: 2, overdue: 1, dueThisWeek: 1 });
+    expect(list.items.find((i) => i.id === b.id)!.state).toBe('overdue');
+    expect(college.update({ id: b.id, status: 'done' }).completedDate).toBe(today);
+    expect(college.update({ id: a.id, dueDate: today }).state).toBe('today');
+    list = college.list();
+    expect(list.stats).toMatchObject({ pending: 1, overdue: 0, dueToday: 1, done: 1 });
+    const [y, m] = today.split('-').map(Number);
+    expect(stats.getMonth(y, m).days.find((d) => d.date === today)!.collegeDue).toBe(1);
+    expect(stats.getDayDetail(today).college.map((c) => c.id)).toContain(a.id);
   });
 });
