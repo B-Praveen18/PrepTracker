@@ -20,6 +20,27 @@ export const IPC_CHANNELS = {
   TOPICS_CREATE: 'topics:create',
   TOPICS_UPDATE: 'topics:update',
   TOPICS_DELETE: 'topics:delete',
+  DSA_LIST: 'dsa:list',
+  DSA_CREATE: 'dsa:create',
+  DSA_UPDATE: 'dsa:update',
+  DSA_DELETE: 'dsa:delete',
+  REV_LIST: 'revisions:list',
+  REV_COMPLETE: 'revisions:complete',
+  REV_REOPEN: 'revisions:reopen',
+  REV_RESCHEDULE: 'revisions:reschedule',
+  REV_NOTES: 'revisions:setNotes',
+  REV_CREATE: 'revisions:create',
+  REV_HISTORY: 'revisions:history',
+  REV_DELETE: 'revisions:delete',
+  DAILY_GET_DAY: 'daily:getDay',
+  DAILY_TASK_CREATE: 'daily:createTask',
+  DAILY_TASK_UPDATE: 'daily:updateTask',
+  DAILY_TASK_DELETE: 'daily:deleteTask',
+  DAILY_SESSION_CREATE: 'daily:createSession',
+  DAILY_SESSION_DELETE: 'daily:deleteSession',
+  CAL_MONTH: 'calendar:getMonth',
+  CAL_DAY: 'calendar:getDay',
+  ANALYTICS_SUMMARY: 'analytics:getSummary',
 } as const;
 
 export interface IpcError {
@@ -185,6 +206,236 @@ export type UpdateTopicInput = { id: number } & Partial<
   Pick<TopicRecord, 'title' | 'status' | 'priority' | 'notes'>
 >;
 
+// ---------- DSA Practice ----------
+export type DsaDifficulty = 'Easy' | 'Medium' | 'Hard';
+export type DsaStatus = 'todo' | 'attempted' | 'solved' | 'revisit';
+
+export interface DsaProblemRecord {
+  id: number;
+  title: string;
+  platform: string;
+  topic: string;
+  pattern: string;
+  difficulty: DsaDifficulty;
+  status: DsaStatus;
+  referenceLink: string;
+  notes: string;
+  solvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DsaFilter {
+  search?: string;
+  topic?: string;
+  difficulty?: DsaDifficulty;
+  status?: DsaStatus;
+}
+
+export interface DsaListResult {
+  problems: DsaProblemRecord[];
+  topics: string[];
+  stats: { total: number; solved: number; attempted: number; todo: number; revisit: number; easy: number; medium: number; hard: number };
+}
+
+export interface CreateDsaInput {
+  title: string;
+  topic: string;
+  difficulty: DsaDifficulty;
+  platform?: string;
+  pattern?: string;
+  status?: DsaStatus;
+  referenceLink?: string;
+  notes?: string;
+}
+
+export type UpdateDsaInput = { id: number } & Partial<CreateDsaInput>;
+
+// ---------- Revisions ----------
+export type RevisionState = 'completed' | 'overdue' | 'due' | 'upcoming';
+
+export interface RevisionItem {
+  id: number;
+  sourceType: 'dsa' | 'topic' | 'custom';
+  topicId: number | null;
+  dsaProblemId: number | null;
+  title: string;
+  subjectName: string;
+  groupLabel: string;
+  difficulty: string;
+  originalDate: string;
+  revisionNumber: number;
+  intervalDays: number;
+  dueDate: string;
+  status: 'pending' | 'completed';
+  completedDate: string | null;
+  notes: string;
+  state: RevisionState;
+  daysOverdue: number;
+}
+
+export interface RevisionFilter {
+  subject?: string;
+  topic?: string;
+  difficulty?: string;
+  state?: RevisionState;
+  dueFrom?: string;
+  dueTo?: string;
+  search?: string;
+}
+
+export interface RevisionStats {
+  totalSources: number;
+  dueToday: number;
+  overdue: number;
+  upcoming: number;
+  completed: number;
+  total: number;
+  completionPct: number;
+}
+
+export interface RevisionListResult {
+  today: string;
+  items: RevisionItem[];
+  stats: RevisionStats;
+  subjects: string[];
+  topics: string[];
+}
+
+export interface CreateRevisionInput {
+  title: string;
+  dueDate: string;
+  subjectName?: string;
+  topicId?: number;
+  dsaProblemId?: number;
+  notes?: string;
+}
+
+export interface RevisionEvent {
+  id: number;
+  event: string;
+  eventDate: string;
+  detail: string;
+}
+
+// ---------- Daily Tracker ----------
+export type TaskStatus = 'pending' | 'in_progress' | 'completed' | 'skipped';
+
+export interface DailyTaskRecord {
+  id: number;
+  taskDate: string;
+  title: string;
+  module: string;
+  priority: TopicPriority;
+  status: TaskStatus;
+  estimatedMinutes: number;
+  subjectId: number | null;
+  notes: string;
+  completedAt: string | null;
+}
+
+export interface CreateTaskInput {
+  taskDate: string;
+  title: string;
+  module?: string;
+  priority?: TopicPriority;
+  estimatedMinutes?: number;
+  subjectId?: number | null;
+  notes?: string;
+}
+
+export type UpdateTaskInput = { id: number } & Partial<Omit<CreateTaskInput, 'subjectId'>> & {
+  status?: TaskStatus;
+};
+
+export interface StudySessionRecord {
+  id: number;
+  sessionDate: string;
+  module: string;
+  title: string;
+  durationMinutes: number;
+  subjectId: number | null;
+  subjectName: string | null;
+  focusScore: number;
+  notes: string;
+}
+
+export interface CreateSessionInput {
+  sessionDate: string;
+  title: string;
+  durationMinutes: number;
+  module?: string;
+  subjectId?: number | null;
+  focusScore?: number;
+  notes?: string;
+}
+
+export interface DailyDayResult {
+  date: string;
+  tasks: DailyTaskRecord[];
+  sessions: StudySessionRecord[];
+  totalMinutes: number;
+  goalMinutes: number;
+  streak: number;
+  dsaSolvedToday: number;
+  revisionsDueToday: number;
+  subjects: Array<{ id: number; name: string }>;
+}
+
+// ---------- Calendar ----------
+export interface CalendarDay {
+  date: string;
+  minutes: number;
+  tasksDone: number;
+  tasksTotal: number;
+  dsaSolved: number;
+  revisionsDue: number;
+  revisionsDone: number;
+  state: 'completed' | 'partial' | 'missed' | 'none';
+}
+
+export interface CalendarMonthResult {
+  year: number;
+  month: number;
+  today: string;
+  days: CalendarDay[];
+  stats: {
+    studyDays: number;
+    totalMinutes: number;
+    avgMinutes: number;
+    completedSessions: number;
+    streak: number;
+    goalMinutes: number;
+    monthGoalMinutes: number;
+  };
+  upcoming: {
+    tasks: DailyTaskRecord[];
+    revisions: RevisionItem[];
+  };
+}
+
+export interface CalendarDayDetail {
+  date: string;
+  sessions: StudySessionRecord[];
+  tasks: DailyTaskRecord[];
+  dsaSolved: DsaProblemRecord[];
+  revisionsDue: RevisionItem[];
+  totalMinutes: number;
+  logNotes: string;
+}
+
+// ---------- Analytics ----------
+export interface AnalyticsSummary {
+  totals: { studyMinutes: number; sessions: number; dsaSolved: number; streak: number; longestStreak: number; activeDays: number };
+  last30: Array<{ date: string; minutes: number }>;
+  bySubject: Array<{ name: string; minutes: number }>;
+  dsaByDifficulty: Array<{ name: string; solved: number; total: number }>;
+  dsaByTopic: Array<{ name: string; solved: number; total: number }>;
+  revision: { total: number; completed: number; overdue: number; pct: number };
+  subjectProgress: Array<{ name: string; done: number; total: number; confidence: number }>;
+  weeklyMinutes: Array<{ week: string; minutes: number }>;
+}
+
 export interface PreptrackApi {
   app: {
     getInfo: () => Promise<IpcResult<AppInfo>>;
@@ -207,6 +458,37 @@ export interface PreptrackApi {
     create: (input: CreateTopicInput) => Promise<IpcResult<TopicRecord>>;
     update: (input: UpdateTopicInput) => Promise<IpcResult<TopicRecord>>;
     delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+  };
+  dsa: {
+    list: (filter?: DsaFilter) => Promise<IpcResult<DsaListResult>>;
+    create: (input: CreateDsaInput) => Promise<IpcResult<DsaProblemRecord>>;
+    update: (input: UpdateDsaInput) => Promise<IpcResult<DsaProblemRecord>>;
+    delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+  };
+  revisions: {
+    list: (filter?: RevisionFilter) => Promise<IpcResult<RevisionListResult>>;
+    complete: (input: { id: number; date?: string }) => Promise<IpcResult<RevisionItem>>;
+    reopen: (id: number) => Promise<IpcResult<RevisionItem>>;
+    reschedule: (input: { id: number; dueDate: string }) => Promise<IpcResult<RevisionItem>>;
+    setNotes: (input: { id: number; notes: string }) => Promise<IpcResult<RevisionItem>>;
+    create: (input: CreateRevisionInput) => Promise<IpcResult<RevisionItem>>;
+    history: (id: number) => Promise<IpcResult<RevisionEvent[]>>;
+    delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+  };
+  daily: {
+    getDay: (date: string) => Promise<IpcResult<DailyDayResult>>;
+    createTask: (input: CreateTaskInput) => Promise<IpcResult<DailyTaskRecord>>;
+    updateTask: (input: UpdateTaskInput) => Promise<IpcResult<DailyTaskRecord>>;
+    deleteTask: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+    createSession: (input: CreateSessionInput) => Promise<IpcResult<StudySessionRecord>>;
+    deleteSession: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
+  };
+  calendar: {
+    getMonth: (input: { year: number; month: number }) => Promise<IpcResult<CalendarMonthResult>>;
+    getDay: (date: string) => Promise<IpcResult<CalendarDayDetail>>;
+  };
+  analytics: {
+    getSummary: () => Promise<IpcResult<AnalyticsSummary>>;
   };
   settings: {
     getAll: () => Promise<IpcResult<AppSettings>>;

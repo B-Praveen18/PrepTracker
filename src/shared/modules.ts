@@ -8,7 +8,7 @@ export type ModuleId =
   | 'analytics'
   | 'settings';
 
-export type ModuleStatus = 'active' | 'foundation-ready';
+export type ModuleStatus = 'active' | 'active';
 
 export interface ModuleDefinition {
   id: ModuleId;
@@ -36,7 +36,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'daily-tracker',
     name: 'Daily Tracker',
     shortDescription: 'Log daily study hours, mood, focus score, and placement targets.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['DailyTasks', 'daily_logs', 'StudySessions'],
     plannedCapabilities: [
       'Full daily log editor & streak tracking',
@@ -48,7 +48,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'dsa-practice',
     name: 'DSA Practice',
     shortDescription: 'Track coding problems by topic, difficulty, pattern, and solve status.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['DSAProblems'],
     plannedCapabilities: [
       'Problem bank with topic/difficulty filters',
@@ -60,7 +60,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'subject-tracker',
     name: 'Subject Tracker',
     shortDescription: 'Organize CS fundamentals (OS, DBMS, CN, OOP, System Design) and topic progress.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['Subjects', 'Topics'],
     plannedCapabilities: [
       'Structured syllabus checklist per core subject',
@@ -72,7 +72,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'revision-tracker',
     name: 'Revision Tracker',
     shortDescription: 'Spaced repetition queue for DSA problems and core subject concepts.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['Revisions', 'RevisionHistory'],
     plannedCapabilities: [
       'Spaced repetition intervals and due queue',
@@ -84,7 +84,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'study-calendar',
     name: 'Study Calendar',
     shortDescription: 'Monthly and weekly offline schedule of study sessions and review milestones.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['DailyTasks', 'StudySessions', 'Revisions'],
     plannedCapabilities: [
       'Offline heatmap & monthly consistency view',
@@ -96,7 +96,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
     id: 'analytics',
     name: 'Analytics',
     shortDescription: 'Local-only charts and insights computed directly from your SQLite database.',
-    status: 'foundation-ready',
+    status: 'active',
     tables: ['DailyTasks', 'DSAProblems', 'Subjects', 'StudySessions', 'RevisionHistory'],
     plannedCapabilities: [
       'Weekly study hours & focus trends',

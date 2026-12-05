@@ -78,7 +78,7 @@ export class DashboardService {
       dsaProblems: countTable('DSAProblems'),
       subjects: countTable('Subjects'),
       subjectTopics: countTable('Topics'),
-      revisionItems: countTable('Revisions'),
+      revisionItems: countTable('RevisionItems'),
       studySessions: countTable('StudySessions'),
       backups: countTable('backup_history'),
     };

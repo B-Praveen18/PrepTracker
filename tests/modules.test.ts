@@ -1,0 +1,116 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DatabaseManager } from '../electron/database/connection';
+import { runMigrations } from '../electron/database/migrator';
+import { addDays, todayStr } from '../electron/services/dates';
+import { DailyService } from '../electron/services/dailyService';
+import { DsaService } from '../electron/services/dsaService';
+import { RevisionService } from '../electron/services/revisionService';
+import { StatsService } from '../electron/services/statsService';
+import { SubjectService } from '../electron/services/subjectService';
+import { parse, int, str, oneOf } from '../electron/ipc/schema';
+
+describe('module services', () => {
+  let root: string;
+  let manager: DatabaseManager;
+
+  beforeEach(async () => {
+    root = fs.mkdtempSync(path.join(os.tmpdir(), 'preptrack-mod-'));
+    manager = new DatabaseManager();
+    const db = manager.init(path.join(root, 'd', 'p.db'), path.join(root, 'b'));
+    await runMigrations(db, path.join(root, 'b'));
+  });
+  afterEach(() => {
+    manager.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  it('solving a DSA problem stores Day 2/7/15/30 revisions once, each independent', () => {
+    const dsa = new DsaService(manager);
+    const rev = new RevisionService(manager);
+    const p = dsa.create({ title: 'Binary Search', topic: 'Arrays', difficulty: 'Easy', status: 'solved' });
+    expect(p.solvedAt).toBe(todayStr());
+
+    let list = rev.list();
+    expect(list.items.map((i) => i.dueDate)).toEqual([2, 7, 15, 30].map((n) => addDays(todayStr(), n)));
+    expect(list.items.map((i) => i.revisionNumber)).toEqual([1, 2, 3, 4]);
+    expect(list.stats.upcoming).toBe(4);
+
+    // Re-saving as solved must not duplicate; completing one must not touch the others.
+    dsa.update({ id: p.id, status: 'solved', notes: 'x' });
+    rev.complete(list.items[0].id);
+    list = rev.list();
+    expect(list.items).toHaveLength(4);
+    expect(list.items.map((i) => i.status)).toEqual(['completed', 'pending', 'pending', 'pending']);
+    expect(list.stats.completionPct).toBe(25);
+
+    // Un-solving and re-solving keeps the existing schedule.
+    dsa.update({ id: p.id, status: 'attempted' });
+    expect(dsa.update({ id: p.id, status: 'solved' }).solvedAt).toBe(todayStr());
+    expect(rev.list().items).toHaveLength(4);
+  });
+
+  it('topic completion schedules revisions; reschedule/reopen/overdue/history work', () => {
+    const subj = new SubjectService(manager);
+    const rev = new RevisionService(manager);
+    const s = subj.create({ name: 'OS', category: 'Core CS' });
+    const t = subj.createTopic({ subjectId: s.id, title: 'Deadlocks' });
+    subj.updateTopic({ id: t.id, status: 'completed' });
+    const items = rev.list().items;
+    expect(items).toHaveLength(4);
+    expect(items[0].subjectName).toBe('OS');
+
+    const yesterday = addDays(todayStr(), -1);
+    expect(rev.reschedule(items[0].id, yesterday).state).toBe('overdue');
+    expect(rev.reschedule(items[0].id, todayStr()).state).toBe('due');
+    expect(rev.complete(items[0].id).state).toBe('completed');
+    expect(rev.reopen(items[0].id).status).toBe('pending');
+    expect(rev.history(items[0].id).map((e) => e.event)).toContain('rescheduled');
+
+    const manual = rev.create({ title: 'Deadlocks', topicId: t.id, dueDate: addDays(todayStr(), 3) });
+    expect(manual.revisionNumber).toBe(5);
+    expect(rev.list({ state: 'due' }).items).toHaveLength(1);
+  });
+
+  it('daily tracker, calendar and analytics aggregate from the same tables', () => {
+    const daily = new DailyService(manager);
+    const stats = new StatsService(manager);
+    const today = todayStr();
+    const subj = new SubjectService(manager).create({ name: 'DBMS', category: 'Core CS' });
+
+    const task = daily.createTask({ taskDate: today, title: 'Read ACID', subjectId: subj.id });
+    daily.createTask({ taskDate: today, title: 'Practice SQL' });
+    daily.createSession({ sessionDate: today, title: 'ACID', durationMinutes: 90, subjectId: subj.id });
+    daily.updateTask({ id: task.id, status: 'completed' });
+
+    const day = daily.getDay(today);
+    expect(day.totalMinutes).toBe(90);
+    expect(day.streak).toBe(1);
+
+    const [y, m] = today.split('-').map(Number);
+    const month = stats.getMonth(y, m);
+    const cell = month.days.find((d) => d.date === today)!;
+    expect(cell).toMatchObject({ minutes: 90, tasksDone: 1, tasksTotal: 2, state: 'partial' });
+    expect(month.stats.studyDays).toBe(1);
+
+    // Rescheduling an unfinished task moves it to another day.
+    const moved = daily.updateTask({ id: day.tasks.find((t) => t.status === 'pending')!.id, taskDate: addDays(today, 1) });
+    expect(moved.taskDate).toBe(addDays(today, 1));
+
+    const a = stats.getAnalytics();
+    expect(a.totals.studyMinutes).toBe(90);
+    expect(a.bySubject[0]).toMatchObject({ name: 'DBMS', minutes: 90 });
+    expect(a.last30).toHaveLength(30);
+  });
+
+  it('schema validator rejects bad payloads and strips unknown keys', () => {
+    const schema = { title: str(10, true), n: int(1, 5), level: oneOf(['a', 'b']) };
+    expect(parse({ title: ' ok ', n: 3, evil: 1 }, schema)).toEqual({ title: 'ok', n: 3 });
+    expect(() => parse({ title: '' }, schema)).toThrow();
+    expect(() => parse({ title: 'x', n: 9 }, schema)).toThrow();
+    expect(() => parse({ title: 'x', level: 'z' }, schema)).toThrow();
+    expect(() => parse('nope', schema)).toThrow();
+  });
+});

@@ -9,6 +9,11 @@ import type {
   UpdateSettingsInput,
 } from '../src/shared/ipc';
 
+const call =
+  (channel: string) =>
+  (arg?: unknown): Promise<any> =>
+    ipcRenderer.invoke(channel, arg);
+
 const api: PreptrackApi = {
   app: {
     getInfo: () => ipcRenderer.invoke('app:getInfo'),
@@ -32,6 +37,37 @@ const api: PreptrackApi = {
     create: (input: CreateTopicInput) => ipcRenderer.invoke('topics:create', input),
     update: (input: UpdateTopicInput) => ipcRenderer.invoke('topics:update', input),
     delete: (id: number) => ipcRenderer.invoke('topics:delete', id),
+  },
+  dsa: {
+    list: call('dsa:list'),
+    create: call('dsa:create'),
+    update: call('dsa:update'),
+    delete: call('dsa:delete'),
+  },
+  revisions: {
+    list: call('revisions:list'),
+    complete: call('revisions:complete'),
+    reopen: call('revisions:reopen'),
+    reschedule: call('revisions:reschedule'),
+    setNotes: call('revisions:setNotes'),
+    create: call('revisions:create'),
+    history: call('revisions:history'),
+    delete: call('revisions:delete'),
+  },
+  daily: {
+    getDay: call('daily:getDay'),
+    createTask: call('daily:createTask'),
+    updateTask: call('daily:updateTask'),
+    deleteTask: call('daily:deleteTask'),
+    createSession: call('daily:createSession'),
+    deleteSession: call('daily:deleteSession'),
+  },
+  calendar: {
+    getMonth: call('calendar:getMonth'),
+    getDay: call('calendar:getDay'),
+  },
+  analytics: {
+    getSummary: call('analytics:getSummary'),
   },
   settings: {
     getAll: () => ipcRenderer.invoke('settings:getAll'),

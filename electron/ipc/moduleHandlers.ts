@@ -1,0 +1,124 @@
+import { ipcMain } from 'electron';
+import type {
+  CreateDsaInput,
+  CreateRevisionInput,
+  CreateSessionInput,
+  CreateTaskInput,
+  DsaFilter,
+  RevisionFilter,
+  UpdateDsaInput,
+  UpdateTaskInput,
+} from '../../src/shared/ipc';
+import { IPC_CHANNELS as C } from '../../src/shared/ipc';
+import { dailyService } from '../services/dailyService';
+import { dsaService } from '../services/dsaService';
+import { revisionService } from '../services/revisionService';
+import { statsService } from '../services/statsService';
+import { date, id, int, oneOf, parse, parseOptional, str } from './schema';
+import { validatePositiveIntId, wrapIpcHandler } from './validators';
+
+const DIFF = ['Easy', 'Medium', 'Hard'] as const;
+const DSA_STATUS = ['todo', 'attempted', 'solved', 'revisit'] as const;
+const PRIORITY = ['low', 'medium', 'high'] as const;
+const REV_STATE = ['completed', 'overdue', 'due', 'upcoming'] as const;
+
+const dsaFields = {
+  title: str(200),
+  topic: str(80),
+  difficulty: oneOf(DIFF),
+  platform: str(60),
+  pattern: str(120),
+  status: oneOf(DSA_STATUS),
+  referenceLink: str(500),
+  notes: str(4000),
+};
+
+function handle<R>(channel: string, fn: (arg: unknown) => R): void {
+  ipcMain.handle(channel, (_e, arg: unknown) => wrapIpcHandler(channel, () => fn(arg)));
+}
+
+export function registerModuleHandlers(): void {
+  // DSA Practice
+  handle(C.DSA_LIST, (p) =>
+    dsaService.list(
+      parseOptional<DsaFilter>(p, {
+        search: str(100), topic: str(80), difficulty: oneOf(DIFF), status: oneOf(DSA_STATUS),
+      })
+    )
+  );
+  handle(C.DSA_CREATE, (p) =>
+    dsaService.create(parse<CreateDsaInput>(p, { ...dsaFields, title: str(200, true), topic: str(80, true), difficulty: oneOf(DIFF, true) }))
+  );
+  handle(C.DSA_UPDATE, (p) => dsaService.update(parse<UpdateDsaInput>(p, { id: id(), ...dsaFields })));
+  handle(C.DSA_DELETE, (p) => dsaService.delete(validatePositiveIntId(p)));
+
+  // Revision Tracker
+  handle(C.REV_LIST, (p) =>
+    revisionService.list(
+      parseOptional<RevisionFilter>(p, {
+        subject: str(100), topic: str(100), difficulty: str(20), state: oneOf(REV_STATE),
+        dueFrom: date(), dueTo: date(), search: str(100),
+      })
+    )
+  );
+  handle(C.REV_COMPLETE, (p) => {
+    const v = parse<{ id: number; date?: string }>(p, { id: id(), date: date() });
+    return revisionService.complete(v.id, v.date);
+  });
+  handle(C.REV_REOPEN, (p) => revisionService.reopen(validatePositiveIntId(p)));
+  handle(C.REV_RESCHEDULE, (p) => {
+    const v = parse<{ id: number; dueDate: string }>(p, { id: id(), dueDate: date(true) });
+    return revisionService.reschedule(v.id, v.dueDate);
+  });
+  handle(C.REV_NOTES, (p) => {
+    const v = parse<{ id: number; notes: string }>(p, { id: id(), notes: str(4000, false) });
+    return revisionService.setNotes(v.id, v.notes ?? '');
+  });
+  handle(C.REV_CREATE, (p) =>
+    revisionService.create(
+      parse<CreateRevisionInput>(p, {
+        title: str(200), dueDate: date(true), subjectName: str(100),
+        topicId: int(1, Number.MAX_SAFE_INTEGER), dsaProblemId: int(1, Number.MAX_SAFE_INTEGER), notes: str(4000),
+      })
+    )
+  );
+  handle(C.REV_HISTORY, (p) => revisionService.history(validatePositiveIntId(p)));
+  handle(C.REV_DELETE, (p) => revisionService.delete(validatePositiveIntId(p)));
+
+  // Daily Tracker
+  handle(C.DAILY_GET_DAY, (p) => dailyService.getDay(parse<{ date: string }>({ date: p }, { date: date(true) }).date));
+  handle(C.DAILY_TASK_CREATE, (p) =>
+    dailyService.createTask(
+      parse<CreateTaskInput>(p, {
+        taskDate: date(true), title: str(200, true), module: str(40), priority: oneOf(PRIORITY),
+        estimatedMinutes: int(0, 1440), subjectId: int(1, Number.MAX_SAFE_INTEGER, false, true), notes: str(2000),
+      })
+    )
+  );
+  handle(C.DAILY_TASK_UPDATE, (p) =>
+    dailyService.updateTask(
+      parse<UpdateTaskInput>(p, {
+        id: id(), taskDate: date(), title: str(200), module: str(40), priority: oneOf(PRIORITY),
+        status: oneOf(['pending', 'in_progress', 'completed', 'skipped']), estimatedMinutes: int(0, 1440), notes: str(2000),
+      })
+    )
+  );
+  handle(C.DAILY_TASK_DELETE, (p) => dailyService.deleteTask(validatePositiveIntId(p)));
+  handle(C.DAILY_SESSION_CREATE, (p) =>
+    dailyService.createSession(
+      parse<CreateSessionInput>(p, {
+        sessionDate: date(true), title: str(200, true), durationMinutes: int(1, 1440, true), module: str(40),
+        subjectId: int(1, Number.MAX_SAFE_INTEGER, false, true), focusScore: int(1, 5), notes: str(2000),
+      })
+    )
+  );
+  handle(C.DAILY_SESSION_DELETE, (p) => dailyService.deleteSession(validatePositiveIntId(p)));
+
+  // Calendar & Analytics (read-only aggregates)
+  handle(C.CAL_MONTH, (p) => {
+    const v = parse<{ year: number; month: number }>(p, { year: int(2000, 2100, true), month: int(1, 12, true) });
+    return statsService.getMonth(v.year, v.month);
+  });
+  handle(C.CAL_DAY, (p) => statsService.getDayDetail(parse<{ date: string }>({ date: p }, { date: date(true) }).date));
+  handle(C.ANALYTICS_SUMMARY, () => statsService.getAnalytics());
+}

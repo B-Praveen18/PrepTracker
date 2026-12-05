@@ -7,6 +7,7 @@ import type {
   UpdateTopicInput,
 } from '../../src/shared/ipc';
 import { dbManager, type DatabaseManager } from '../database/connection';
+import { RevisionService } from './revisionService';
 
 interface SubjectRow {
   id: number;
@@ -63,7 +64,11 @@ function mapSubjectRow(row: SubjectRow): SubjectRecord {
 }
 
 export class SubjectService {
-  constructor(private readonly manager: DatabaseManager = dbManager) {}
+  private readonly revisions: RevisionService;
+
+  constructor(private readonly manager: DatabaseManager = dbManager) {
+    this.revisions = new RevisionService(manager);
+  }
 
   list(): SubjectRecord[] {
     const db = this.manager.getDb();
@@ -196,6 +201,8 @@ export class SubjectService {
         now,
         input.id
       );
+    // Completing a topic creates its Day 2/7/15/30 revisions once; they stay independent afterwards.
+    if (status === 'completed') this.revisions.scheduleForTopic(input.id);
     return this.getTopic(input.id);
   }
 
