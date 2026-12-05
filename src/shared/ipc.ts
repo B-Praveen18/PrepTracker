@@ -15,6 +15,11 @@ export const IPC_CHANNELS = {
   SUBJECTS_CREATE: 'subjects:create',
   SUBJECTS_DELETE: 'subjects:delete',
   SUBJECTS_CLEAR_TEST_RECORDS: 'subjects:clearTestRecords',
+  SUBJECTS_UPDATE: 'subjects:update',
+  TOPICS_LIST: 'topics:list',
+  TOPICS_CREATE: 'topics:create',
+  TOPICS_UPDATE: 'topics:update',
+  TOPICS_DELETE: 'topics:delete',
 } as const;
 
 export interface IpcError {
@@ -136,6 +141,8 @@ export interface SubjectRecord {
   description: string;
   confidenceLevel: number;
   isTestRecord: boolean;
+  topicCount: number;
+  completedTopicCount: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -147,6 +154,36 @@ export interface CreateSubjectInput {
   confidenceLevel?: number;
   isTestRecord?: boolean;
 }
+
+export type UpdateSubjectInput = { id: number } & Partial<
+  Pick<CreateSubjectInput, 'name' | 'category' | 'description' | 'confidenceLevel'>
+>;
+
+export type TopicStatus = 'pending' | 'in_progress' | 'completed';
+export type TopicPriority = 'low' | 'medium' | 'high';
+
+export interface TopicRecord {
+  id: number;
+  subjectId: number;
+  title: string;
+  status: TopicStatus;
+  priority: TopicPriority;
+  notes: string;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateTopicInput {
+  subjectId: number;
+  title: string;
+  priority?: TopicPriority;
+  notes?: string;
+}
+
+export type UpdateTopicInput = { id: number } & Partial<
+  Pick<TopicRecord, 'title' | 'status' | 'priority' | 'notes'>
+>;
 
 export interface PreptrackApi {
   app: {
@@ -163,6 +200,13 @@ export interface PreptrackApi {
     create: (input: CreateSubjectInput) => Promise<IpcResult<SubjectRecord>>;
     delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
     clearTestRecords: () => Promise<IpcResult<{ deletedCount: number }>>;
+    update: (input: UpdateSubjectInput) => Promise<IpcResult<SubjectRecord>>;
+  };
+  topics: {
+    list: (subjectId: number) => Promise<IpcResult<TopicRecord[]>>;
+    create: (input: CreateTopicInput) => Promise<IpcResult<TopicRecord>>;
+    update: (input: UpdateTopicInput) => Promise<IpcResult<TopicRecord>>;
+    delete: (id: number) => Promise<IpcResult<{ deleted: boolean }>>;
   };
   settings: {
     getAll: () => Promise<IpcResult<AppSettings>>;

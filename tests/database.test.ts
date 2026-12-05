@@ -202,4 +202,24 @@ describe('SQLite foundation, migrations, persistence, and backups', () => {
     expect(cleared.deletedCount).toBe(1);
     expect(new SubjectService(manager).list()).toHaveLength(0);
   });
+
+  it('manages topics, rolls up progress, and cascades on subject delete', async () => {
+    const db = manager.init(dbPath, backupsDir);
+    await runMigrations(db, backupsDir);
+    const svc = new SubjectService(manager);
+
+    const subject = svc.create({ name: 'DBMS', category: 'Core CS' });
+    const t1 = svc.createTopic({ subjectId: subject.id, title: 'Normalization' });
+    svc.createTopic({ subjectId: subject.id, title: 'Transactions', priority: 'high' });
+
+    const done = svc.updateTopic({ id: t1.id, status: 'completed' });
+    expect(done.completedAt).not.toBeNull();
+    expect(svc.list()[0]).toMatchObject({ topicCount: 2, completedTopicCount: 1 });
+
+    expect(svc.updateTopic({ id: t1.id, status: 'pending' }).completedAt).toBeNull();
+    expect(svc.update({ id: subject.id, confidenceLevel: 5 }).confidenceLevel).toBe(5);
+
+    svc.delete(subject.id);
+    expect(svc.listTopics(subject.id)).toHaveLength(0);
+  });
 });

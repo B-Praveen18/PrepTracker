@@ -4,6 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { DashboardPage } from './modules/dashboard/DashboardPage';
 import { getRegisteredModule } from './modules/registry';
+import { SubjectTrackerPage } from './modules/subjects/SubjectTrackerPage';
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { ModuleBlueprintPage } from './modules/shared/ModuleBlueprintPage';
 import type {
@@ -276,7 +277,16 @@ export function App() {
             />
           )}
 
-          {activeModule !== 'dashboard' && activeModule !== 'settings' && (
+          {activeModule === 'subject-tracker' && (
+            <SubjectTrackerPage
+              onNotify={(kind, text) => setBanner({ kind, text })}
+              onChanged={() => void loadAll()}
+            />
+          )}
+
+          {activeModule !== 'dashboard' &&
+            activeModule !== 'settings' &&
+            activeModule !== 'subject-tracker' && (
             <ModuleBlueprintPage
               module={currentModule}
               onBackToDashboard={() => setActiveModule('dashboard')}

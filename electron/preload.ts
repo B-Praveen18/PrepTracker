@@ -1,6 +1,9 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type {
   CreateSubjectInput,
+  CreateTopicInput,
+  UpdateSubjectInput,
+  UpdateTopicInput,
   DailyCheckInInput,
   PreptrackApi,
   UpdateSettingsInput,
@@ -22,6 +25,13 @@ const api: PreptrackApi = {
     create: (input: CreateSubjectInput) => ipcRenderer.invoke('subjects:create', input),
     delete: (id: number) => ipcRenderer.invoke('subjects:delete', id),
     clearTestRecords: () => ipcRenderer.invoke('subjects:clearTestRecords'),
+    update: (input: UpdateSubjectInput) => ipcRenderer.invoke('subjects:update', input),
+  },
+  topics: {
+    list: (subjectId: number) => ipcRenderer.invoke('topics:list', subjectId),
+    create: (input: CreateTopicInput) => ipcRenderer.invoke('topics:create', input),
+    update: (input: UpdateTopicInput) => ipcRenderer.invoke('topics:update', input),
+    delete: (id: number) => ipcRenderer.invoke('topics:delete', id),
   },
   settings: {
     getAll: () => ipcRenderer.invoke('settings:getAll'),

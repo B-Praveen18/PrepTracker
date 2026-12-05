@@ -1,5 +1,8 @@
 import type {
   CreateSubjectInput,
+  CreateTopicInput,
+  UpdateSubjectInput,
+  UpdateTopicInput,
   DailyCheckInInput,
   IpcResult,
   UpdateSettingsInput,
@@ -261,4 +264,62 @@ export function validatePositiveIntId(payload: unknown): number {
     throw new IpcValidationError('id must be a positive integer.');
   }
   return payload;
+}
+
+function optString(v: unknown, field: string, max: number, required = false): string | undefined {
+  if (v === undefined) {
+    if (required) throw new IpcValidationError(`${field} is required.`);
+    return undefined;
+  }
+  if (typeof v !== 'string' || v.length > max || (required && v.trim().length === 0)) {
+    throw new IpcValidationError(`${field} must be a string up to ${max} chars.`);
+  }
+  return v.trim();
+}
+
+function optEnum<T extends string>(v: unknown, field: string, allowed: readonly T[]): T | undefined {
+  if (v === undefined) return undefined;
+  if (typeof v !== 'string' || !allowed.includes(v as T)) {
+    throw new IpcValidationError(`${field} must be one of: ${allowed.join(', ')}.`);
+  }
+  return v as T;
+}
+
+export function validateUpdateSubjectInput(payload: unknown): UpdateSubjectInput {
+  if (!isPlainObject(payload)) throw new IpcValidationError('Subject payload must be an object.');
+  const id = validatePositiveIntId(payload.id);
+  const name = optString(payload.name, 'name', 100);
+  const category = optString(payload.category, 'category', 60);
+  if (name === '' || category === '') {
+    throw new IpcValidationError('name and category cannot be empty.');
+  }
+  const description = optString(payload.description, 'description', 1000);
+  const c = payload.confidenceLevel;
+  if (c !== undefined && (typeof c !== 'number' || !Number.isInteger(c) || c < 1 || c > 5)) {
+    throw new IpcValidationError('confidenceLevel must be an integer between 1 and 5.');
+  }
+  return { id, name, category, description, confidenceLevel: c as number | undefined };
+}
+
+export function validateCreateTopicInput(payload: unknown): CreateTopicInput {
+  if (!isPlainObject(payload)) throw new IpcValidationError('Topic payload must be an object.');
+  return {
+    subjectId: validatePositiveIntId(payload.subjectId),
+    title: optString(payload.title, 'title', 200, true) as string,
+    priority: optEnum(payload.priority, 'priority', ['low', 'medium', 'high'] as const),
+    notes: optString(payload.notes, 'notes', 2000),
+  };
+}
+
+export function validateUpdateTopicInput(payload: unknown): UpdateTopicInput {
+  if (!isPlainObject(payload)) throw new IpcValidationError('Topic payload must be an object.');
+  const title = optString(payload.title, 'title', 200);
+  if (title === '') throw new IpcValidationError('title cannot be empty.');
+  return {
+    id: validatePositiveIntId(payload.id),
+    title,
+    status: optEnum(payload.status, 'status', ['pending', 'in_progress', 'completed'] as const),
+    priority: optEnum(payload.priority, 'priority', ['low', 'medium', 'high'] as const),
+    notes: optString(payload.notes, 'notes', 2000),
+  };
 }
