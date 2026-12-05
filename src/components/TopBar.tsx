@@ -23,7 +23,7 @@ export function TopBar({ module, onQuickBackup, onRefresh, isBusy, isWeb = false
           <h1 className="text-lg font-semibold text-white">{module.name}</h1>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/25">
             <WifiOff className="h-3 w-3" />
-            {isWeb ? 'Saved in this browser' : 'Offline Local DB'}
+            {isWeb ? 'Saved in this browser' : 'Works offline'}
           </span>
         </div>
         <p className="mt-0.5 hidden text-xs text-slate-400 sm:block">{module.shortDescription}</p>

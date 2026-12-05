@@ -287,13 +287,9 @@ export function App() {
 
           {activeModule === 'dashboard' && (
             <DashboardPage
-              appInfo={appInfo}
               summary={summary}
               onSaveCheckIn={handleSaveCheckIn}
               onNavigateModule={setActiveModule}
-              onOpenUserData={async () => {
-                await window.preptrack.app.openUserDataFolder();
-              }}
               isBusy={isBusy}
             />
           )}

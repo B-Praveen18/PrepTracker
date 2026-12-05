@@ -24,7 +24,7 @@ export const MODULE_DEFINITIONS: readonly ModuleDefinition[] = [
   {
     id: 'dashboard',
     name: 'Dashboard',
-    shortDescription: 'Local workspace health, daily check-in, and placement readiness summary.',
+    shortDescription: 'Your plan, the tasks for today and progress across every subject.',
     status: 'active',
     tables: ['daily_logs', 'DailyTasks', 'StudySessions', 'AppSettings', 'backup_history'],
     plannedCapabilities: [

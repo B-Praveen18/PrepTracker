@@ -1,48 +1,48 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import {
-  CheckCircle2,
-  Database,
-  FolderOpen,
-  HardDrive,
-  Lock,
-  Save,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Save } from 'lucide-react';
+import { Bar, Kpi, KpiGrid, Panel, btnCls, ghostBtnCls, inputCls } from '../../components/ui';
+import { fmtDate, fmtMinutes } from '../../lib/format';
 import type {
-  AppInfo,
+  CollegeListResult,
   DailyCheckInInput,
+  DailyDayResult,
   DashboardSummary,
+  DsaListResult,
+  RevisionStats,
+  SubjectRecord,
 } from '../../shared/ipc';
 import type { ModuleId } from '../../shared/modules';
-import { REGISTERED_MODULES } from '../registry';
 
 interface DashboardPageProps {
-  appInfo: AppInfo | null;
   summary: DashboardSummary | null;
   onSaveCheckIn: (input: DailyCheckInInput) => Promise<void>;
   onNavigateModule: (id: ModuleId) => void;
-  onOpenUserData: () => Promise<void>;
   isBusy: boolean;
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-}
+const SUBJECT_BLURB: Record<string, string> = {
+  OOP: 'Pillars, SOLID, design patterns',
+  DBMS: 'Keys, normalization, transactions, indexes',
+  'Operating Systems': 'Processes, scheduling, memory, deadlocks',
+  'Computer Networks': 'OSI, TCP/IP, HTTP, DNS',
+  'SQL Practice': 'Joins, window functions, query patterns',
+  Aptitude: 'Quant, logical reasoning, verbal',
+  'Projects & Resume': 'Resume, GitHub, project explanation',
+  'HR & Communication': 'Introductions, STAR answers, interviews',
+};
 
-export function DashboardPage({
-  appInfo,
-  summary,
-  onSaveCheckIn,
-  onNavigateModule,
-  onOpenUserData,
-  isBusy,
-}: DashboardPageProps) {
+export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy }: DashboardPageProps) {
   const [studyMinutes, setStudyMinutes] = useState(90);
   const [dsaSolvedCount, setDsaSolvedCount] = useState(2);
   const [focusScore, setFocusScore] = useState(4);
   const [mood, setMood] = useState<DailyCheckInInput['mood']>('focused');
   const [notes, setNotes] = useState('');
+
+  const [subjects, setSubjects] = useState<SubjectRecord[]>([]);
+  const [day, setDay] = useState<DailyDayResult | null>(null);
+  const [dsa, setDsa] = useState<DsaListResult['stats'] | null>(null);
+  const [rev, setRev] = useState<RevisionStats | null>(null);
+  const [college, setCollege] = useState<CollegeListResult['stats'] | null>(null);
 
   useEffect(() => {
     if (summary?.todayLog) {
@@ -54,174 +54,176 @@ export function DashboardPage({
     }
   }, [summary?.todayLog]);
 
+  // Everything below is read from the same tables as the module pages.
+  useEffect(() => {
+    if (!summary || !window.preptrack) return;
+    let cancelled = false;
+    void (async () => {
+      const p = window.preptrack;
+      const [s, d, dsaRes, r, c] = await Promise.all([
+        p.subjects.list(), p.daily.getDay(summary.todayDate), p.dsa.list(), p.revisions.list(), p.college.list(),
+      ]);
+      if (cancelled) return;
+      if (s.ok) setSubjects([...s.data].sort((a, b) => a.name.localeCompare(b.name)));
+      if (d.ok) setDay(d.data);
+      if (dsaRes.ok) setDsa(dsaRes.data.stats);
+      if (r.ok) setRev(r.data.stats);
+      if (c.ok) setCollege(c.data.stats);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [summary]);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!summary) return;
-    await onSaveCheckIn({
-      logDate: summary.todayDate,
-      studyMinutes,
-      dsaSolvedCount,
-      focusScore,
-      mood,
-      notes,
-    });
+    await onSaveCheckIn({ logDate: summary.todayDate, studyMinutes, dsaSolvedCount, focusScore, mood, notes });
   };
 
-  const countForModule = (id: ModuleId): string => {
-    if (!summary) return '—';
-    switch (id) {
-      case 'daily-tracker':
-        return `${summary.counts.dailyLogs} logs`;
-      case 'dsa-practice':
-        return `${summary.counts.dsaProblems} problems`;
-      case 'subject-tracker':
-        return `${summary.counts.subjects} subjects`;
-      case 'revision-tracker':
-        return `${summary.counts.revisionItems} items`;
-      case 'study-calendar':
-        return `${summary.counts.studySessions} sessions`;
-      case 'settings':
-        return `${summary.counts.backups} backups`;
-      default:
-        return 'Ready';
-    }
-  };
+  const name = summary?.settings.profileName;
+  const greeting = name && name !== 'Candidate' ? `Welcome back, ${name}` : 'Welcome to PrepTrack';
+  const plan = day?.plan ?? null;
+  const planPct = plan ? Math.round((plan.day / plan.total) * 100) : 0;
+  const tasksDone = day?.tasks.filter((t) => t.status === 'completed').length ?? 0;
+  const tasksTotal = day?.tasks.filter((t) => t.status !== 'skipped').length ?? 0;
+  const goalPct = day && day.goalMinutes ? Math.round((day.totalMinutes / day.goalMinutes) * 100) : 0;
+  const revisionsNow = (rev?.dueToday ?? 0) + (rev?.overdue ?? 0);
+  const dsaPct = dsa && dsa.total ? Math.round((dsa.solved / dsa.total) * 100) : 0;
 
   return (
     <div className="space-y-6">
-      {/* Architecture & Database Health Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>SQLite Storage</span>
-            <Database className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 text-xl font-semibold text-white">
-            Schema v{appInfo?.schemaVersion ?? 1}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Size: {formatBytes(appInfo?.databaseSizeBytes ?? 0)} • WAL Mode Active
-          </div>
-        </div>
+      {/* About + plan status */}
+      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
+        <section className="rounded-xl border border-outline-variant bg-surface-low p-6">
+          <h2 className="text-2xl font-semibold text-on-surface">{greeting}</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+            PrepTrack is a free placement preparation tracker for engineering students. It gives you a
+            ready-made day-by-day plan across the subjects companies actually test, and it remembers what you have
+            learned so you revise it at the right time.
+          </p>
+          <ul className="mt-4 grid gap-2 text-sm text-on-surface-variant sm:grid-cols-2">
+            <li className="flex gap-2"><span className="text-primary">1.</span> One DSA problem every day, from basics to hard.</li>
+            <li className="flex gap-2"><span className="text-primary">2.</span> One core concept: OOP, DBMS, OS or Networks.</li>
+            <li className="flex gap-2"><span className="text-primary">3.</span> 30 minutes of aptitude, plus SQL, project and HR practice each week.</li>
+            <li className="flex gap-2"><span className="text-primary">4.</span> Revision on Day 2, 7, 15 and 30 for everything you finish.</li>
+          </ul>
+        </section>
 
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>Security Boundary</span>
-            <Lock className="h-4 w-4 text-indigo-400" />
-          </div>
-          <div className="mt-2 text-xl font-semibold text-white">Sandboxed IPC</div>
-          <div className="mt-1 text-xs text-slate-400">
-            Context Isolation ON • Node Integration OFF
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4">
-          <div className="flex items-center justify-between text-xs font-medium text-slate-400">
-            <span>Local Backups</span>
-            <HardDrive className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="mt-2 text-xl font-semibold text-white">
-            {summary?.counts.backups ?? 0} Snapshots
-          </div>
-          <div className="mt-1 truncate text-xs text-slate-400">
-            Last:{' '}
-            {summary?.lastBackupAt
-              ? new Date(summary.lastBackupAt).toLocaleString()
-              : 'Pending'}
-          </div>
-        </div>
+        <section className="rounded-xl border border-outline-variant bg-surface-low p-6">
+          <div className="text-xs font-medium text-on-surface-variant">Your study plan</div>
+          {plan ? (
+            <>
+              <div className="mt-1 font-display text-[32px] font-semibold leading-10 text-on-surface">
+                Day {plan.day} <span className="text-lg font-medium text-outline">of {plan.total}</span>
+              </div>
+              <div className="my-2"><Bar pct={planPct} /></div>
+              <div className="text-[11px] text-outline">Started {fmtDate(plan.startDate)}</div>
+              <button type="button" className={`${btnCls} mt-4 w-full`} onClick={() => onNavigateModule('daily-tracker')}>
+                Open today&apos;s plan <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="mt-1 text-base font-semibold text-on-surface">No plan started yet</div>
+              <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
+                Pick a start date and length (up to 90 days) in the Daily Tracker, then click Load starter plan.
+              </p>
+              <button type="button" className={`${btnCls} mt-4 w-full`} onClick={() => onNavigateModule('daily-tracker')}>
+                Start your plan <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
+        </section>
       </div>
 
-      {/* UserData Location Banner */}
-      <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:flex-row sm:items-center">
-        <div className="min-w-0">
-          <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
-            App User-Data Database Path (Outside Install Directory)
-          </div>
-          <div className="mt-1 truncate font-mono text-xs text-indigo-200">
-            {appInfo?.databasePath ?? 'Loading...'}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => void onOpenUserData()}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-        >
-          <FolderOpen className="h-3.5 w-3.5" />
-          Open Data Folder
-        </button>
-      </div>
+      <KpiGrid>
+        <article className="rounded-xl border border-outline-variant bg-surface-low p-4">
+          <div className="text-xs font-medium text-on-surface-variant">Studied today</div>
+          <div className="mt-1 font-display text-[28px] font-semibold leading-9 text-on-surface">{fmtMinutes(day?.totalMinutes ?? 0)}</div>
+          <div className="mb-1 text-[11px] text-outline">Goal {fmtMinutes(day?.goalMinutes ?? 0)}</div>
+          <Bar pct={goalPct} tone={goalPct >= 100 ? 'success' : 'primary'} />
+        </article>
+        <Kpi label="Current streak" value={`${day?.streak ?? 0} ${day?.streak === 1 ? 'day' : 'days'}`} tone="success" />
+        <Kpi label="DSA solved" value={`${dsa?.solved ?? 0}/${dsa?.total ?? 0}`} hint={`${dsaPct}% of the problem bank`} />
+        <Kpi
+          label="Revisions to do"
+          value={revisionsNow}
+          hint={rev?.overdue ? `${rev.overdue} overdue` : 'Due today or overdue'}
+          tone={rev?.overdue ? 'error' : revisionsNow ? 'warn' : undefined}
+        />
+      </KpiGrid>
 
-      {/* Local Persistence Check-In + Recent Logs */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <form
-          onSubmit={(e) => void handleSubmit(e)}
-          className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5"
+      {/* Today + check-in */}
+      <div className="grid gap-5 lg:grid-cols-2">
+        <Panel
+          title="Today's plan"
+          right={
+            <button type="button" className={ghostBtnCls} onClick={() => onNavigateModule('daily-tracker')}>
+              Open Daily Tracker
+            </button>
+          }
         >
+          {!day || day.tasks.length === 0 ? (
+            <p className="text-xs text-on-surface-variant">
+              Nothing planned for today yet. Load the starter plan in the Daily Tracker to get a task list every day.
+            </p>
+          ) : (
+            <>
+              <div className="mb-2 text-[11px] text-outline">{tasksDone} of {tasksTotal} done</div>
+              <ul className="divide-y divide-slate-800">
+                {day.tasks.map((t) => (
+                  <li key={t.id} className="flex items-center gap-2.5 py-2 text-sm">
+                    {t.status === 'completed' ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    ) : (
+                      <Circle className="h-4 w-4 shrink-0 text-slate-600" />
+                    )}
+                    <span className={`min-w-0 flex-1 truncate ${t.status === 'completed' || t.status === 'skipped' ? 'text-slate-500 line-through' : 'text-on-surface'}`}>
+                      {t.title}
+                    </span>
+                    <span className="shrink-0 text-[11px] text-outline">{fmtMinutes(t.estimatedMinutes)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Panel>
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4 rounded-xl border border-outline-variant bg-surface-low p-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-semibold text-white">
-                Today&apos;s Offline Check-In ({summary?.todayDate ?? '—'})
-              </h2>
-              <p className="text-xs text-slate-400">
-                Saves directly to local SQLite via IPC to verify offline persistence.
-              </p>
+              <h2 className="text-sm font-semibold text-on-surface">Daily check-in</h2>
+              <p className="text-xs text-on-surface-variant">A quick note on how today went ({summary?.todayDate ?? ''}).</p>
             </div>
             {summary?.todayLog && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                <CheckCircle2 className="h-3 w-3" />
-                Saved
+                <CheckCircle2 className="h-3 w-3" /> Saved
               </span>
             )}
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block text-xs">
-              <span className="text-slate-300">Study Minutes</span>
-              <input
-                type="number"
-                min={0}
-                max={1440}
-                value={studyMinutes}
-                onChange={(e) => setStudyMinutes(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
+          <div className="grid grid-cols-2 gap-3 text-xs">
+            <label className="block">
+              <span className="text-on-surface-variant">Study minutes</span>
+              <input type="number" min={0} max={1440} value={studyMinutes} onChange={(e) => setStudyMinutes(Number(e.target.value))} className={`${inputCls} mt-1 w-full`} />
             </label>
-
-            <label className="block text-xs">
-              <span className="text-slate-300">DSA Solved</span>
-              <input
-                type="number"
-                min={0}
-                max={500}
-                value={dsaSolvedCount}
-                onChange={(e) => setDsaSolvedCount(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              />
+            <label className="block">
+              <span className="text-on-surface-variant">DSA solved</span>
+              <input type="number" min={0} max={500} value={dsaSolvedCount} onChange={(e) => setDsaSolvedCount(Number(e.target.value))} className={`${inputCls} mt-1 w-full`} />
             </label>
-
-            <label className="block text-xs">
-              <span className="text-slate-300">Focus Score (1–5)</span>
-              <select
-                value={focusScore}
-                onChange={(e) => setFocusScore(Number(e.target.value))}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              >
-                <option value={1}>1 — Distracted</option>
-                <option value={2}>2 — Low</option>
-                <option value={3}>3 — Moderate</option>
-                <option value={4}>4 — High</option>
-                <option value={5}>5 — Deep Flow</option>
+            <label className="block">
+              <span className="text-on-surface-variant">Focus (1-5)</span>
+              <select value={focusScore} onChange={(e) => setFocusScore(Number(e.target.value))} className={`${inputCls} mt-1 w-full`}>
+                <option value={1}>1 - Distracted</option>
+                <option value={2}>2 - Low</option>
+                <option value={3}>3 - Moderate</option>
+                <option value={4}>4 - High</option>
+                <option value={5}>5 - Deep flow</option>
               </select>
             </label>
-
-            <label className="block text-xs">
-              <span className="text-slate-300">Mood</span>
-              <select
-                value={mood}
-                onChange={(e) => setMood(e.target.value as DailyCheckInInput['mood'])}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
-              >
+            <label className="block">
+              <span className="text-on-surface-variant">Mood</span>
+              <select value={mood} onChange={(e) => setMood(e.target.value as DailyCheckInInput['mood'])} className={`${inputCls} mt-1 w-full`}>
                 <option value="focused">Focused</option>
                 <option value="steady">Steady</option>
                 <option value="energized">Energized</option>
@@ -229,105 +231,56 @@ export function DashboardPage({
               </select>
             </label>
           </div>
-
-          <label className="block text-xs">
-            <span className="text-slate-300">Notes</span>
-            <textarea
-              rows={2}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g., Completed DP on trees and revised OS paging..."
-              className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder:text-slate-600 focus:border-indigo-500 focus:outline-none"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={isBusy || !summary}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:opacity-50"
-          >
-            <Save className="h-4 w-4" />
-            Save Check-In to SQLite
-          </button>
-        </form>
-
-        <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
-          <h2 className="text-sm font-semibold text-white">Recent Persisted Check-Ins</h2>
-          <p className="text-xs text-slate-400">
-            Stored in <code className="text-slate-300">daily_logs</code> and preserved across
-            app restarts and backups.
-          </p>
-
-          <div className="mt-4 space-y-2.5">
-            {summary && summary.recentLogs.length > 0 ? (
-              summary.recentLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between font-medium text-slate-200">
-                    <span>{log.logDate}</span>
-                    <span className="text-indigo-300">
-                      {log.studyMinutes} min • {log.dsaSolvedCount} DSA • Focus {log.focusScore}/5
-                    </span>
-                  </div>
-                  {log.notes && (
-                    <p className="mt-1 text-slate-400 line-clamp-2">{log.notes}</p>
-                  )}
-                </div>
-              ))
-            ) : (
-              <div className="rounded-lg border border-dashed border-slate-800 p-6 text-center text-xs text-slate-500">
-                No check-ins recorded yet. Save today&apos;s check-in on the left to test local
-                SQLite persistence.
-              </div>
+          <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={1000}
+            placeholder="e.g. Finished arrays basics and revised OS scheduling" className={`${inputCls} w-full`} />
+          <div className="flex items-center justify-between gap-3">
+            <button type="submit" disabled={isBusy || !summary} className={btnCls}>
+              <Save className="h-3.5 w-3.5" /> Save check-in
+            </button>
+            {summary && summary.recentLogs.length > 0 && (
+              <span className="truncate text-[11px] text-outline">
+                Last: {summary.recentLogs[0].logDate} · {summary.recentLogs[0].studyMinutes} min
+              </span>
             )}
           </div>
-        </div>
+        </form>
       </div>
 
-      {/* 8-Module Architecture Readiness Grid */}
-      <div>
-        <h2 className="text-sm font-semibold text-white">Module Architecture</h2>
-        <p className="mt-0.5 text-xs text-slate-400">
-          All 8 placement preparation modules are backed by versioned SQLite tables and typed IPC.
-        </p>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {REGISTERED_MODULES.map((mod) => {
-            const Icon = mod.icon;
+      {/* What you will study */}
+      <section>
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-on-surface">What you&apos;ll study</h2>
+            <p className="text-xs text-on-surface-variant">Core subjects and placement skills, with your progress in each.</p>
+          </div>
+          <button type="button" className={ghostBtnCls} onClick={() => onNavigateModule('subject-tracker')}>All subjects</button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <button type="button" onClick={() => onNavigateModule('dsa-practice')} className="rounded-xl border border-outline-variant bg-surface-low p-4 text-left transition hover:border-indigo-400/50">
+            <div className="flex items-center justify-between text-sm font-semibold text-on-surface"><span>DSA Practice</span><span className="text-xs font-normal text-on-surface-variant">{dsaPct}%</span></div>
+            <div className="mt-0.5 text-[11px] text-outline">Arrays to DP · {dsa?.solved ?? 0}/{dsa?.total ?? 0} solved</div>
+            <div className="mt-3"><Bar pct={dsaPct} tone="success" /></div>
+          </button>
+          {subjects.map((s) => {
+            const pct = s.topicCount ? Math.round((s.completedTopicCount / s.topicCount) * 100) : 0;
             return (
-              <button
-                key={mod.id}
-                type="button"
-                onClick={() => onNavigateModule(mod.id)}
-                className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-left transition hover:border-indigo-500/40 hover:bg-slate-900"
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-800 text-indigo-300">
-                      <Icon className="h-4 w-4" />
-                    </span>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                        mod.status === 'active'
-                          ? 'bg-emerald-500/10 text-emerald-300'
-                          : 'bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {mod.status === 'active' ? 'Active' : 'Foundation Ready'}
-                    </span>
-                  </div>
-                  <div className="mt-3 text-sm font-semibold text-white">{mod.name}</div>
-                  <div className="mt-1 text-xs text-slate-400">{mod.shortDescription}</div>
-                </div>
-                <div className="mt-3 border-t border-slate-800/80 pt-2 text-[11px] text-slate-500">
-                  DB: {countForModule(mod.id)}
-                </div>
+              <button key={s.id} type="button" onClick={() => onNavigateModule('subject-tracker')} className="rounded-xl border border-outline-variant bg-surface-low p-4 text-left transition hover:border-indigo-400/50">
+                <div className="flex items-center justify-between text-sm font-semibold text-on-surface"><span className="truncate">{s.name}</span><span className="text-xs font-normal text-on-surface-variant">{pct}%</span></div>
+                <div className="mt-0.5 truncate text-[11px] text-outline">{SUBJECT_BLURB[s.name] ?? s.category} · {s.completedTopicCount}/{s.topicCount} topics</div>
+                <div className="mt-3"><Bar pct={pct} /></div>
               </button>
             );
           })}
+          <button type="button" onClick={() => onNavigateModule('college-work')} className="rounded-xl border border-outline-variant bg-surface-low p-4 text-left transition hover:border-indigo-400/50">
+            <div className="flex items-center justify-between text-sm font-semibold text-on-surface"><span>College Work</span><span className="text-xs font-normal text-on-surface-variant">{college?.pending ?? 0} pending</span></div>
+            <div className="mt-0.5 text-[11px] text-outline">Assignments, labs and exams for your semester</div>
+            <div className="mt-3 text-[11px] text-on-surface-variant">
+              {college?.overdue ? <span className="text-error">{college.overdue} overdue · </span> : null}
+              {college?.dueThisWeek ?? 0} due in the next 7 days
+            </div>
+          </button>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

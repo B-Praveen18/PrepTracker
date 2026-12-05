@@ -56,16 +56,11 @@ export function Sidebar({ activeModule, onSelectModule, appInfo, mobileOpen = fa
       <div className="space-y-2 border-t border-slate-800 p-4 text-xs">
         <div className="flex items-center gap-2 text-emerald-300">
           <ShieldCheck className="h-4 w-4 shrink-0" />
-          <span>{isWeb ? 'No login • Saved in this browser' : '100% Offline • Context Isolated'}</span>
+          <span>{isWeb ? 'No login • Saved in this browser' : 'Works offline • Private'}</span>
         </div>
         <div className="flex items-center gap-2 text-slate-400">
           <Database className="h-4 w-4 shrink-0 text-slate-400" />
-          <span>
-            SQLite{' '}
-            {appInfo?.databaseStatus === 'connected'
-              ? `v${appInfo.schemaVersion} Ready`
-              : 'Connecting...'}
-          </span>
+          <span>{appInfo?.databaseStatus === 'connected' ? 'Your data is ready' : 'Loading your data...'}</span>
         </div>
       </div>
     </aside>
