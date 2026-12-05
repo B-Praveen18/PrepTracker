@@ -8,6 +8,7 @@ import type {
 } from '../../src/shared/ipc';
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { RevisionService } from './revisionService';
+import { completeLinkedTasks } from './taskLinks';
 
 interface SubjectRow {
   id: number;
@@ -201,8 +202,12 @@ export class SubjectService {
         now,
         input.id
       );
-    // Completing a topic creates its Day 2/7/15/30 revisions once; they stay independent afterwards.
-    if (status === 'completed') this.revisions.scheduleForTopic(input.id);
+    if (status === 'completed') {
+      // Completing a topic creates its Day 2/7/15/30 revisions once; they stay independent afterwards.
+      this.revisions.scheduleForTopic(input.id);
+      // Tick the matching planned task(s) in the Daily Tracker so the two views agree.
+      if (cur.status !== 'completed') completeLinkedTasks(this.manager, 'topic_id', input.id);
+    }
     return this.getTopic(input.id);
   }
 

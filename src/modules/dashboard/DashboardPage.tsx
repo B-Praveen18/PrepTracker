@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, Circle, Save } from 'lucide-react';
-import { Bar, Kpi, KpiGrid, Panel, btnCls, ghostBtnCls, inputCls } from '../../components/ui';
+import { Bar, ConfirmButton, Kpi, KpiGrid, Panel, btnCls, ghostBtnCls, inputCls, unwrap, type Notify } from '../../components/ui';
 import { fmtDate, fmtMinutes } from '../../lib/format';
+import { PLAN_LENGTHS, describePlan, planStatus, shiftDays } from '../../lib/plan';
 import type {
   CollegeListResult,
   DailyCheckInInput,
@@ -17,6 +18,8 @@ interface DashboardPageProps {
   summary: DashboardSummary | null;
   onSaveCheckIn: (input: DailyCheckInInput) => Promise<void>;
   onNavigateModule: (id: ModuleId) => void;
+  onNotify: Notify;
+  onChanged: () => void;
   isBusy: boolean;
 }
 
@@ -31,7 +34,7 @@ const SUBJECT_BLURB: Record<string, string> = {
   'HR & Communication': 'Introductions, STAR answers, interviews',
 };
 
-export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy }: DashboardPageProps) {
+export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, onNotify, onChanged, isBusy }: DashboardPageProps) {
   const [studyMinutes, setStudyMinutes] = useState(90);
   const [dsaSolvedCount, setDsaSolvedCount] = useState(2);
   const [focusScore, setFocusScore] = useState(4);
@@ -43,6 +46,32 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy
   const [dsa, setDsa] = useState<DsaListResult['stats'] | null>(null);
   const [rev, setRev] = useState<RevisionStats | null>(null);
   const [college, setCollege] = useState<CollegeListResult['stats'] | null>(null);
+
+  // Plan settings form (defaults to the saved plan, or today + 90 days).
+  const savedStart = summary?.settings.planStartDate ?? '';
+  const savedDays = summary?.settings.planDays ?? 0;
+  const [planStart, setPlanStart] = useState('');
+  const [planDays, setPlanDays] = useState(90);
+  const [savingPlan, setSavingPlan] = useState(false);
+  useEffect(() => {
+    if (!summary) return;
+    setPlanStart(savedStart || summary.todayDate);
+    if (savedDays) setPlanDays(savedDays);
+  }, [summary, savedStart, savedDays]);
+
+  const startPlan = async () => {
+    if (!planStart) return;
+    setSavingPlan(true);
+    try {
+      const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: planStart }), onNotify);
+      if (r) {
+        onNotify('success', describePlan(r, planStart));
+        onChanged();
+      }
+    } finally {
+      setSavingPlan(false);
+    }
+  };
 
   useEffect(() => {
     if (summary?.todayLog) {
@@ -83,8 +112,7 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy
 
   const name = summary?.settings.profileName;
   const greeting = name && name !== 'Candidate' ? `Welcome back, ${name}` : 'Welcome to PrepTrack';
-  const plan = day?.plan ?? null;
-  const planPct = plan ? Math.round((plan.day / plan.total) * 100) : 0;
+  const status = planStatus(savedStart, savedDays, summary?.todayDate ?? '');
   const tasksDone = day?.tasks.filter((t) => t.status === 'completed').length ?? 0;
   const tasksTotal = day?.tasks.filter((t) => t.status !== 'skipped').length ?? 0;
   const goalPct = day && day.goalMinutes ? Math.round((day.totalMinutes / day.goalMinutes) * 100) : 0;
@@ -112,27 +140,60 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy
 
         <section className="rounded-xl border border-outline-variant bg-surface-low p-6">
           <div className="text-xs font-medium text-on-surface-variant">Your study plan</div>
-          {plan ? (
+          {status.kind === 'active' && (
             <>
               <div className="mt-1 font-display text-[32px] font-semibold leading-10 text-on-surface">
-                Day {plan.day} <span className="text-lg font-medium text-outline">of {plan.total}</span>
+                Day {status.day} <span className="text-lg font-medium text-outline">of {status.total}</span>
               </div>
-              <div className="my-2"><Bar pct={planPct} /></div>
-              <div className="text-[11px] text-outline">Started {fmtDate(plan.startDate)}</div>
-              <button type="button" className={`${btnCls} mt-4 w-full`} onClick={() => onNavigateModule('daily-tracker')}>
-                Open today&apos;s plan <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="my-2"><Bar pct={Math.round((status.day / status.total) * 100)} /></div>
+              <div className="text-[11px] text-outline">Started {fmtDate(status.startDate)}</div>
             </>
-          ) : (
-            <>
-              <div className="mt-1 text-base font-semibold text-on-surface">No plan started yet</div>
-              <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
-                Pick a start date and length (up to 90 days) in the Daily Tracker, then click Load starter plan.
+          )}
+          {status.kind === 'upcoming' && (
+            <div className="mt-1 text-base font-semibold text-on-surface">
+              Starts in {status.inDays} {status.inDays === 1 ? 'day' : 'days'}
+              <div className="text-[11px] font-normal text-outline">Day 1 is {fmtDate(status.startDate)}</div>
+            </div>
+          )}
+          {status.kind === 'finished' && (
+            <div className="mt-1 text-base font-semibold text-on-surface">
+              Plan finished on {fmtDate(status.endDate)}
+              <div className="text-[11px] font-normal text-outline">Pick a new start date to plan the next round.</div>
+            </div>
+          )}
+          {status.kind === 'none' && (
+            <div className="mt-1 text-base font-semibold text-on-surface">No plan started yet</div>
+          )}
+
+          <div className="mt-4 space-y-2 rounded-lg border border-outline-variant bg-surface-container p-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <label className="flex items-center gap-1.5 text-on-surface-variant">
+                Start
+                <input type="date" className={inputCls} value={planStart} onChange={(e) => e.target.value && setPlanStart(e.target.value)} aria-label="Dashboard plan start date" />
+              </label>
+              <select className={inputCls} value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} aria-label="Dashboard plan length">
+                {PLAN_LENGTHS.map((n) => <option key={n} value={n}>{n} days</option>)}
+              </select>
+            </div>
+            {planStart && (
+              <p className="text-[11px] leading-relaxed text-outline">
+                Day 1 = {fmtDate(planStart)} → Day {planDays} = {fmtDate(shiftDays(planStart, planDays - 1))}.
+                {status.kind !== 'none' && ' Unfinished tasks move to the new dates; finished work is kept.'}
               </p>
-              <button type="button" className={`${btnCls} mt-4 w-full`} onClick={() => onNavigateModule('daily-tracker')}>
-                Start your plan <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </>
+            )}
+            <ConfirmButton
+              className={`${btnCls} w-full`}
+              confirmText={status.kind === 'none' ? `Click again to start ${planDays}-day plan` : 'Click again to update the plan'}
+              onConfirm={() => void startPlan()}
+            >
+              {savingPlan ? 'Building plan...' : status.kind === 'none' ? 'Start plan' : 'Update plan'}
+            </ConfirmButton>
+          </div>
+
+          {status.kind !== 'none' && (
+            <button type="button" className={`${ghostBtnCls} mt-3 w-full`} onClick={() => onNavigateModule('daily-tracker')}>
+              Open today&apos;s plan <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           )}
         </section>
       </div>
@@ -166,7 +227,11 @@ export function DashboardPage({ summary, onSaveCheckIn, onNavigateModule, isBusy
         >
           {!day || day.tasks.length === 0 ? (
             <p className="text-xs text-on-surface-variant">
-              Nothing planned for today yet. Load the starter plan in the Daily Tracker to get a task list every day.
+              {status.kind === 'upcoming'
+                ? `Nothing for today. Your plan starts on ${fmtDate(status.startDate)}.`
+                : status.kind === 'finished'
+                  ? 'Your plan is finished. Set a new start date in "Your study plan" to plan the next round.'
+                  : 'Nothing planned for today yet. Set a start date in "Your study plan" above and click Start plan.'}
             </p>
           ) : (
             <>

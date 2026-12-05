@@ -1,11 +1,20 @@
-import type { LoadStarterPlanResult } from '../../src/shared/ipc';
-import { STARTER_DSA, STARTER_SUBJECTS, WEEKLY_HABITS, type PlanQueue } from '../data/starterPlan';
+import type { LoadStarterPlanResult, PlanCoverage } from '../../src/shared/ipc';
+import {
+  DSA_BASICS_TITLES,
+  LEGACY_DSA_TITLES,
+  STARTER_DSA,
+  STARTER_SUBJECTS,
+  WEEKLY_HABITS,
+  type PlanQueue,
+} from '../data/starterPlan';
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { addDays, parseDate } from './dates';
 import { SettingsService } from './settingsService';
 
 /** Weekly mock tests start once this many DSA problems are done or planned. */
 const MOCK_AFTER_PROBLEMS = 25;
+/** Core concepts per day: 1 on weekdays, 2 on Saturday so a 90-day plan has room for every important topic. */
+const coreSlotsFor = (weekday: number) => (weekday === 6 ? 2 : 1);
 
 interface QueueItem {
   topicId: number;
@@ -15,12 +24,103 @@ interface QueueItem {
   priority: string;
 }
 
+interface DsaItem {
+  id: number;
+  title: string;
+  topic: string;
+  difficulty: string;
+}
+
+const TIERS = ['high', 'medium', 'low'] as const;
+
+/** Takes items from each group in turn (1st of every group, then 2nd, ...) until `n` are picked. */
+function roundRobin<T>(groups: T[][], n: number): T[] {
+  const out: T[] = [];
+  for (let i = 0; out.length < n; i++) {
+    let any = false;
+    for (const g of groups) {
+      if (i < g.length) {
+        any = true;
+        out.push(g[i]);
+        if (out.length === n) break;
+      }
+    }
+    if (!any) break;
+  }
+  return out;
+}
+
+/** Merges lists as A1, B1, C1, A2, B2, ... keeping each list's own order. */
+function interleave<T>(lists: T[][]): T[] {
+  const out: T[] = [];
+  const max = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < max; i++) for (const l of lists) if (l[i]) out.push(l[i]);
+  return out;
+}
+
+/**
+ * Chooses up to `slots` topics from several subjects: high priority first, then medium, then low,
+ * sharing any partial tier evenly between subjects. Returns them interleaved in each subject's learning order.
+ */
+export function selectTopics<T extends { priority: string }>(lists: T[][], slots: number): T[] {
+  const chosen = new Set<T>();
+  let left = Math.max(0, slots);
+  for (const tier of TIERS) {
+    if (left === 0) break;
+    const groups = lists.map((l) => l.filter((x) => x.priority === tier));
+    const count = groups.reduce((n, g) => n + g.length, 0);
+    const picked = count <= left ? groups.flat() : roundRobin(groups, left);
+    picked.forEach((x) => chosen.add(x));
+    left -= picked.length;
+  }
+  return interleave(lists.map((l) => l.filter((x) => chosen.has(x))));
+}
+
+/**
+ * Chooses up to `slots` DSA problems: fundamentals, then Easy, then Medium, then Hard. When a band does not fit,
+ * it is shared evenly across topics so every topic (graphs, DP, ...) still gets problems. Keeps the planned order.
+ */
+export function selectDsa<T extends DsaItem>(queue: T[], slots: number): T[] {
+  const band = (p: T) => (DSA_BASICS_TITLES.has(p.title) ? 0 : p.difficulty === 'Easy' ? 1 : p.difficulty === 'Medium' ? 2 : 3);
+  const chosen = new Set<T>();
+  let left = Math.max(0, slots);
+  for (let b = 0; b <= 3 && left > 0; b++) {
+    const candidates = queue.filter((p) => band(p) === b);
+    if (candidates.length <= left) {
+      candidates.forEach((p) => chosen.add(p));
+      left -= candidates.length;
+    } else {
+      const topics = [...new Set(candidates.map((p) => p.topic))];
+      roundRobin(topics.map((t) => candidates.filter((p) => p.topic === t)), left).forEach((p) => chosen.add(p));
+      left = 0;
+    }
+  }
+  return queue.filter((p) => chosen.has(p));
+}
+
+const emptyCoverage = (): PlanCoverage => ({
+  dsa: { planned: 0, done: 0, total: 0 },
+  core: { planned: 0, done: 0, total: 0 },
+  aptitude: { planned: 0, done: 0, total: 0 },
+  sql: { planned: 0, done: 0, total: 0 },
+  projects: { planned: 0, done: 0, total: 0 },
+  hr: { planned: 0, done: 0, total: 0 },
+});
+
+const QUEUE_COVERAGE_KEY: Record<PlanQueue, keyof PlanCoverage> = {
+  core: 'core', sql: 'sql', aptitude: 'aptitude', projects: 'projects', hr: 'hr',
+};
+
 /**
  * Loads the built-in starter content and (re)builds the daily plan from `startDate`.
  *
- * Every day:  1 DSA problem (basics -> easy -> medium -> hard), 1 core concept (OOP/DBMS/OS/CN rotating),
- *             1 aptitude topic, 30 min revision.
- * Tue/Thu:    SQL practice.   Saturday: catch-up for the first ~25 problems, then a timed mock.   Sunday: project/resume work, HR/communication, review.
+ * Every day:  1 DSA problem, 1 core concept (OOP/DBMS/OS/CN rotating; 2 on Saturday), 1 aptitude topic,
+ *             30 min revision.
+ * Tue/Thu:    SQL practice.   Saturday: catch-up for the first ~25 problems, then a timed mock.
+ * Sunday:     project/resume work, HR/communication, weekly review.
+ *
+ * Shorter plans cannot hold everything, so they take the most important items first and spread them across
+ * topics (see selectDsa / selectTopics). The result reports exactly what the plan covers.
  *
  * Each slot is fed from a subject's topic list, so ticking a task completes that topic and schedules its
  * Day 2/7/15/30 revisions. Re-running is safe: content is reused, only *pending* auto-generated tasks from
@@ -33,7 +133,8 @@ export class PlanService {
   private ensureContent(result: LoadStarterPlanResult) {
     const db = this.manager.getDb();
     const now = new Date().toISOString();
-    // Subjects and topics, grouped by the slot they feed.
+
+    // Subjects and topics, grouped by the slot they feed. Only unfinished topics go into the lists.
     const byQueue = new Map<PlanQueue, QueueItem[][]>();
     for (const subj of STARTER_SUBJECTS) {
       let row = db.prepare(`SELECT id FROM Subjects WHERE name = ?`).get(subj.name) as { id: number } | undefined;
@@ -44,6 +145,7 @@ export class PlanService {
         row = { id: Number(info.lastInsertRowid) };
         result.subjectsAdded++;
       }
+      const cov = result.coverage[QUEUE_COVERAGE_KEY[subj.queue]];
       const list: QueueItem[] = [];
       for (const [title, priority] of subj.topics) {
         let t = db.prepare(`SELECT id, status FROM Topics WHERE subject_id = ? AND title = ?`).get(row.id, title) as
@@ -56,27 +158,23 @@ export class PlanService {
           t = { id: Number(info.lastInsertRowid), status: 'pending' };
           result.topicsAdded++;
         }
-        if (t.status !== 'completed') list.push({ topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
+        cov.total++;
+        if (t.status === 'completed') cov.done++;
+        else list.push({ topicId: t.id, subjectId: row.id, subject: subj.name, title, priority });
       }
       byQueue.set(subj.queue, [...(byQueue.get(subj.queue) ?? []), list]);
     }
 
-    // Interleave subjects inside a queue (e.g. OOP, DBMS, OS, CN, OOP, ...).
-    const queue = (q: PlanQueue): QueueItem[] => {
-      const lists = byQueue.get(q) ?? [];
-      const out: QueueItem[] = [];
-      const max = Math.max(0, ...lists.map((l) => l.length));
-      for (let i = 0; i < max; i++) for (const l of lists) if (l[i]) out.push(l[i]);
-      return out;
-    };
-    const core = queue('core');
-    const sql = queue('sql');
-    const apt = queue('aptitude');
-    const projects = queue('projects');
-    const hr = queue('hr');
+    // Problems renamed to their exact LeetCode titles: migrate older databases instead of duplicating.
+    for (const [oldTitle, newTitle] of Object.entries(LEGACY_DSA_TITLES)) {
+      const exists = db.prepare(`SELECT 1 FROM DSAProblems WHERE title = ?`).get(newTitle);
+      if (!exists) {
+        db.prepare(`UPDATE DSAProblems SET title = ?, updated_at = ? WHERE title = ?`).run(newTitle, now, oldTitle);
+        db.prepare(`UPDATE RevisionItems SET title = ? WHERE source_type = 'dsa' AND title = ?`).run(newTitle, oldTitle);
+      }
+    }
 
-    // DSA problems
-    const problems: Array<{ id: number; title: string; topic: string; difficulty: string; solved: boolean }> = [];
+    const dsaQueue: DsaItem[] = [];
     for (const [title, topic, difficulty, pattern] of STARTER_DSA) {
       let p = db.prepare(`SELECT id, status FROM DSAProblems WHERE title = ?`).get(title) as { id: number; status: string } | undefined;
       if (!p) {
@@ -86,15 +184,23 @@ export class PlanService {
         p = { id: Number(info.lastInsertRowid), status: 'todo' };
         result.problemsAdded++;
       }
-      problems.push({ id: p.id, title, topic, difficulty, solved: p.status === 'solved' });
+      result.coverage.dsa.total++;
+      if (p.status === 'solved') result.coverage.dsa.done++;
+      else dsaQueue.push({ id: p.id, title, topic, difficulty });
     }
-    const dsaQueue = problems.filter((p) => !p.solved);
-    return { core, sql, apt, projects, hr, dsaQueue };
+    return { byQueue, dsaQueue };
+  }
+
+  private newResult(days: number, startDate: string): LoadStarterPlanResult {
+    return {
+      planDays: days, coverage: emptyCoverage(), subjectsAdded: 0, topicsAdded: 0, problemsAdded: 0, tasksAdded: 0,
+      lastPlannedDate: startDate,
+    };
   }
 
   /** Loads only the built-in content (no dated tasks). Used for first-run setup in the browser build. */
   loadContent(): LoadStarterPlanResult {
-    const result: LoadStarterPlanResult = { planDays: 0, subjectsAdded: 0, topicsAdded: 0, problemsAdded: 0, tasksAdded: 0, lastPlannedDate: '' };
+    const result = this.newResult(0, '');
     this.manager.getDb().transaction(() => {
       this.ensureContent(result);
     })();
@@ -104,11 +210,11 @@ export class PlanService {
   loadStarter(days: number, startDate: string): LoadStarterPlanResult {
     const db = this.manager.getDb();
     const now = new Date().toISOString();
-    const result: LoadStarterPlanResult = { planDays: days, subjectsAdded: 0, topicsAdded: 0, problemsAdded: 0, tasksAdded: 0, lastPlannedDate: startDate };
+    const result = this.newResult(days, startDate);
 
     db.transaction(() => {
-      const { core, sql, apt, projects, hr, dsaQueue } = this.ensureContent(result);
-      const solvedBefore = STARTER_DSA.length - dsaQueue.length;
+      const { byQueue, dsaQueue } = this.ensureContent(result);
+      const solvedBefore = result.coverage.dsa.done;
 
       // Replace the unfinished part of any earlier generated plan.
       db.prepare(
@@ -116,6 +222,35 @@ export class PlanService {
            AND (topic_id IS NOT NULL OR dsa_problem_id IS NOT NULL OR module IN ('habit','project','interview','review','sql','aptitude','mock')
                 OR title LIKE 'Weekly timed mock%' OR title LIKE 'Weekly catch-up%')`
       ).run(startDate);
+
+      // What is already completed on each day (so a rebuild never adds a second task to a finished slot).
+      const coreModules = new Set(
+        STARTER_SUBJECTS.filter((x) => x.queue === 'core').map((x) => x.name.toLowerCase().replace(/\s+/g, '-'))
+      );
+      const doneStmt = db.prepare(`SELECT module, dsa_problem_id FROM DailyTasks WHERE task_date = ? AND status = 'completed'`);
+      const daysInfo = Array.from({ length: days }, (_, d) => {
+        const date = addDays(startDate, d);
+        const weekday = parseDate(date).getDay();
+        const done = doneStmt.all(date) as Array<{ module: string; dsa_problem_id: number | null }>;
+        return {
+          date,
+          weekday,
+          dsaSlots: done.some((r) => r.dsa_problem_id !== null) ? 0 : 1,
+          coreSlots: Math.max(0, coreSlotsFor(weekday) - done.filter((r) => coreModules.has(r.module)).length),
+          doneApt: done.some((r) => r.module === 'aptitude'),
+          doneSql: done.some((r) => r.module === 'sql'),
+          doneHabit: done.some((r) => r.module === 'habit'),
+        };
+      });
+
+      // Choose what fits: most important first, spread across topics.
+      const dsa = selectDsa(dsaQueue, daysInfo.reduce((n, x) => n + x.dsaSlots, 0));
+      const core = selectTopics(byQueue.get('core') ?? [], daysInfo.reduce((n, x) => n + x.coreSlots, 0));
+      const queue = (q: PlanQueue) => interleave(byQueue.get(q) ?? []);
+      const apt = queue('aptitude');
+      const sql = queue('sql');
+      const projects = queue('projects');
+      const hr = queue('hr');
 
       const insert = db.prepare(
         `INSERT INTO DailyTasks (task_date, title, module, priority, estimated_minutes, subject_id, topic_id, dsa_problem_id, created_at, updated_at)
@@ -126,48 +261,50 @@ export class PlanService {
         result.tasksAdded++;
       };
 
-      // A day that already has a completed task in a slot must not get a second one on rebuild.
-      const coreModules = new Set(
-        STARTER_SUBJECTS.filter((x) => x.queue === 'core').map((x) => x.name.toLowerCase().replace(/\s+/g, '-'))
-      );
-      const doneStmt = db.prepare(`SELECT module, dsa_problem_id FROM DailyTasks WHERE task_date = ? AND status = 'completed'`);
-
       const used = { dsa: 0, core: 0, sql: 0, apt: 0, projects: 0, hr: 0 };
-      for (let d = 0; d < days; d++) {
-        const date = addDays(startDate, d);
-        const weekday = parseDate(date).getDay();
-        const done = doneStmt.all(date) as Array<{ module: string; dsa_problem_id: number | null }>;
-        const has = (f: (r: { module: string; dsa_problem_id: number | null }) => boolean) => done.some(f);
-        const doneDsa = has((r) => r.dsa_problem_id !== null);
-        const doneCore = has((r) => coreModules.has(r.module));
-        const doneApt = has((r) => r.module === 'aptitude');
-        const doneSql = has((r) => r.module === 'sql');
-        const doneHabit = has((r) => r.module === 'habit');
+      for (const day of daysInfo) {
+        const { date, weekday } = day;
 
-        const p = doneDsa ? undefined : dsaQueue[used.dsa++];
-        if (p) add(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa', p.difficulty === 'Hard' ? 'high' : 'medium', p.difficulty === 'Hard' ? 60 : 40, undefined, p.id);
-
-        const c = doneCore ? undefined : core[used.core++];
-        if (c) add(date, `${c.subject}: ${c.title}`, c.subject.toLowerCase().replace(/\s+/g, '-'), c.priority, 30, c);
-
-        if (!doneApt) {
-          const a = apt[used.apt++];
-          if (a) add(date, `Aptitude - ${a.title} (30 min)`, 'aptitude', 'medium', 30, a);
-          else add(date, 'Aptitude: timed mixed practice set (30 min)', 'aptitude', 'medium', 30);
+        for (let i = 0; i < day.dsaSlots; i++) {
+          const p = dsa[used.dsa];
+          if (!p) break;
+          used.dsa++;
+          add(date, `DSA: ${p.title} (${p.topic}, ${p.difficulty})`, 'dsa', p.difficulty === 'Hard' ? 'high' : 'medium', p.difficulty === 'Hard' ? 60 : 40, undefined, p.id);
         }
 
-        if (!doneHabit) add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 30);
+        for (let i = 0; i < day.coreSlots; i++) {
+          const c = core[used.core];
+          if (!c) break;
+          used.core++;
+          add(date, `${c.subject}: ${c.title}`, c.subject.toLowerCase().replace(/\s+/g, '-'), c.priority, 30, c);
+        }
 
-        if ((weekday === 2 || weekday === 4) && !doneSql) {
-          const q = sql[used.sql++];
-          if (q) add(date, `SQL: ${q.title} (20 min)`, 'sql', 'medium', 20, q);
-          else add(date, 'SQL: write 3 practice queries (20 min)', 'sql', 'medium', 20);
+        if (!day.doneApt) {
+          const a = apt[used.apt];
+          if (a) {
+            used.apt++;
+            add(date, `Aptitude - ${a.title} (30 min)`, 'aptitude', 'medium', 30, a);
+          } else {
+            add(date, 'Aptitude: timed mixed practice set (30 min)', 'aptitude', 'medium', 30);
+          }
+        }
+
+        if (!day.doneHabit) add(date, 'Clear due revisions in Revision Tracker', 'habit', 'high', 30);
+
+        if ((weekday === 2 || weekday === 4) && !day.doneSql) {
+          const q = sql[used.sql];
+          if (q) {
+            used.sql++;
+            add(date, `SQL: ${q.title} (20 min)`, 'sql', 'medium', 20, q);
+          } else {
+            add(date, 'SQL: write 3 practice queries (20 min)', 'sql', 'medium', 20);
+          }
         }
 
         for (const hb of WEEKLY_HABITS[weekday] ?? []) {
           // Mocks only help once there is a base: until ~25 problems are done, Saturday is catch-up.
           if (hb.module === 'mock' && solvedBefore + used.dsa < MOCK_AFTER_PROBLEMS) {
-            add(date, 'Weekly catch-up: finish pending tasks, re-solve 2 of this week\'s problems without help', 'mock', 'medium', 60);
+            add(date, "Weekly catch-up: finish pending tasks, re-solve 2 of this week's problems without help", 'mock', 'medium', 60);
             continue;
           }
           if (hb.module === 'project' && projects[used.projects]) {
@@ -182,7 +319,15 @@ export class PlanService {
         }
         result.lastPlannedDate = date;
       }
+
+      result.coverage.dsa.planned = used.dsa;
+      result.coverage.core.planned = used.core;
+      result.coverage.aptitude.planned = used.apt;
+      result.coverage.sql.planned = used.sql;
+      result.coverage.projects.planned = used.projects;
+      result.coverage.hr.planned = used.hr;
     })();
+
     // Remember the plan window so the Daily Tracker can show "Day N of M".
     new SettingsService(this.manager).update({ planStartDate: startDate, planDays: days });
     return result;

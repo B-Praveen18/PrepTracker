@@ -54,12 +54,15 @@ describe('services running on sql.js (the browser build)', () => {
 
     // Completing the DSA and concept tasks schedules revisions; aptitude does not.
     const day = daily.getDay(start);
-    for (const t of day.tasks.filter((t) => t.dsaProblemId || (t.topicId && !t.title.startsWith('Aptitude')))) {
+    // Revisions come from DSA and core-CS tasks only (Saturday has two core topics).
+    const revisable = day.tasks.filter((t) => t.dsaProblemId || /^(OOP|DBMS|Operating Systems|Computer Networks):/.test(t.title));
+    for (const t of day.tasks.filter((t) => t.dsaProblemId || t.topicId)) {
       daily.updateTask({ id: t.id, status: 'completed' });
     }
     const rev = new RevisionService(m).list();
-    expect(rev.items).toHaveLength(8);
-    expect(rev.stats.upcoming).toBe(8);
+    expect(revisable.length).toBeGreaterThanOrEqual(2);
+    expect(rev.items).toHaveLength(revisable.length * 4);
+    expect(rev.stats.upcoming).toBe(revisable.length * 4);
 
     // Rebuilding keeps completed work and does not duplicate.
     const before = (conn.prepare('SELECT COUNT(*) c FROM DailyTasks').get() as { c: number }).c;

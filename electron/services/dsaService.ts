@@ -8,6 +8,7 @@ import type {
 import { dbManager, type DatabaseManager } from '../database/connection';
 import { todayStr } from './dates';
 import { RevisionService } from './revisionService';
+import { completeLinkedTasks } from './taskLinks';
 
 interface Row {
   id: number; title: string; platform: string; topic: string; pattern: string;
@@ -95,8 +96,12 @@ export class DsaService {
         input.referenceLink ?? cur.referenceLink, input.notes ?? cur.notes, solvedAt,
         new Date().toISOString(), input.id
       );
-    // Solving creates the Day 2/7/15/30 revisions once; later status changes never touch them.
-    if (status === 'solved') this.revisions.scheduleForProblem(input.id);
+    if (status === 'solved') {
+      // Solving creates the Day 2/7/15/30 revisions once; later status changes never touch them.
+      this.revisions.scheduleForProblem(input.id);
+      // Tick the matching planned task(s) in the Daily Tracker so the two views agree.
+      if (cur.status !== 'solved') completeLinkedTasks(this.manager, 'dsa_problem_id', input.id);
+    }
     return this.get(input.id);
   }
 

@@ -4,6 +4,7 @@ import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { MIGRATIONS } from '../electron/database/migrations';
 import { buildRoutes } from '../electron/ipc/routes';
 import { wrapIpcHandler } from '../electron/ipc/validators';
+import { todayStr } from '../electron/services/dates';
 import { planService } from '../electron/services/planService';
 import type { AppInfo, BackupEntry, IpcResult, PreptrackApi } from '../src/shared/ipc';
 import { dbManager } from './connection';
@@ -89,7 +90,7 @@ function buildApi(): PreptrackApi {
     return result;
   };
 
-  const stamp = () => new Date().toISOString().slice(0, 10);
+  const stamp = () => todayStr();
 
   const backupEntry = (fileName: string, size: number): BackupEntry => ({
     fileName, filePath: 'Downloaded to your computer', backupType: 'manual', sizeBytes: size,

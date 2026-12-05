@@ -31,7 +31,7 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   // Binary search
   ['Binary Search', 'Binary Search', 'Easy', 'Classic'],
   ['Search Insert Position', 'Binary Search', 'Easy', 'Lower bound'],
-  ['Find First and Last Position in Sorted Array', 'Binary Search', 'Medium', 'Bounds'],
+  ['Find First and Last Position of Element in Sorted Array', 'Binary Search', 'Medium', 'Bounds'],
   ['Search in Rotated Sorted Array', 'Binary Search', 'Medium', 'Modified binary search'],
   ['Find Minimum in Rotated Sorted Array', 'Binary Search', 'Medium', 'Modified binary search'],
   ['Koko Eating Bananas', 'Binary Search', 'Medium', 'Binary search on answer'],
@@ -43,7 +43,7 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   ['Longest Substring Without Repeating Characters', 'Sliding Window', 'Medium', 'Window + set'],
   ['Minimum Window Substring', 'Sliding Window', 'Hard', 'Window + counts'],
   ['Longest Repeating Character Replacement', 'Sliding Window', 'Medium', 'Window'],
-  ['Maximum Sliding Window', 'Sliding Window', 'Hard', 'Monotonic deque'],
+  ['Sliding Window Maximum', 'Sliding Window', 'Hard', 'Monotonic deque'],
   // Linked list
   ['Reverse Linked List', 'Linked List', 'Easy', 'Pointer reversal'],
   ['Middle of the Linked List', 'Linked List', 'Easy', 'Slow/fast'],
@@ -60,7 +60,7 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   ['Valid Parentheses', 'Stack & Queue', 'Easy', 'Stack'],
   ['Min Stack', 'Stack & Queue', 'Medium', 'Design'],
   ['Implement Queue using Stacks', 'Stack & Queue', 'Easy', 'Two stacks'],
-  ['Next Greater Element', 'Stack & Queue', 'Easy', 'Monotonic stack'],
+  ['Next Greater Element I', 'Stack & Queue', 'Easy', 'Monotonic stack'],
   ['Daily Temperatures', 'Stack & Queue', 'Medium', 'Monotonic stack'],
   ['Largest Rectangle in Histogram', 'Stack & Queue', 'Hard', 'Monotonic stack'],
   ['LRU Cache', 'Stack & Queue', 'Medium', 'Hash map + DLL'],
@@ -82,7 +82,7 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   ['Lowest Common Ancestor of a Binary Tree', 'Trees', 'Medium', 'DFS'],
   ['Kth Smallest Element in a BST', 'Trees', 'Medium', 'Inorder'],
   ['Binary Tree Right Side View', 'Trees', 'Medium', 'BFS'],
-  ['Construct Binary Tree from Preorder and Inorder', 'Trees', 'Medium', 'Divide and conquer'],
+  ['Construct Binary Tree from Preorder and Inorder Traversal', 'Trees', 'Medium', 'Divide and conquer'],
   ['Serialize and Deserialize Binary Tree', 'Trees', 'Hard', 'BFS/DFS'],
   ['Binary Tree Maximum Path Sum', 'Trees', 'Hard', 'DFS'],
   // Heap
@@ -99,7 +99,7 @@ const DSA_BY_TOPIC: readonly StarterDsa[] = [
   ['Pacific Atlantic Water Flow', 'Graphs', 'Medium', 'Multi-source DFS'],
   ['Word Ladder', 'Graphs', 'Hard', 'BFS'],
   ['Network Delay Time', 'Graphs', 'Medium', 'Dijkstra'],
-  ['Number of Connected Components', 'Graphs', 'Medium', 'Union-find'],
+  ['Number of Connected Components in an Undirected Graph', 'Graphs', 'Medium', 'Union-find'],
   ['Cheapest Flights Within K Stops', 'Graphs', 'Medium', 'Bellman-Ford / BFS'],
   // Greedy
   ['Jump Game', 'Greedy', 'Medium', 'Greedy reach'],
@@ -158,6 +158,18 @@ const DSA_BASICS: readonly StarterDsa[] = [
   ['Max Consecutive Ones', 'Arrays', 'Easy', 'Counting'],
   ['Union of Two Sorted Arrays', 'Arrays', 'Easy', 'Two pointers'],
 ];
+
+/** Titles that were renamed to match LeetCode exactly (old title -> new title). Existing data is migrated. */
+export const LEGACY_DSA_TITLES: Readonly<Record<string, string>> = {
+  'Find First and Last Position in Sorted Array': 'Find First and Last Position of Element in Sorted Array',
+  'Maximum Sliding Window': 'Sliding Window Maximum',
+  'Construct Binary Tree from Preorder and Inorder': 'Construct Binary Tree from Preorder and Inorder Traversal',
+  'Number of Connected Components': 'Number of Connected Components in an Undirected Graph',
+  'Next Greater Element': 'Next Greater Element I',
+};
+
+/** Fundamentals band, planned before any interview-style problem. */
+export const DSA_BASICS_TITLES: ReadonlySet<string> = new Set(DSA_BASICS.map((p) => p[0]));
 
 /**
  * Planned order: fundamentals first, then every Easy problem, then Medium, then Hard,

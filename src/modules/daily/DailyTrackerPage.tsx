@@ -4,6 +4,7 @@ import {
   Bar, ConfirmButton, Empty, Kpi, KpiGrid, PageHeader, Panel, Pill, btnCls, ghostBtnCls, inputCls, unwrap, type PageProps,
 } from '../../components/ui';
 import { fmtDateLong, fmtMinutes, localToday, shiftDate } from '../../lib/format';
+import { PLAN_LENGTHS, describePlan } from '../../lib/plan';
 import type { DailyDayResult, DailyTaskRecord, TaskStatus, TopicPriority } from '../../shared/ipc';
 
 const PRIORITY_TONE = { high: 'error', medium: 'warn', low: 'muted' } as const;
@@ -54,7 +55,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
   const loadPlan = async () => {
     const r = await unwrap(window.preptrack.plan.loadStarter({ days: planDays, startDate: planStart }), onNotify);
     if (r) {
-      onNotify('success', `Plan rebuilt: ${r.tasksAdded} tasks through ${r.lastPlannedDate}. Completed work was kept; unfinished future tasks were replaced.`);
+      onNotify('success', describePlan(r, planStart));
       setDate(planStart < localToday() ? localToday() : planStart);
       await refresh();
     }
@@ -79,7 +80,7 @@ export function DailyTrackerPage({ onNotify, onChanged }: PageProps) {
               <input type="date" className={inputCls} value={planStart} onChange={(e) => e.target.value && setPlanStart(e.target.value)} aria-label="Plan start date" />
             </label>
             <select className={inputCls} value={planDays} onChange={(e) => setPlanDays(Number(e.target.value))} aria-label="Plan length">
-              {[7, 14, 30, 60, 90].map((n) => <option key={n} value={n}>{n} days</option>)}
+              {PLAN_LENGTHS.map((n) => <option key={n} value={n}>{n} days</option>)}
             </select>
             <ConfirmButton className={btnCls} confirmText={`Click again: start ${planDays}-day plan`} onConfirm={() => void loadPlan()}><ListPlus className="h-3.5 w-3.5" /> Load starter plan</ConfirmButton>
             <button type="button" className={ghostBtnCls} onClick={() => setDate(shiftDate(date, -1))} aria-label="Previous day"><ChevronLeft className="h-3.5 w-3.5" /></button>

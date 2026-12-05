@@ -290,6 +290,8 @@ export function App() {
               summary={summary}
               onSaveCheckIn={handleSaveCheckIn}
               onNavigateModule={setActiveModule}
+              onNotify={notify}
+              onChanged={() => void loadAll()}
               isBusy={isBusy}
             />
           )}

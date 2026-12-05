@@ -483,8 +483,20 @@ export interface LoadStarterPlanInput {
   startDate: string;
 }
 
+export interface PlanCoverageItem {
+  /** Items scheduled by this plan. */
+  planned: number;
+  /** Items already completed before this plan was built. */
+  done: number;
+  /** All built-in items of this kind. */
+  total: number;
+}
+
+export type PlanCoverage = Record<'dsa' | 'core' | 'aptitude' | 'sql' | 'projects' | 'hr', PlanCoverageItem>;
+
 export interface LoadStarterPlanResult {
   planDays: number;
+  coverage: PlanCoverage;
   subjectsAdded: number;
   topicsAdded: number;
   problemsAdded: number;

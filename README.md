@@ -33,6 +33,15 @@ Click **Daily Tracker → Load starter plan** and pick a length (7 to 90 days). 
 
 plus **SQL practice** on Tuesday and Thursday, a **catch-up / mock test** on Saturday, and on Sunday a **project or resume task**, a **communication / HR topic** and a **weekly review**.
 
+**What a plan covers.** A plan can't always hold everything, so it takes the most important items first and spreads them across topics:
+
+| Plan length | DSA (136 problems) | Core CS topics (115) | Aptitude, SQL, Projects, HR |
+| --- | --- | --- | --- |
+| 90 days | 90: all fundamentals and Easy problems, plus Medium problems from every topic (Graphs, DP, Trees, ...) | 103: every high- and medium-priority topic (Saturdays have a second concept) | all of them |
+| 30 days | 30: fundamentals plus Easy problems across topics | about 34: the high-priority topics, shared across OOP, DBMS, OS and CN | the first ones of each |
+
+After loading, the app shows exactly what your plan covers. Set the start date and length from the **Dashboard** (Your study plan) or the **Daily Tracker**.
+
 Ticking a DSA or core-concept task marks it solved or completed and automatically schedules its Day 2, 7, 15 and 30 revisions. Loading the plan again only rebuilds your *unfinished* future tasks and keeps everything you have already completed.
 
 The plan content (problems, subjects, topics, schedule rules) lives in [`electron/data/starterPlan.ts`](electron/data/starterPlan.ts). Edit that one file to change what everyone gets.
