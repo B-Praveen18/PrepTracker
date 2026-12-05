@@ -132,7 +132,37 @@ export function SubjectTrackerPage({ onNotify, onChanged }: SubjectTrackerPagePr
   const pct = (s: SubjectRecord) =>
     s.topicCount === 0 ? 0 : Math.round((s.completedTopicCount / s.topicCount) * 100);
 
+  const totalTopics = subjects.reduce((n, s) => n + s.topicCount, 0);
+  const doneTopics = subjects.reduce((n, s) => n + s.completedTopicCount, 0);
+  const avgConfidence =
+    subjects.length === 0
+      ? '—'
+      : (subjects.reduce((n, s) => n + s.confidenceLevel, 0) / subjects.length).toFixed(1);
+  const kpis: [string, string][] = [
+    ['Active subjects', String(subjects.length)],
+    ['Total topics', String(totalTopics)],
+    ['Completed topics', totalTopics ? `${doneTopics} (${Math.round((doneTopics / totalTopics) * 100)}%)` : '0'],
+    ['Avg confidence', subjects.length ? `${avgConfidence}/5` : '—'],
+  ];
+
   return (
+    <div className="space-y-6">
+      <header>
+        <h1 className="text-[28px] font-semibold leading-9 text-on-surface">Subject Tracker</h1>
+        <p className="text-sm text-on-surface-variant">
+          Manage placement subjects, topic checklists and confidence.
+        </p>
+      </header>
+      <section aria-label="Subject summary" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        {kpis.map(([label, value]) => (
+          <article key={label} className="rounded-xl border border-outline-variant bg-surface-low p-4">
+            <div className="text-xs font-medium text-on-surface-variant">{label}</div>
+            <div className="mt-1 font-display text-[28px] font-semibold leading-9 text-on-surface">
+              {value}
+            </div>
+          </article>
+        ))}
+      </section>
     <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
       {/* Subjects */}
       <section className="space-y-3">
@@ -306,6 +336,7 @@ export function SubjectTrackerPage({ onNotify, onChanged }: SubjectTrackerPagePr
           </>
         )}
       </section>
+    </div>
     </div>
   );
 }

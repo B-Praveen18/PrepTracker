@@ -1,0 +1,863 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepTrack — Analytics</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-success': '#1B6E42',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D3F4DF',
+        'light-on-success-container': '#0B4627',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-success': '#74DAA0',
+        'dark-on-success': '#00391D',
+        'dark-success-container': '#165232',
+        'dark-on-success-container': '#9CF0BE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container dark:selection:bg-dark-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">PrepTrack</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobile-theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg theme-icon" aria-hidden="true">light_mode</span>
+        </button>
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Left Sidebar (Exact Shell Parity) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-4">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-none">PrepTrack</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Placement Workspace</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#daily-tracker" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily Tracker</span>
+          </a>
+          <a href="#dsa-practice" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">DSA Practice</span>
+          </a>
+          <a href="#subject-tracker" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">library_books</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Subject Tracker</span>
+          </a>
+          <a href="#revision-tracker" class="flex items-center justify-between gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history_edu</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Revision Tracker</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+            </span>
+          </a>
+          <a href="#study-calendar" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Study Calendar</span>
+          </a>
+          <a href="#analytics" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Analytics</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+        <button id="desktop-theme-toggle" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md theme-icon" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md theme-label">Light theme</span>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">T</span>
+        </button>
+
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">AM</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Aarav Mehta</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">B.Tech CSE · 2027</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-7xl mx-auto px-6 py-7 lg:px-8 lg:py-8 flex flex-col gap-6">
+
+        <!-- Header & Date-Range Filters -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Analytics</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Placement preparation performance across study hours, subjects, DSA, and revisions.</p>
+          </div>
+
+          <div role="group" aria-label="Date range filter" class="inline-flex items-center rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-1 self-start shrink-0">
+            <button type="button" data-range="7d" class="range-btn px-3 py-1.5 rounded-sm text-label-md font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">7 Days</button>
+            <button type="button" data-range="30d" class="range-btn px-3 py-1.5 rounded-sm text-label-md font-label bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">30 Days</button>
+            <button type="button" data-range="90d" class="range-btn px-3 py-1.5 rounded-sm text-label-md font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">90 Days</button>
+            <button type="button" data-range="all" class="range-btn px-3 py-1.5 rounded-sm text-label-md font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">All Time</button>
+          </div>
+        </header>
+
+        <!-- 1. Overall Preparation Statistics (4-Card Strip covering all 8 metrics) -->
+        <section aria-label="Overall preparation statistics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Study Hours &amp; Days</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">schedule</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p id="stat-hours" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">118.5 hrs</p>
+              <p id="stat-days-avg" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">28 prep days · 4.2 hrs/day avg</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Preparation Completion</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">donut_large</span>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <p id="stat-prep-pct" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">68%</p>
+                <span id="stat-tasks-done" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">104 tasks done</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div id="stat-prep-bar" class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 68%"></div>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">DSA Questions Solved</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">code</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p id="stat-dsa-solved" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">86</p>
+              <p id="stat-dsa-diff" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Easy 38 · Med 38 · Hard 10</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Revisions &amp; Streak</h2>
+              <span class="material-symbols-outlined text-title-md text-light-tertiary dark:text-dark-tertiary" aria-hidden="true">local_fire_department</span>
+            </header>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-baseline gap-2">
+                <p id="stat-revisions-done" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">21 rev</p>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container tabular-nums">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">12d streak</span>
+                </span>
+              </div>
+              <p id="stat-streak-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Longest streak: 19 days</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- 2 & 6. Study Activity Analytics + Productivity Insights -->
+        <section aria-label="Study activity and insights" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Study Activity Chart & Planned vs Completed -->
+          <article class="lg:col-span-7 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-5">
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Study Activity</h2>
+                <p id="activity-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Daily study hours and consistency trend</p>
+              </div>
+              <div class="inline-flex items-center rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-0.5 self-start">
+                <button type="button" data-chart-mode="daily" class="chart-tab px-2.5 py-1 rounded-sm text-label-sm font-label bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">Daily</button>
+                <button type="button" data-chart-mode="weekly" class="chart-tab px-2.5 py-1 rounded-sm text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">Weekly</button>
+                <button type="button" data-chart-mode="monthly" class="chart-tab px-2.5 py-1 rounded-sm text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">Monthly</button>
+              </div>
+            </header>
+
+            <!-- Bar Chart (Labels above bars so nothing overlaps) -->
+            <div id="activity-chart" class="flex flex-col gap-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Planned vs Completed + Consistency Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant">
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Planned vs Completed</span>
+                  <span id="pvc-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-success dark:text-dark-success tabular-nums">91%</span>
+                </div>
+                <p id="pvc-detail" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">104 completed / 114 planned tasks</p>
+              </div>
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3.5 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Consistency History</span>
+                  <span id="consistency-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">93% active</span>
+                </div>
+                <p id="consistency-detail" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">28 of 30 days met 3h+ target</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- 6. Productivity Insights -->
+          <article class="lg:col-span-5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Productivity Insights</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Derived from study logs and completion velocity</p>
+              </div>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">insights</span>
+            </header>
+
+            <div class="flex flex-col divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Most productive day</span>
+                <span id="ins-best-day" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">Thursday · 5.2 hrs avg</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Most studied subject</span>
+                <span id="ins-top-subject" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">DSA · 48.0 hrs (41%)</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Average daily study time</span>
+                <span id="ins-avg-daily" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface tabular-nums">4.2 hrs / day</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Needs attention</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-error dark:text-dark-error">Computer Networks · Aptitude</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Consistency trend</span>
+                <span id="ins-trend" data-design-text-token="label-md" class="font-label text-label-md text-light-success dark:text-dark-success tabular-nums">+14% vs previous period</span>
+              </div>
+              <div class="pt-2.5 flex items-center justify-between gap-3">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Progress velocity</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary dark:text-dark-primary tabular-nums">+11% syllabus / month</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. Subject-wise Analytics Table -->
+        <section aria-label="Subject-wise analytics" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+          <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
+            <div>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Subject-wise Performance</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Topic completion, study hours, and weekly targets across core and custom subjects.</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">8 subjects</span>
+          </header>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant dark:border-dark-outline-variant text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  <th class="py-3 pl-5 pr-3 min-w-44">Subject</th>
+                  <th class="py-3 px-3 whitespace-nowrap">Completed / Total</th>
+                  <th class="py-3 px-3 whitespace-nowrap">Pending</th>
+                  <th class="py-3 px-3 whitespace-nowrap">Study Hours</th>
+                  <th class="py-3 px-3 whitespace-nowrap">Weekly Target</th>
+                  <th class="py-3 pl-3 pr-5 min-w-44">Completion</th>
+                </tr>
+              </thead>
+              <tbody id="subject-table-body" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4 & 5. DSA Analytics + Revision Analytics -->
+        <section aria-label="DSA and revision analytics" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+          <!-- 4. DSA Analytics -->
+          <article class="lg:col-span-7 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-5">
+            <header class="flex items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">DSA Analytics</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Difficulty split, attempted vs solved, and topic mastery</p>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Avg 32m / problem</span>
+            </header>
+
+            <!-- Summary Metrics Row -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Solved</span>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-0.5">142</p>
+              </div>
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Attempted</span>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-tertiary dark:text-dark-tertiary tabular-nums mt-0.5">18</p>
+              </div>
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Strongest</span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-success dark:text-dark-success mt-1">Arrays (90%)</p>
+              </div>
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Weakest</span>
+                <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-error dark:text-dark-error mt-1">DP (45%)</p>
+              </div>
+            </div>
+
+            <!-- Difficulty Distribution -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Difficulty Distribution (142 solved)</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">48% Easy · 41% Med · 11% Hard</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden flex">
+                <div class="h-full bg-light-success dark:bg-dark-success" style="width: 48%"></div>
+                <div class="h-full bg-light-tertiary dark:bg-dark-tertiary" style="width: 41%"></div>
+                <div class="h-full bg-light-error dark:bg-dark-error" style="width: 11%"></div>
+              </div>
+            </div>
+
+            <!-- Key Topic Completion -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Arrays &amp; Hashing</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">90%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 90%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Trees &amp; BST</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">75%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 75%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Graphs</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">53%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                  <div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 53%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between text-body-sm">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Dynamic Programming</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">45%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                  <div class="h-full rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container" style="width: 45%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 5. Revision Analytics -->
+          <article class="lg:col-span-5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-5">
+            <header class="flex items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Revision Analytics</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Spaced-repetition adherence and punctuality</p>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">54% completed</span>
+            </header>
+
+            <!-- Counts Grid -->
+            <div class="grid grid-cols-2 gap-3">
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Scheduled / Done</span>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface tabular-nums mt-0.5">26 / 48</p>
+              </div>
+              <div class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pending / Overdue</span>
+                <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-error dark:text-dark-error tabular-nums mt-0.5">19 / 3</p>
+              </div>
+            </div>
+
+            <!-- On-Time vs Delayed -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">On-time vs Delayed</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">22 on-time (85%) · 4 delayed</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden flex">
+                <div class="h-full bg-light-success dark:bg-dark-success" style="width: 85%"></div>
+                <div class="h-full bg-light-tertiary dark:bg-dark-tertiary" style="width: 15%"></div>
+              </div>
+            </div>
+
+            <!-- Subject-wise Revision Performance -->
+            <div class="flex flex-col gap-2.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Subject Revision Completion</span>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface w-24">DSA</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                    <div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 68%"></div>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums w-10 text-right">68%</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface w-24">OS</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                    <div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 60%"></div>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums w-10 text-right">60%</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface w-24">DBMS</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                    <div class="h-full rounded-full bg-light-tertiary-container dark:bg-dark-tertiary-container" style="width: 45%"></div>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums w-10 text-right">45%</span>
+                </div>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface w-24">CN</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                    <div class="h-full rounded-full bg-light-error dark:bg-dark-error" style="width: 40%"></div>
+                  </div>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums w-10 text-right">40%</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const THEME_KEY = 'preptrack-theme';
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        root.classList.toggle('dark', isDark);
+        document.querySelectorAll('.theme-icon').forEach(function (el) {
+          el.textContent = isDark ? 'light_mode' : 'dark_mode';
+        });
+        document.querySelectorAll('.theme-label').forEach(function (el) {
+          el.textContent = isDark ? 'Light theme' : 'Dark theme';
+        });
+      }
+
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'light' || saved === 'dark') applyTheme(saved);
+      } catch (e) {}
+
+      function toggleTheme() {
+        const next = root.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      }
+
+      document.getElementById('desktop-theme-toggle').addEventListener('click', toggleTheme);
+      document.getElementById('mobile-theme-toggle').addEventListener('click', toggleTheme);
+      document.addEventListener('keydown', function (e) {
+        if (e.key.toLowerCase() === 't' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+          toggleTheme();
+        }
+      });
+
+      const mobileMenuBtn = document.getElementById('mobile-menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+      mobileMenuBtn.addEventListener('click', function () {
+        sidebar.classList.toggle('hidden');
+        sidebar.classList.toggle('flex');
+      });
+
+      const rangeDatasets = {
+        '7d': {
+          hours: '26.5 hrs',
+          daysAvg: '7 prep days · 3.8 hrs/day avg',
+          pct: 68,
+          tasks: '24 tasks done',
+          dsa: '19',
+          diff: 'Easy 7 · Med 9 · Hard 3',
+          revs: '6 rev',
+          pvcPct: '92%',
+          pvcDetail: '24 completed / 26 planned tasks',
+          consPct: '100% active',
+          consDetail: '7 of 7 days met 3h+ target',
+          avgDaily: '3.8 hrs / day',
+          trend: '+8% vs previous 7 days'
+        },
+        '30d': {
+          hours: '118.5 hrs',
+          daysAvg: '28 prep days · 4.2 hrs/day avg',
+          pct: 68,
+          tasks: '104 tasks done',
+          dsa: '86',
+          diff: 'Easy 38 · Med 38 · Hard 10',
+          revs: '21 rev',
+          pvcPct: '91%',
+          pvcDetail: '104 completed / 114 planned tasks',
+          consPct: '93% active',
+          consDetail: '28 of 30 days met 3h+ target',
+          avgDaily: '4.2 hrs / day',
+          trend: '+14% vs previous period'
+        },
+        '90d': {
+          hours: '186.5 hrs',
+          daysAvg: '48 prep days · 3.9 hrs/day avg',
+          pct: 68,
+          tasks: '164 tasks done',
+          dsa: '142',
+          diff: 'Easy 68 · Med 59 · Hard 15',
+          revs: '26 rev',
+          pvcPct: '89%',
+          pvcDetail: '164 completed / 184 planned tasks',
+          consPct: '88% active',
+          consDetail: '42 of 48 days met 3h+ target',
+          avgDaily: '3.9 hrs / day',
+          trend: '+22% over 90 days'
+        },
+        'all': {
+          hours: '186.5 hrs',
+          daysAvg: '48 prep days · 3.9 hrs/day avg',
+          pct: 68,
+          tasks: '164 tasks done',
+          dsa: '142',
+          diff: 'Easy 68 · Med 59 · Hard 15',
+          revs: '26 rev',
+          pvcPct: '89%',
+          pvcDetail: '164 completed / 184 planned tasks',
+          consPct: '88% active',
+          consDetail: '42 of 48 days met 3h+ target',
+          avgDaily: '3.9 hrs / day',
+          trend: 'Steady upward trajectory'
+        }
+      };
+
+      const chartSeries = {
+        daily: {
+          subtitle: 'Daily study hours over the past 7 days',
+          labels: ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          values: [3.5, 4.0, 4.2, 4.8, 3.6, 5.2, 4.2],
+          unit: 'h',
+          max: 6
+        },
+        weekly: {
+          subtitle: 'Weekly study hours across the last 6 weeks',
+          labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6'],
+          values: [22.0, 25.5, 24.0, 28.5, 31.0, 26.5],
+          unit: 'h',
+          max: 35
+        },
+        monthly: {
+          subtitle: 'Monthly study hours across the last 4 months',
+          labels: ['Sep', 'Oct', 'Nov', 'Dec'],
+          values: [32.0, 58.0, 79.2, 17.3],
+          unit: 'h',
+          max: 90
+        }
+      };
+
+      const subjects = [
+        { name: 'DSA', color: 'bg-light-primary dark:bg-dark-primary', done: 18, total: 24, hours: '74.5 hrs', weekly: '11.5h / 12h', pct: 75 },
+        { name: 'OOP', color: 'bg-light-secondary dark:bg-dark-secondary', done: 9, total: 12, hours: '18.0 hrs', weekly: '3.0h / 3h', pct: 75 },
+        { name: 'DBMS', color: 'bg-light-success dark:bg-dark-success', done: 11, total: 16, hours: '24.5 hrs', weekly: '3.5h / 4h', pct: 69 },
+        { name: 'SQL', color: 'bg-light-tertiary dark:bg-dark-tertiary', done: 10, total: 14, hours: '16.0 hrs', weekly: '2.5h / 3h', pct: 71 },
+        { name: 'Operating Systems', color: 'bg-light-primary-container dark:bg-dark-primary-container', done: 8, total: 15, hours: '21.0 hrs', weekly: '3.0h / 4h', pct: 53 },
+        { name: 'Computer Networks', color: 'bg-light-error dark:bg-dark-error', done: 5, total: 13, hours: '12.5 hrs', weekly: '1.5h / 3h', pct: 38 },
+        { name: 'Aptitude', color: 'bg-light-outline dark:bg-dark-outline', done: 7, total: 16, hours: '11.0 hrs', weekly: '1.5h / 3h', pct: 44 },
+        { name: 'System Design (Custom)', color: 'bg-light-secondary-container dark:bg-dark-secondary-container', done: 4, total: 8, hours: '9.0 hrs', weekly: '2.0h / 2h', pct: 50 }
+      ];
+
+      let activeRange = '30d';
+      let activeChartMode = 'daily';
+
+      function renderKPIs() {
+        const d = rangeDatasets[activeRange];
+        document.getElementById('stat-hours').textContent = d.hours;
+        document.getElementById('stat-days-avg').textContent = d.daysAvg;
+        document.getElementById('stat-prep-pct').textContent = d.pct + '%';
+        document.getElementById('stat-prep-bar').style.width = d.pct + '%';
+        document.getElementById('stat-tasks-done').textContent = d.tasks;
+        document.getElementById('stat-dsa-solved').textContent = d.dsa;
+        document.getElementById('stat-dsa-diff').textContent = d.diff;
+        document.getElementById('stat-revisions-done').textContent = d.revs;
+        document.getElementById('pvc-pct').textContent = d.pvcPct;
+        document.getElementById('pvc-detail').textContent = d.pvcDetail;
+        document.getElementById('consistency-pct').textContent = d.consPct;
+        document.getElementById('consistency-detail').textContent = d.consDetail;
+        document.getElementById('ins-avg-daily').textContent = d.avgDaily;
+        document.getElementById('ins-trend').textContent = d.trend;
+      }
+
+      function renderChart() {
+        const s = chartSeries[activeChartMode];
+        document.getElementById('activity-subtitle').textContent = s.subtitle;
+
+        let valRow = '<div class="flex items-center justify-between gap-2 px-1">';
+        let barRow = '<div class="relative h-28 flex items-end justify-between gap-2 px-1">';
+        let lblRow = '<div class="flex items-center justify-between gap-2 px-1 pt-1.5 border-t border-light-outline-variant dark:border-dark-outline-variant">';
+
+        s.values.forEach(function (v, i) {
+          const hPct = Math.max(10, Math.round((v / s.max) * 100));
+          const isLast = i === s.values.length - 1;
+          const barBg = isLast
+            ? 'bg-light-primary dark:bg-dark-primary'
+            : 'bg-light-primary-container dark:bg-dark-primary-container';
+
+          valRow += '<span class="flex-1 text-center font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + v + s.unit + '</span>';
+          barRow += '<div class="flex-1 flex justify-center h-full items-end"><div class="w-full max-w-10 rounded-sm ' + barBg + '" style="height: ' + hPct + '%"></div></div>';
+          lblRow += '<span class="flex-1 text-center font-label text-label-sm ' + (isLast ? 'text-light-primary dark:text-dark-primary' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant') + '">' + s.labels[i] + '</span>';
+        });
+
+        valRow += '</div>';
+        barRow += '</div>';
+        lblRow += '</div>';
+        document.getElementById('activity-chart').innerHTML = valRow + barRow + lblRow;
+      }
+
+      function renderSubjects() {
+        const tbody = document.getElementById('subject-table-body');
+        tbody.innerHTML = subjects.map(function (s) {
+          const pending = s.total - s.done;
+          return '<tr class="hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change">' +
+            '<td class="py-3 pl-5 pr-3 align-middle">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<span class="w-2.5 h-2.5 rounded-full ' + s.color + ' shrink-0"></span>' +
+                '<span class="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface">' + s.name + '</span>' +
+              '</div>' +
+            '</td>' +
+            '<td class="py-3 px-3 align-middle font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">' + s.done + ' / ' + s.total + '</td>' +
+            '<td class="py-3 px-3 align-middle font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">' + pending + ' left</td>' +
+            '<td class="py-3 px-3 align-middle font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">' + s.hours + '</td>' +
+            '<td class="py-3 px-3 align-middle font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums whitespace-nowrap">' + s.weekly + '</td>' +
+            '<td class="py-3 pl-3 pr-5 align-middle">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">' +
+                  '<div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: ' + s.pct + '%"></div>' +
+                '</div>' +
+                '<span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums w-9 text-right">' + s.pct + '%</span>' +
+              '</div>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      document.querySelectorAll('.range-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeRange = btn.getAttribute('data-range');
+          document.querySelectorAll('.range-btn').forEach(function (b) {
+            b.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+            b.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          btn.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+          btn.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          renderKPIs();
+        });
+      });
+
+      document.querySelectorAll('.chart-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          activeChartMode = tab.getAttribute('data-chart-mode');
+          document.querySelectorAll('.chart-tab').forEach(function (t) {
+            t.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+            t.classList.add('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          });
+          tab.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+          tab.classList.remove('text-light-on-surface-variant', 'dark:text-dark-on-surface-variant');
+          renderChart();
+        });
+      });
+
+      renderKPIs();
+      renderChart();
+      renderSubjects();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,947 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepTrack — Study Calendar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-success': '#1B6E42',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D3F4DF',
+        'light-on-success-container': '#0B4627',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-success': '#74DAA0',
+        'dark-on-success': '#00391D',
+        'dark-success-container': '#165232',
+        'dark-on-success-container': '#9CF0BE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container dark:selection:bg-dark-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">PrepTrack</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobile-theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg theme-icon" aria-hidden="true">light_mode</span>
+        </button>
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Left Sidebar (Exact Shell Parity) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-4">
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-none">PrepTrack</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Placement Workspace</span>
+            </div>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#daily-tracker" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily Tracker</span>
+          </a>
+          <a href="#dsa-practice" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">DSA Practice</span>
+          </a>
+          <a href="#subject-tracker" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">library_books</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Subject Tracker</span>
+          </a>
+          <a href="#revision-tracker" class="flex items-center justify-between gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history_edu</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Revision Tracker</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+            </span>
+          </a>
+          <a href="#study-calendar" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Study Calendar</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Analytics</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+        <button id="desktop-theme-toggle" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md theme-icon" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md theme-label">Light theme</span>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">T</span>
+        </button>
+
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">AM</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Aarav Mehta</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">B.Tech CSE · 2027</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-7xl mx-auto px-6 py-7 lg:px-8 lg:py-8 flex flex-col gap-6">
+
+        <!-- Header -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Study Calendar</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Plan study sessions, inspect historical activity, and track spaced revisions.</p>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <button id="open-plan-modal-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-opacity duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Plan Session</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- 4. Calendar Statistics Strip -->
+        <section aria-label="Calendar statistics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Study Days This Month</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">event_available</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p id="stat-study-days" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">4 days</p>
+              <p id="stat-avg-daily" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Average: 4.3 hrs / day</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Study Hours</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">schedule</span>
+            </header>
+            <div class="flex flex-col gap-1">
+              <p id="stat-total-hours" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">17.3 hrs</p>
+              <p id="stat-completed-sessions" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">11 completed sessions</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Current Study Streak</h2>
+              <span class="material-symbols-outlined text-title-md text-light-tertiary dark:text-dark-tertiary" aria-hidden="true">local_fire_department</span>
+            </header>
+            <div class="flex flex-col gap-1.5">
+              <div class="flex items-baseline gap-2">
+                <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">12 days</p>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Active</span>
+                </span>
+              </div>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">Longest streak: 19 days</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Monthly Goal Progress</h2>
+              <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">track_changes</span>
+            </header>
+            <div class="flex flex-col gap-2">
+              <div class="flex items-baseline justify-between gap-2">
+                <p id="stat-goal-pct" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">14%</p>
+                <span id="stat-goal-ratio" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">17.3h / 120h</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div id="stat-goal-bar" class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 14%"></div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main Calendar & Side Panels -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: Calendar Grid -->
+          <section aria-label="Study calendar grid" class="lg:col-span-8 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+            <!-- Toolbar -->
+            <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="inline-flex items-center rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant shrink-0">
+                  <button id="prev-month-btn" type="button" aria-label="Previous month" class="inline-flex items-center justify-center w-8 h-8 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_left</span>
+                  </button>
+                  <span id="calendar-month-label" data-design-text-token="label-lg" class="px-3 font-label text-label-lg text-light-on-surface dark:text-dark-on-surface tabular-nums whitespace-nowrap">December 2026</span>
+                  <button id="next-month-btn" type="button" aria-label="Next month" class="inline-flex items-center justify-center w-8 h-8 text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">chevron_right</span>
+                  </button>
+                </div>
+
+                <button id="jump-today-btn" type="button" class="px-2.5 py-1.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change whitespace-nowrap">Today</button>
+
+                <!-- Monthly / Weekly Toggle -->
+                <div class="inline-flex rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-0.5 shrink-0">
+                  <button id="view-month-btn" type="button" class="px-2.5 py-1 rounded-sm text-label-sm font-label bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface">Month</button>
+                  <button id="view-week-btn" type="button" class="px-2.5 py-1 rounded-sm text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">Week</button>
+                </div>
+              </div>
+
+              <!-- Subject & Type Filters -->
+              <div class="flex items-center gap-2 shrink-0">
+                <label for="cal-filter-subject" class="sr-only">Filter by subject</label>
+                <select id="cal-filter-subject" class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface px-2.5 py-1.5 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                  <option value="ALL">All Subjects</option>
+                  <option value="DSA">DSA</option>
+                  <option value="OOP">OOP</option>
+                  <option value="DBMS">DBMS</option>
+                  <option value="SQL">SQL</option>
+                  <option value="OS">OS</option>
+                  <option value="Computer Networks">Computer Networks</option>
+                  <option value="Aptitude">Aptitude</option>
+                </select>
+
+                <label for="cal-filter-type" class="sr-only">Filter by activity type</label>
+                <select id="cal-filter-type" class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface px-2.5 py-1.5 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                  <option value="ALL">All Types</option>
+                  <option value="Study">Study Task</option>
+                  <option value="DSA">DSA Practice</option>
+                  <option value="Revision">Revision</option>
+                </select>
+              </div>
+            </header>
+
+            <!-- Subtle Legend -->
+            <div class="px-5 py-2.5 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container flex flex-wrap items-center gap-4 text-label-sm font-label text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-light-success dark:bg-dark-success"></span>Completed</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-light-tertiary dark:bg-dark-tertiary"></span>Partial</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error"></span>Missed</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full border border-light-primary dark:border-dark-primary"></span>Planned</span>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Mon</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tue</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Wed</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Thu</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Fri</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sat</div>
+              <div class="py-2 text-center font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Sun</div>
+            </div>
+
+            <!-- Calendar Cells Grid -->
+            <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- Right Column: Daily Study Details & Upcoming Schedule -->
+          <div class="lg:col-span-4 flex flex-col gap-6">
+
+            <!-- 2. Daily Study Details -->
+            <section aria-labelledby="day-detail-heading" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
+                <div>
+                  <h2 id="day-detail-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Fri, Dec 4, 2026</h2>
+                  <p id="detail-status-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Today · 3h 15m logged</p>
+                </div>
+                <button id="detail-add-btn" type="button" class="px-2.5 py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest">+ Add</button>
+              </header>
+
+              <div class="p-5 flex flex-col gap-4">
+                <!-- Subjects & DSA Summary -->
+                <div class="flex flex-wrap items-center gap-1.5" id="detail-subjects"></div>
+
+                <div class="grid grid-cols-2 gap-3 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3">
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">DSA Problems</span>
+                    <span id="detail-dsa-count" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">2 / 3 solved</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Tasks Status</span>
+                    <span id="detail-tasks-count" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">2 done · 2 left</span>
+                  </div>
+                </div>
+
+                <!-- Sessions List -->
+                <div class="flex flex-col gap-2">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Activities &amp; Topics</span>
+                  <ul id="detail-activities-list" class="flex flex-col gap-2"></ul>
+                </div>
+
+                <!-- Study Notes -->
+                <div class="flex flex-col gap-1 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+                  <span class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Study Notes</span>
+                  <p id="detail-notes" class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface"></p>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Upcoming Schedule & Spaced Revisions -->
+            <section aria-labelledby="upcoming-heading" class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">
+                <div>
+                  <h2 id="upcoming-heading" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Upcoming &amp; Revisions</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Planned study &amp; Day 2/7/15/30 queue</p>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-tertiary dark:text-dark-tertiary" aria-hidden="true">upcoming</span>
+              </header>
+
+              <ul id="upcoming-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <!-- Populated by JS -->
+              </ul>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Plan / Edit Session Modal -->
+  <div id="session-modal" role="dialog" aria-modal="true" aria-labelledby="session-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60 dark:bg-dark-scrim/70">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+      <header class="flex items-center justify-between">
+        <h2 id="session-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Plan Study Session</h2>
+        <button id="close-session-modal" type="button" aria-label="Close modal" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="session-form" class="flex flex-col gap-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="m-date" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Date</label>
+            <input id="m-date" type="date" required class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="m-subject" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subject</label>
+            <select id="m-subject" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <option value="DSA">DSA</option>
+              <option value="OOP">OOP</option>
+              <option value="DBMS">DBMS</option>
+              <option value="SQL">SQL</option>
+              <option value="OS">OS</option>
+              <option value="Computer Networks">Computer Networks</option>
+              <option value="Aptitude">Aptitude</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="m-title" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Topic / Session Title</label>
+          <input id="m-title" type="text" required placeholder="e.g. Solve 3 Graph BFS Problems" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="m-type" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Type</label>
+            <select id="m-type" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <option value="Study">Study</option>
+              <option value="DSA">DSA</option>
+              <option value="Revision">Revision</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="m-mins" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Duration (min)</label>
+            <input id="m-mins" type="number" min="10" step="5" value="60" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="m-status" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Status</label>
+            <select id="m-status" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <option value="Planned">Planned</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <footer class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button id="cancel-session-modal" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container text-label-md font-label">Save Session</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reschedule Modal -->
+  <div id="reschedule-modal" role="dialog" aria-modal="true" aria-labelledby="resched-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60 dark:bg-dark-scrim/70">
+    <div class="w-full max-w-sm rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+      <h2 id="resched-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Reschedule Unfinished Task</h2>
+      <p id="resched-task-name" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"></p>
+      <div class="flex flex-col gap-1">
+        <label for="resched-date" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">New Target Date</label>
+        <input id="resched-date" type="date" value="2026-12-05" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 tabular-nums">
+      </div>
+      <footer class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="cancel-resched" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface">Cancel</button>
+        <button id="confirm-resched" type="button" class="px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container text-label-md font-label">Move Task</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const desktopToggle = document.getElementById('desktop-theme-toggle');
+      const mobileToggle = document.getElementById('mobile-theme-toggle');
+      const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+
+      function updateThemeUI(isDark) {
+        document.querySelectorAll('.theme-icon').forEach(function (icon) { icon.textContent = isDark ? 'light_mode' : 'dark_mode'; });
+        document.querySelectorAll('.theme-label').forEach(function (label) { label.textContent = isDark ? 'Light theme' : 'Dark theme'; });
+      }
+      function toggleTheme() {
+        const isDark = htmlEl.classList.toggle('dark');
+        updateThemeUI(isDark);
+        try { localStorage.setItem('preptrack-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem('preptrack-theme') === 'light') { htmlEl.classList.remove('dark'); updateThemeUI(false); }
+        else { updateThemeUI(true); }
+      } catch (e) { updateThemeUI(true); }
+      if (desktopToggle) desktopToggle.addEventListener('click', toggleTheme);
+      if (mobileToggle) mobileToggle.addEventListener('click', toggleTheme);
+      if (mobileMenuToggle && sidebar) {
+        mobileMenuToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden'); sidebar.classList.toggle('flex'); sidebar.classList.toggle('fixed');
+          sidebar.classList.toggle('inset-y-0'); sidebar.classList.toggle('left-0'); sidebar.classList.toggle('z-50'); sidebar.classList.toggle('w-64');
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.key === 't' || e.key === 'T') toggleTheme();
+      });
+
+      const TODAY = '2026-12-04';
+      let viewYear = 2026;
+      let viewMonth = 11; // 0-indexed (11 = December)
+      let selectedDate = TODAY;
+      let viewMode = 'month'; // 'month' | 'week'
+
+      // Calendar Events & Day Metadata
+      const dayEvents = {
+        '2026-12-01': [
+          { id: 1, subject: 'DSA', title: 'Binary Search on Answer (4)', type: 'DSA', mins: 135, status: 'Completed' },
+          { id: 2, subject: 'OOP', title: 'SOLID Principles', type: 'Study', mins: 90, status: 'Completed' },
+          { id: 3, subject: 'OS', title: 'CPU Scheduling', type: 'Study', mins: 85, status: 'Completed' }
+        ],
+        '2026-12-02': [
+          { id: 4, subject: 'DSA', title: 'Sliding Window (3)', type: 'DSA', mins: 105, status: 'Completed' },
+          { id: 5, subject: 'DBMS', title: 'ACID Transactions', type: 'Study', mins: 60, status: 'Completed' },
+          { id: 6, subject: 'SQL', title: 'Window Functions', type: 'Study', mins: 60, status: 'Planned' }
+        ],
+        '2026-12-03': [
+          { id: 7, subject: 'DSA', title: 'Linked Lists (4)', type: 'DSA', mins: 120, status: 'Completed' },
+          { id: 8, subject: 'OS', title: 'Semaphores & Mutex', type: 'Study', mins: 90, status: 'Completed' },
+          { id: 9, subject: 'Computer Networks', title: 'OSI & Subnetting', type: 'Study', mins: 75, status: 'Completed' }
+        ],
+        '2026-12-04': [
+          { id: 10, subject: 'DSA', title: 'Solve 3 Array problems', type: 'DSA', mins: 90, status: 'Completed' },
+          { id: 11, subject: 'OOP', title: 'Study Polymorphism', type: 'Study', mins: 45, status: 'Completed' },
+          { id: 12, subject: 'DBMS', title: 'Study Normalization', type: 'Study', mins: 60, status: 'Planned' },
+          { id: 13, subject: 'SQL', title: 'Practise 3 JOIN queries', type: 'Study', mins: 45, status: 'Planned' }
+        ],
+        '2026-12-05': [
+          { id: 14, subject: 'OS', title: 'Deadlocks (Day 7 Revision)', type: 'Revision', mins: 45, status: 'Planned' },
+          { id: 15, subject: 'DSA', title: 'Trees & BST Practice (3)', type: 'DSA', mins: 90, status: 'Planned' }
+        ],
+        '2026-12-06': [
+          { id: 16, subject: 'Computer Networks', title: 'TCP Handshake (Day 7 Rev)', type: 'Revision', mins: 40, status: 'Planned' },
+          { id: 17, subject: 'Aptitude', title: 'Data Interpretation Set', type: 'Study', mins: 60, status: 'Planned' }
+        ],
+        '2026-12-08': [
+          { id: 18, subject: 'DSA', title: 'Graphs BFS/DFS (Day 15 Rev)', type: 'Revision', mins: 60, status: 'Planned' }
+        ],
+        '2026-11-29': [
+          { id: 19, subject: 'DSA', title: 'DP Subsequence Set', type: 'DSA', mins: 60, status: 'Missed' }
+        ],
+        '2026-11-30': [
+          { id: 20, subject: 'DSA', title: 'Recursion Basics (3)', type: 'DSA', mins: 110, status: 'Completed' },
+          { id: 21, subject: 'Aptitude', title: 'Permutations & Prob', type: 'Study', mins: 80, status: 'Completed' }
+        ]
+      };
+
+      const dayNotes = {
+        '2026-12-04': "Completed Kadane's algorithm and OOP vtable notes. DBMS normalization and SQL joins scheduled for evening block.",
+        '2026-12-03': 'Strong momentum across Linked Lists and OS synchronization.',
+        '2026-12-02': 'Need to finish SQL Window Functions practice.',
+        '2026-12-01': 'All 3 planned sessions completed on target.'
+      };
+
+      const upcomingRevisions = [
+        { subject: 'DBMS', title: 'Normalization BCNF (Day 2)', due: 'Overdue · Dec 3', badge: 'Overdue', cls: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' },
+        { subject: 'OS', title: "Deadlocks & Banker's (Day 7)", due: 'Tomorrow · Dec 5', badge: 'Day 7', cls: 'bg-light-tertiary-container dark:bg-dark-tertiary-container text-light-on-tertiary-container dark:text-dark-on-tertiary-container' },
+        { subject: 'CN', title: 'TCP Congestion (Day 15)', due: 'Dec 6', badge: 'Day 15', cls: 'bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container' },
+        { subject: 'DSA', title: 'Valid Parentheses (Day 30)', due: 'Dec 10', badge: 'Day 30', cls: 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant' }
+      ];
+
+      let reschedulingInfo = null;
+
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+      function toIso(y, m, d) { return y + '-' + pad(m + 1) + '-' + pad(d); }
+      function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      function formatMins(m) {
+        if (!m) return '0m';
+        const h = Math.floor(m / 60), r = m % 60;
+        return h === 0 ? r + 'm' : h + 'h ' + (r < 10 ? '0' + r : r) + 'm';
+      }
+
+      function getFilteredEvents(iso) {
+        const sub = document.getElementById('cal-filter-subject').value;
+        const type = document.getElementById('cal-filter-type').value;
+        return (dayEvents[iso] || []).filter(function (ev) {
+          return (sub === 'ALL' || ev.subject === sub) && (type === 'ALL' || ev.type === type);
+        });
+      }
+
+      function renderCalendar() {
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        document.getElementById('calendar-month-label').textContent = monthNames[viewMonth] + ' ' + viewYear;
+
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        let cells = [];
+        if (viewMode === 'month') {
+          const firstDay = new Date(viewYear, viewMonth, 1);
+          const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0..Sun=6
+          const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+          const prevDays = new Date(viewYear, viewMonth, 0).getDate();
+
+          for (let i = startOffset - 1; i >= 0; i--) {
+            const pm = viewMonth === 0 ? 11 : viewMonth - 1;
+            const py = viewMonth === 0 ? viewYear - 1 : viewYear;
+            cells.push({ iso: toIso(py, pm, prevDays - i), day: prevDays - i, inMonth: false });
+          }
+          for (let d = 1; d <= daysInMonth; d++) {
+            cells.push({ iso: toIso(viewYear, viewMonth, d), day: d, inMonth: true });
+          }
+          let nextD = 1;
+          while (cells.length % 7 !== 0) {
+            const nm = viewMonth === 11 ? 0 : viewMonth + 1;
+            const ny = viewMonth === 11 ? viewYear + 1 : viewYear;
+            cells.push({ iso: toIso(ny, nm, nextD), day: nextD, inMonth: false });
+            nextD++;
+          }
+        } else {
+          // Weekly view around selectedDate
+          const parts = selectedDate.split('-');
+          const sel = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+          const offset = (sel.getDay() + 6) % 7;
+          const monday = new Date(sel);
+          monday.setDate(sel.getDate() - offset);
+          for (let i = 0; i < 7; i++) {
+            const dt = new Date(monday);
+            dt.setDate(monday.getDate() + i);
+            cells.push({ iso: toIso(dt.getFullYear(), dt.getMonth(), dt.getDate()), day: dt.getDate(), inMonth: dt.getMonth() === viewMonth });
+          }
+        }
+
+        cells.forEach(function (c) {
+          const evs = getFilteredEvents(c.iso);
+          const isToday = c.iso === TODAY;
+          const isSelected = c.iso === selectedDate;
+          const doneCount = evs.filter(function (e) { return e.status === 'Completed'; }).length;
+          const missedCount = evs.filter(function (e) { return e.status === 'Missed'; }).length;
+
+          let dotHtml = '';
+          if (evs.length > 0) {
+            if (missedCount > 0 && doneCount === 0) {
+              dotHtml = '<span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error" title="Missed"></span>';
+            } else if (doneCount === evs.length) {
+              dotHtml = '<span class="w-2 h-2 rounded-full bg-light-success dark:bg-dark-success" title="Completed"></span>';
+            } else if (doneCount > 0) {
+              dotHtml = '<span class="w-2 h-2 rounded-full bg-light-tertiary dark:bg-dark-tertiary" title="Partial"></span>';
+            } else {
+              dotHtml = '<span class="w-2 h-2 rounded-full border border-light-primary dark:border-dark-primary" title="Planned"></span>';
+            }
+          }
+
+          const cellBg = isSelected
+            ? 'bg-light-surface-container-high dark:bg-dark-surface-container-high'
+            : (c.inMonth ? 'bg-light-surface-container-low dark:bg-dark-surface-container-low hover:bg-light-surface-container dark:hover:bg-dark-surface-container' : 'bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest opacity-60');
+
+          const dayNumCls = isToday
+            ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm'
+            : 'font-mono text-mono-sm ' + (c.inMonth ? 'text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-variant dark:text-dark-on-surface-variant');
+
+          const chips = evs.slice(0, viewMode === 'week' ? 4 : 2).map(function (ev) {
+            const isPlan = ev.status === 'Planned';
+            const chipCls = isPlan
+              ? 'border border-dashed border-light-outline dark:border-dark-outline text-light-on-surface-variant dark:text-dark-on-surface-variant'
+              : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface';
+            return '<div class="px-1.5 py-0.5 rounded-sm font-label text-label-sm truncate ' + chipCls + '">' + escapeHtml(ev.subject) + ': ' + escapeHtml(ev.title) + '</div>';
+          }).join('');
+
+          const extra = evs.length > (viewMode === 'week' ? 4 : 2)
+            ? '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">+' + (evs.length - (viewMode === 'week' ? 4 : 2)) + ' more</span>'
+            : '';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-iso', c.iso);
+          btn.className = 'cal-cell text-left p-2 flex flex-col justify-between gap-1.5 transition-colors duration-state-change ' + (viewMode === 'week' ? 'min-h-40' : 'min-h-24') + ' ' + cellBg;
+          btn.innerHTML =
+            '<div class="flex items-center justify-between gap-1 w-full">' +
+              '<span class="' + dayNumCls + '">' + c.day + '</span>' +
+              dotHtml +
+            '</div>' +
+            '<div class="flex flex-col gap-1 w-full overflow-hidden">' + chips + extra + '</div>';
+
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderDetail() {
+        const parts = selectedDate.split('-');
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        const label = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        document.getElementById('day-detail-heading').textContent = label;
+
+        const evs = dayEvents[selectedDate] || [];
+        const totalMins = evs.reduce(function (a, e) { return a + (e.status === 'Completed' ? e.mins : 0); }, 0);
+        const doneTasks = evs.filter(function (e) { return e.status === 'Completed'; }).length;
+        const pendingTasks = evs.length - doneTasks;
+
+        document.getElementById('detail-status-sub').textContent = (selectedDate === TODAY ? 'Today · ' : '') + formatMins(totalMins) + ' completed';
+        document.getElementById('detail-tasks-count').textContent = doneTasks + ' done · ' + pendingTasks + ' left';
+
+        const dsaTotal = evs.filter(function (e) { return e.type === 'DSA'; }).length;
+        const dsaDone = evs.filter(function (e) { return e.type === 'DSA' && e.status === 'Completed'; }).length;
+        document.getElementById('detail-dsa-count').textContent = dsaDone + ' / ' + dsaTotal + ' sessions';
+
+        const subWrap = document.getElementById('detail-subjects');
+        const subs = Array.from(new Set(evs.map(function (e) { return e.subject; })));
+        subWrap.innerHTML = subs.length === 0
+          ? '<span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No subjects scheduled</span>'
+          : subs.map(function (s) {
+            return '<span data-component-id="badge-subject" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant"><span data-design-text-token="mono-sm" class="font-mono text-mono-sm">' + escapeHtml(s) + '</span></span>';
+          }).join('');
+
+        const actList = document.getElementById('detail-activities-list');
+        actList.innerHTML = evs.length === 0
+          ? '<li class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No activities logged or planned for this date.</li>'
+          : evs.map(function (ev) {
+            const statusCls = ev.status === 'Completed'
+              ? 'text-light-success dark:text-dark-success'
+              : (ev.status === 'Missed' ? 'text-light-error dark:text-dark-error' : 'text-light-primary dark:text-dark-primary');
+            const reschedBtn = ev.status !== 'Completed'
+              ? '<button type="button" data-resched-id="' + ev.id + '" class="resched-btn font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">Reschedule</button>'
+              : '';
+            return '<li class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant p-3 flex flex-col gap-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">' + escapeHtml(ev.title) + '</span>' +
+                '<span class="font-mono text-mono-sm ' + statusCls + '">' + ev.status + '</span>' +
+              '</div>' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(ev.subject) + ' · ' + formatMins(ev.mins) + '</span>' +
+                reschedBtn +
+              '</div>' +
+            '</li>';
+          }).join('');
+
+        document.getElementById('detail-notes').textContent = dayNotes[selectedDate] || 'No study notes recorded for this date.';
+      }
+
+      function renderUpcoming() {
+        const list = document.getElementById('upcoming-list');
+        list.innerHTML = upcomingRevisions.map(function (u) {
+          return '<li class="px-5 py-3.5 flex items-center justify-between gap-3">' +
+            '<div class="flex flex-col gap-0.5 min-w-0">' +
+              '<span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">' + escapeHtml(u.title) + '</span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(u.subject) + ' · ' + escapeHtml(u.due) + '</span>' +
+            '</div>' +
+            '<span class="shrink-0 px-2 py-0.5 rounded-sm font-label text-label-sm ' + u.cls + '">' + escapeHtml(u.badge) + '</span>' +
+          '</li>';
+        }).join('');
+      }
+
+      document.getElementById('calendar-grid').addEventListener('click', function (e) {
+        const cell = e.target.closest('.cal-cell');
+        if (cell) {
+          selectedDate = cell.getAttribute('data-iso');
+          renderCalendar();
+          renderDetail();
+        }
+      });
+
+      document.getElementById('prev-month-btn').addEventListener('click', function () {
+        if (viewMonth === 0) { viewMonth = 11; viewYear -= 1; } else { viewMonth -= 1; }
+        renderCalendar();
+      });
+      document.getElementById('next-month-btn').addEventListener('click', function () {
+        if (viewMonth === 11) { viewMonth = 0; viewYear += 1; } else { viewMonth += 1; }
+        renderCalendar();
+      });
+      document.getElementById('jump-today-btn').addEventListener('click', function () {
+        viewYear = 2026; viewMonth = 11; selectedDate = TODAY;
+        renderCalendar(); renderDetail();
+      });
+
+      const vMonthBtn = document.getElementById('view-month-btn');
+      const vWeekBtn = document.getElementById('view-week-btn');
+      vMonthBtn.addEventListener('click', function () {
+        viewMode = 'month';
+        vMonthBtn.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+        vWeekBtn.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+        renderCalendar();
+      });
+      vWeekBtn.addEventListener('click', function () {
+        viewMode = 'week';
+        vWeekBtn.classList.add('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+        vMonthBtn.classList.remove('bg-light-surface-container-high', 'dark:bg-dark-surface-container-high', 'text-light-on-surface', 'dark:text-dark-on-surface');
+        renderCalendar();
+      });
+
+      document.getElementById('cal-filter-subject').addEventListener('change', renderCalendar);
+      document.getElementById('cal-filter-type').addEventListener('change', renderCalendar);
+
+      // Plan Session Modal
+      const sessionModal = document.getElementById('session-modal');
+      function openPlanModal() {
+        document.getElementById('session-form').reset();
+        document.getElementById('m-date').value = selectedDate;
+        sessionModal.classList.remove('hidden');
+        document.getElementById('m-title').focus();
+      }
+      document.getElementById('open-plan-modal-btn').addEventListener('click', openPlanModal);
+      document.getElementById('detail-add-btn').addEventListener('click', openPlanModal);
+      document.getElementById('close-session-modal').addEventListener('click', function () { sessionModal.classList.add('hidden'); });
+      document.getElementById('cancel-session-modal').addEventListener('click', function () { sessionModal.classList.add('hidden'); });
+      document.getElementById('session-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const d = document.getElementById('m-date').value || selectedDate;
+        if (!dayEvents[d]) dayEvents[d] = [];
+        dayEvents[d].push({
+          id: Date.now(),
+          subject: document.getElementById('m-subject').value,
+          title: document.getElementById('m-title').value.trim(),
+          type: document.getElementById('m-type').value,
+          mins: Number(document.getElementById('m-mins').value) || 45,
+          status: document.getElementById('m-status').value
+        });
+        selectedDate = d;
+        sessionModal.classList.add('hidden');
+        renderCalendar();
+        renderDetail();
+      });
+
+      // Reschedule Modal
+      const reschedModal = document.getElementById('reschedule-modal');
+      document.getElementById('detail-activities-list').addEventListener('click', function (e) {
+        const btn = e.target.closest('.resched-btn');
+        if (btn) {
+          const id = Number(btn.getAttribute('data-resched-id'));
+          const ev = (dayEvents[selectedDate] || []).find(function (x) { return x.id === id; });
+          if (ev) {
+            reschedulingInfo = { fromDate: selectedDate, id: id, ev: ev };
+            document.getElementById('resched-task-name').textContent = ev.subject + ': ' + ev.title;
+            reschedModal.classList.remove('hidden');
+          }
+        }
+      });
+      document.getElementById('cancel-resched').addEventListener('click', function () { reschedModal.classList.add('hidden'); reschedulingInfo = null; });
+      document.getElementById('confirm-resched').addEventListener('click', function () {
+        if (reschedulingInfo) {
+          const targetDate = document.getElementById('resched-date').value;
+          dayEvents[reschedulingInfo.fromDate] = dayEvents[reschedulingInfo.fromDate].filter(function (x) { return x.id !== reschedulingInfo.id; });
+          if (!dayEvents[targetDate]) dayEvents[targetDate] = [];
+          dayEvents[targetDate].push(reschedulingInfo.ev);
+          reschedulingInfo = null;
+          reschedModal.classList.add('hidden');
+          renderCalendar();
+          renderDetail();
+        }
+      });
+
+      renderCalendar();
+      renderDetail();
+      renderUpcoming();
+    })();
+  </script>
+
+
+</body></html>

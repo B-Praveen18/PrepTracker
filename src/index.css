@@ -1,17 +1,80 @@
+@import "@fontsource-variable/red-hat-display";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource/source-code-pro/500.css";
 @import "tailwindcss";
+
+/*
+ * PrepTrack design system (from Stitch export, dark theme).
+ * The default Tailwind slate/indigo/emerald/amber/rose scales are remapped onto the
+ * design-system tokens so every screen picks up the palette without per-class edits.
+ * Semantic tokens (bg-surface, text-on-surface, ...) are available for new code.
+ */
+@theme {
+  --font-sans: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Red Hat Display Variable', 'Instrument Sans Variable', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, monospace;
+
+  --radius-lg: 0.375rem; /* 6px: buttons, inputs, rows */
+  --radius-xl: 0.5rem; /* 8px: cards */
+
+  --color-surface: #121319;
+  --color-surface-lowest: #0d0e14;
+  --color-surface-low: #1b1b22;
+  --color-surface-container: #1f1f26;
+  --color-surface-high: #292930;
+  --color-surface-highest: #34343b;
+  --color-on-surface: #e4e1eb;
+  --color-on-surface-variant: #c6c5d5;
+  --color-outline: #908f9e;
+  --color-outline-variant: #454652;
+  --color-primary: #bdc2ff;
+  --color-primary-container: #5e6ad2;
+  --color-success: #74daa0;
+  --color-tertiary: #ffb867;
+  --color-error: #ffb4ab;
+
+  --color-slate-50: #f2eff9;
+  --color-slate-100: #e4e1eb;
+  --color-slate-200: #e4e1eb;
+  --color-slate-300: #c6c5d5;
+  --color-slate-400: #a9a8b8;
+  --color-slate-500: #908f9e;
+  --color-slate-600: #5f5f6e;
+  --color-slate-700: #454652;
+  --color-slate-800: #2e2e36;
+  --color-slate-900: #1b1b22;
+  --color-slate-950: #121319;
+
+  --color-indigo-200: #d9dcff;
+  --color-indigo-300: #bdc2ff;
+  --color-indigo-400: #bdc2ff;
+  --color-indigo-500: #5e6ad2;
+  --color-indigo-600: #4854bb;
+
+  --color-emerald-200: #9cf0be;
+  --color-emerald-300: #74daa0;
+  --color-emerald-400: #74daa0;
+  --color-emerald-500: #2f8f5b;
+  --color-emerald-600: #1b6e42;
+
+  --color-amber-200: #ffdcae;
+  --color-amber-300: #ffb867;
+  --color-amber-400: #ffb867;
+  --color-amber-500: #a56500;
+  --color-amber-600: #834f00;
+
+  --color-rose-200: #ffdad6;
+  --color-rose-300: #ffb4ab;
+  --color-rose-400: #ffb4ab;
+  --color-rose-500: #d9534f;
+}
 
 @layer base {
   html,
   body,
   #root {
     height: 100%;
-    font-family:
-      'Segoe UI Variable',
-      'Segoe UI',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      sans-serif;
+    font-family: var(--font-sans);
   }
 }
 
@@ -21,14 +84,30 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #121319;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #454652;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #5f5f6e;
+}
+
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.15px;
+  }
+  body {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
 }

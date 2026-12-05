@@ -1,0 +1,945 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepTrack — Subject Tracker</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-success': '#1B6E42',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#D3F4DF',
+        'light-on-success-container': '#0B4627',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-success': '#74DAA0',
+        'dark-on-success': '#00391D',
+        'dark-success-container': '#165232',
+        'dark-on-success-container': '#9CF0BE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container dark:selection:bg-dark-primary-container dark:selection:text-dark-on-primary-container">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">PrepTrack</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="mobile-theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg theme-icon" aria-hidden="true">light_mode</span>
+        </button>
+        <button id="mobile-menu-toggle" type="button" aria-label="Open navigation menu" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Persistent Left Sidebar (Exact Shell Parity) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 min-h-[1024px] bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-r border-light-outline-variant dark:border-dark-outline-variant justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-4">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">terminal</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-none">PrepTrack</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-0.5">Placement Workspace</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="#dashboard" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+          </a>
+          <a href="#daily-tracker" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Daily Tracker</span>
+          </a>
+          <a href="#dsa-practice" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">code</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">DSA Practice</span>
+          </a>
+          <a href="#subject-tracker" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary" aria-hidden="true">library_books</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Subject Tracker</span>
+          </a>
+          <a href="#revision-tracker" class="flex items-center justify-between gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">history_edu</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Revision Tracker</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container tabular-nums">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">3</span>
+            </span>
+          </a>
+          <a href="#study-calendar" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Study Calendar</span>
+          </a>
+          <a href="#analytics" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Analytics</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Theme Switch & Profile -->
+      <div class="p-4 border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
+        <button id="desktop-theme-toggle" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-title-md theme-icon" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md theme-label">Light theme</span>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">T</span>
+        </button>
+
+        <div class="flex items-center gap-3 px-2 py-1">
+          <div class="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md">AM</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Aarav Mehta</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">B.Tech CSE · 2027</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 min-w-0 bg-light-surface dark:bg-dark-surface">
+      <div class="max-w-7xl mx-auto px-6 py-7 lg:px-8 lg:py-8 flex flex-col gap-7">
+
+        <!-- VIEW 1: ALL SUBJECTS OVERVIEW -->
+        <div id="overview-view" class="flex flex-col gap-7">
+          <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Subject Tracker</h1>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Manage placement subjects, custom courses, topic checklists, and weekly hour targets.</p>
+            </div>
+
+            <div class="flex items-center gap-3 shrink-0">
+              <button id="open-add-subject-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-opacity duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Subject</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Summary KPIs -->
+          <section aria-label="Subject summary metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Active Subjects</h2>
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">library_books</span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <p id="kpi-subjects-total" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">8</p>
+                <p id="kpi-subjects-split" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">7 placement · 1 custom course</p>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Topics Completed</h2>
+                <span class="material-symbols-outlined text-title-md text-light-success dark:text-dark-success" aria-hidden="true">task_alt</span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <p id="kpi-topics-done" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">28 / 44</p>
+                <p id="kpi-topics-pending" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">16 topics remaining</p>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Total Study Hours</h2>
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">schedule</span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <p id="kpi-total-hours" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">148.5 hrs</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cumulative across all subjects</p>
+              </div>
+            </article>
+
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-3">
+              <header class="flex items-center justify-between gap-2">
+                <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Weekly Target Progress</h2>
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">track_changes</span>
+              </header>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <p id="kpi-weekly-hours" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">22.3h</p>
+                  <span id="kpi-weekly-target" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">/ 32h target</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                  <div id="kpi-weekly-bar" class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 70%"></div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- Search & Filter Bar -->
+          <section aria-label="Filter subjects" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <label for="search-subjects" class="sr-only">Search subjects or topics</label>
+              <input id="search-subjects" type="text" placeholder="Search subjects or topics..." class="w-64 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-body-md font-body text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant px-3 py-1.5 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+
+              <label for="filter-category" class="sr-only">Filter by category</label>
+              <select id="filter-category" class="rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface px-3 py-1.5 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                <option value="ALL">All Categories</option>
+                <option value="Placement Core">Placement Core</option>
+                <option value="Custom Course">Custom Courses</option>
+              </select>
+            </div>
+            <span id="subjects-showing-count" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">8 subjects</span>
+          </section>
+
+          <!-- Subjects Grid -->
+          <section aria-label="Subjects list" id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </section>
+        </div>
+
+        <!-- VIEW 2: INDIVIDUAL SUBJECT DETAIL VIEW -->
+        <div id="detail-view" class="hidden flex flex-col gap-6">
+          <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <button id="back-to-subjects-btn" type="button" class="inline-flex items-center gap-1.5 text-label-md font-label text-light-primary dark:text-dark-primary hover:underline self-start">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span>Back to All Subjects</span>
+              </button>
+              <div class="flex flex-wrap items-center gap-3">
+                <h1 id="detail-title" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Subject Name</h1>
+                <span id="detail-category-badge" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Placement Core</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="detail-add-topic-btn" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-opacity duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Add Topic</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Subject Detail KPIs -->
+          <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Topic Progress</span>
+              <div class="flex items-baseline justify-between">
+                <p id="detail-pct" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0%</p>
+                <span id="detail-topic-counts" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">0 / 0 topics</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">
+                <div id="detail-pct-bar" class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: 0%"></div>
+              </div>
+            </article>
+
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Subject Study Hours</span>
+              <p id="detail-hours" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0 hrs</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Total logged for this subject</span>
+            </article>
+
+            <article class="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Weekly Target</span>
+              <p id="detail-weekly" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface tabular-nums">0h / 0h</p>
+              <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">This week&#39;s pacing</span>
+            </article>
+          </section>
+
+          <!-- Detail Split: Topics Checklist & Topic-wise Historical Records -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Topics Checklist -->
+            <section class="lg:col-span-7 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex flex-wrap items-center justify-between gap-3">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Topics Checklist</h2>
+                <div class="flex items-center gap-2">
+                  <label for="detail-topic-search" class="sr-only">Search topics</label>
+                  <input id="detail-topic-search" type="text" placeholder="Filter topics..." class="w-40 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-body-sm px-2.5 py-1 text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                  <label for="detail-topic-status" class="sr-only">Filter topic status</label>
+                  <select id="detail-topic-status" class="rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label px-2.5 py-1 text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+                    <option value="ALL">All</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="PENDING">Pending</option>
+                  </select>
+                </div>
+              </header>
+              <ul id="detail-topics-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <!-- Populated by JS -->
+              </ul>
+            </section>
+
+            <!-- Topic-wise Historical Study Records -->
+            <section class="lg:col-span-5 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant overflow-hidden">
+              <header class="px-5 py-4 border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
+                <div>
+                  <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Historical Study Records</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Topic-wise logged sessions</p>
+                </div>
+                <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">history</span>
+              </header>
+              <ul id="detail-history-list" class="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+                <!-- Populated by JS -->
+              </ul>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Subject Modal -->
+  <div id="subject-modal" role="dialog" aria-modal="true" aria-labelledby="subject-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60 dark:bg-dark-scrim/70">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+      <header class="flex items-center justify-between">
+        <h2 id="subject-modal-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Add Subject</h2>
+        <button id="close-subject-modal" type="button" aria-label="Close modal" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="subject-form" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="s-name" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Subject or Course Name</label>
+          <input id="s-name" type="text" required placeholder="e.g. System Design" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="s-category" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Category</label>
+            <select id="s-category" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+              <option value="Placement Core">Placement Core</option>
+              <option value="Custom Course">Custom Course</option>
+            </select>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="s-weekly-target" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Weekly Target (hrs)</label>
+            <input id="s-weekly-target" type="number" min="1" step="0.5" value="4" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+          </div>
+        </div>
+        <footer class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button id="cancel-subject-modal" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container text-label-md font-label">Save Subject</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Topic Modal -->
+  <div id="add-topic-modal" role="dialog" aria-modal="true" aria-labelledby="add-topic-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60 dark:bg-dark-scrim/70">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+      <header class="flex items-center justify-between">
+        <h2 id="add-topic-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Add Topic</h2>
+        <button id="close-add-topic-modal" type="button" aria-label="Close modal" class="text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="add-topic-form" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1">
+          <label for="t-name" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Topic Name</label>
+          <input id="t-name" type="text" required placeholder="e.g. Consistent Hashing" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="t-hours" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Study Hours Logged</label>
+          <input id="t-hours" type="number" min="0" step="0.5" value="1" class="w-full rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant text-body-md text-light-on-surface dark:text-dark-on-surface px-3 py-2 tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus:ring-0">
+        </div>
+        <footer class="flex items-center justify-end gap-2 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+          <button id="cancel-add-topic-modal" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container text-label-md font-label">Add Topic</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Subject Confirmation Modal -->
+  <div id="delete-subject-modal" role="dialog" aria-modal="true" aria-labelledby="del-sub-title" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-light-scrim/60 dark:bg-dark-scrim/70">
+    <div class="w-full max-w-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-6 flex flex-col gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <h2 id="del-sub-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Delete Subject</h2>
+          <p id="del-sub-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Are you sure you want to remove this subject and its topics?</p>
+        </div>
+      </div>
+      <footer class="flex items-center justify-end gap-2.5 pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
+        <button id="cancel-del-sub" type="button" class="px-4 py-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline-variant dark:border-dark-outline-variant text-label-md font-label text-light-on-surface dark:text-dark-on-surface">Cancel</button>
+        <button id="confirm-del-sub" type="button" class="px-4 py-2 rounded bg-light-error dark:bg-dark-error text-light-on-error dark:text-dark-on-error text-label-md font-label">Delete Subject</button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const htmlEl = document.documentElement;
+      const desktopToggle = document.getElementById('desktop-theme-toggle');
+      const mobileToggle = document.getElementById('mobile-theme-toggle');
+      const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+      const sidebar = document.getElementById('sidebar');
+
+      function updateThemeUI(isDark) {
+        document.querySelectorAll('.theme-icon').forEach(function (icon) { icon.textContent = isDark ? 'light_mode' : 'dark_mode'; });
+        document.querySelectorAll('.theme-label').forEach(function (label) { label.textContent = isDark ? 'Light theme' : 'Dark theme'; });
+      }
+      function toggleTheme() {
+        const isDark = htmlEl.classList.toggle('dark');
+        updateThemeUI(isDark);
+        try { localStorage.setItem('preptrack-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      }
+      try {
+        if (localStorage.getItem('preptrack-theme') === 'light') { htmlEl.classList.remove('dark'); updateThemeUI(false); }
+        else { updateThemeUI(true); }
+      } catch (e) { updateThemeUI(true); }
+      if (desktopToggle) desktopToggle.addEventListener('click', toggleTheme);
+      if (mobileToggle) mobileToggle.addEventListener('click', toggleTheme);
+      if (mobileMenuToggle && sidebar) {
+        mobileMenuToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden'); sidebar.classList.toggle('flex'); sidebar.classList.toggle('fixed');
+          sidebar.classList.toggle('inset-y-0'); sidebar.classList.toggle('left-0'); sidebar.classList.toggle('z-50'); sidebar.classList.toggle('w-64');
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+        if (e.key === 't' || e.key === 'T') toggleTheme();
+      });
+
+      let subjects = [
+        {
+          id: 1, name: 'DSA', category: 'Placement Core', totalHours: 52.0, weeklyLogged: 7.5, weeklyTarget: 10,
+          topics: [
+            { id: 101, name: 'Arrays & Prefix Sums', completed: true, hours: 12.0, lastStudied: '2026-12-04' },
+            { id: 102, name: 'Sliding Window & Two Pointers', completed: true, hours: 9.5, lastStudied: '2026-12-03' },
+            { id: 103, name: 'Binary Search on Answer', completed: true, hours: 8.0, lastStudied: '2026-12-01' },
+            { id: 104, name: 'Linked Lists & Fast/Slow Pointers', completed: true, hours: 7.5, lastStudied: '2026-12-03' },
+            { id: 105, name: 'Graphs & Shortest Paths', completed: false, hours: 9.0, lastStudied: '2026-11-30' },
+            { id: 106, name: 'Dynamic Programming Patterns', completed: false, hours: 6.0, lastStudied: '2026-11-29' }
+          ],
+          history: [
+            { date: '2026-12-04', topic: 'Arrays & Prefix Sums', duration: '1h 30m', note: 'Solved 3 array problems (Kadane, Subarray Sum K).' },
+            { date: '2026-12-03', topic: 'Linked Lists & Fast/Slow Pointers', duration: '2h 00m', note: 'Cycle detection & k-group reversal.' }
+          ]
+        },
+        {
+          id: 2, name: 'OOP', category: 'Placement Core', totalHours: 16.5, weeklyLogged: 2.5, weeklyTarget: 3,
+          topics: [
+            { id: 201, name: 'Encapsulation & Abstraction', completed: true, hours: 4.0, lastStudied: '2026-11-26' },
+            { id: 202, name: 'Inheritance & Diamond Problem', completed: true, hours: 4.5, lastStudied: '2026-11-28' },
+            { id: 203, name: 'Polymorphism & Virtual Tables', completed: true, hours: 4.0, lastStudied: '2026-12-04' },
+            { id: 204, name: 'SOLID Principles', completed: true, hours: 4.0, lastStudied: '2026-12-01' },
+            { id: 205, name: 'Design Patterns (Factory, Singleton)', completed: false, hours: 0, lastStudied: '—' }
+          ],
+          history: [
+            { date: '2026-12-04', topic: 'Polymorphism & Virtual Tables', duration: '45m', note: 'Compile-time vs runtime binding & vtable layout.' },
+            { date: '2026-12-01', topic: 'SOLID Principles', duration: '1h 30m', note: 'Reviewed Liskov Substitution & Dependency Inversion.' }
+          ]
+        },
+        {
+          id: 3, name: 'DBMS', category: 'Placement Core', totalHours: 21.0, weeklyLogged: 3.0, weeklyTarget: 4,
+          topics: [
+            { id: 301, name: 'ER Diagrams & Relational Model', completed: true, hours: 5.0, lastStudied: '2026-11-25' },
+            { id: 302, name: 'Normalization (1NF to BCNF)', completed: false, hours: 6.0, lastStudied: '2026-12-04' },
+            { id: 303, name: 'ACID & Concurrency Control', completed: true, hours: 5.5, lastStudied: '2026-12-02' },
+            { id: 304, name: 'Indexing & B+ Trees', completed: false, hours: 4.5, lastStudied: '2026-11-27' }
+          ],
+          history: [
+            { date: '2026-12-04', topic: 'Normalization (1NF to BCNF)', duration: '1h 00m', note: 'Functional dependencies & lossless join.' },
+            { date: '2026-12-02', topic: 'ACID & Concurrency Control', duration: '1h 00m', note: 'Conflict serializability precedence graphs.' }
+          ]
+        },
+        {
+          id: 4, name: 'SQL', category: 'Placement Core', totalHours: 14.0, weeklyLogged: 2.0, weeklyTarget: 3,
+          topics: [
+            { id: 401, name: 'SELECT, GROUP BY & HAVING', completed: true, hours: 4.0, lastStudied: '2026-11-24' },
+            { id: 402, name: 'INNER, LEFT & SELF JOINs', completed: true, hours: 4.5, lastStudied: '2026-12-04' },
+            { id: 403, name: 'Subqueries & CTEs', completed: true, hours: 3.5, lastStudied: '2026-11-29' },
+            { id: 404, name: 'Window Functions (RANK, ROW_NUMBER)', completed: false, hours: 2.0, lastStudied: '2026-12-02' }
+          ],
+          history: [
+            { date: '2026-12-02', topic: 'Window Functions', duration: '1h 00m', note: 'Practised top-N per group queries.' }
+          ]
+        },
+        {
+          id: 5, name: 'OS', category: 'Placement Core', totalHours: 18.5, weeklyLogged: 3.0, weeklyTarget: 4,
+          topics: [
+            { id: 501, name: 'Processes vs Threads', completed: true, hours: 4.0, lastStudied: '2026-11-26' },
+            { id: 502, name: 'CPU Scheduling Algorithms', completed: true, hours: 5.0, lastStudied: '2026-12-01' },
+            { id: 503, name: 'Synchronization & Semaphores', completed: true, hours: 4.5, lastStudied: '2026-12-03' },
+            { id: 504, name: 'Deadlocks & Banker Algorithm', completed: false, hours: 3.0, lastStudied: '2026-11-28' },
+            { id: 505, name: 'Virtual Memory & Paging', completed: false, hours: 2.0, lastStudied: '2026-11-22' }
+          ],
+          history: [
+            { date: '2026-12-03', topic: 'Synchronization & Semaphores', duration: '1h 30m', note: 'Producer-consumer & mutex locks.' }
+          ]
+        },
+        {
+          id: 6, name: 'Computer Networks', category: 'Placement Core', totalHours: 12.5, weeklyLogged: 2.3, weeklyTarget: 3,
+          topics: [
+            { id: 601, name: 'OSI & TCP/IP Reference Models', completed: true, hours: 4.0, lastStudied: '2026-12-03' },
+            { id: 602, name: 'IPv4 Subnetting & CIDR', completed: false, hours: 3.5, lastStudied: '2026-11-27' },
+            { id: 603, name: 'TCP 3-Way Handshake & Congestion', completed: true, hours: 3.0, lastStudied: '2026-11-30' },
+            { id: 604, name: 'DNS, HTTP/HTTPS & TLS', completed: false, hours: 2.0, lastStudied: '2026-11-25' }
+          ],
+          history: [
+            { date: '2026-12-03', topic: 'OSI & TCP/IP Reference Models', duration: '1h 15m', note: 'ARP & DNS resolution walk-through.' }
+          ]
+        },
+        {
+          id: 7, name: 'Aptitude', category: 'Placement Core', totalHours: 10.0, weeklyLogged: 2.0, weeklyTarget: 3,
+          topics: [
+            { id: 701, name: 'Percentages, Profit & Loss', completed: true, hours: 3.0, lastStudied: '2026-11-24' },
+            { id: 702, name: 'Time, Speed & Distance', completed: true, hours: 3.5, lastStudied: '2026-12-03' },
+            { id: 703, name: 'Permutations & Probability', completed: true, hours: 3.5, lastStudied: '2026-11-30' },
+            { id: 704, name: 'Data Interpretation Sets', completed: false, hours: 0, lastStudied: '—' }
+          ],
+          history: [
+            { date: '2026-12-03', topic: 'Time, Speed & Distance', duration: '45m', note: 'Solved 15 timed questions.' }
+          ]
+        },
+        {
+          id: 8, name: 'System Design', category: 'Custom Course', totalHours: 4.0, weeklyLogged: 0.0, weeklyTarget: 2,
+          topics: [
+            { id: 801, name: 'Load Balancing & Caching', completed: true, hours: 2.5, lastStudied: '2026-11-28' },
+            { id: 802, name: 'Database Sharding & Replication', completed: false, hours: 1.5, lastStudied: '2026-11-29' },
+            { id: 803, name: 'Rate Limiter & URL Shortener', completed: false, hours: 0, lastStudied: '—' }
+          ],
+          history: [
+            { date: '2026-11-29', topic: 'Database Sharding & Replication', duration: '1h 30m', note: 'Consistent hashing & leader-follower replication.' }
+          ]
+        }
+      ];
+
+      let selectedSubjectId = null;
+      let editingSubjectId = null;
+      let deletingSubjectId = null;
+
+      const overviewView = document.getElementById('overview-view');
+      const detailView = document.getElementById('detail-view');
+      const subjectsGrid = document.getElementById('subjects-grid');
+      const searchSubjectsEl = document.getElementById('search-subjects');
+      const filterCategoryEl = document.getElementById('filter-category');
+      const subjectsShowingEl = document.getElementById('subjects-showing-count');
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function renderOverview() {
+        const totalSub = subjects.length;
+        const coreCount = subjects.filter(function (s) { return s.category === 'Placement Core'; }).length;
+        const customCount = totalSub - coreCount;
+
+        let allTopics = 0, doneTopics = 0, totalHrs = 0, weekLogged = 0, weekTarget = 0;
+        subjects.forEach(function (s) {
+          allTopics += s.topics.length;
+          doneTopics += s.topics.filter(function (t) { return t.completed; }).length;
+          totalHrs += s.totalHours;
+          weekLogged += s.weeklyLogged;
+          weekTarget += s.weeklyTarget;
+        });
+
+        document.getElementById('kpi-subjects-total').textContent = totalSub;
+        document.getElementById('kpi-subjects-split').textContent = coreCount + ' placement · ' + customCount + ' custom';
+        document.getElementById('kpi-topics-done').textContent = doneTopics + ' / ' + allTopics;
+        document.getElementById('kpi-topics-pending').textContent = (allTopics - doneTopics) + ' topics remaining';
+        document.getElementById('kpi-total-hours').textContent = totalHrs.toFixed(1) + ' hrs';
+        document.getElementById('kpi-weekly-hours').textContent = weekLogged.toFixed(1) + 'h';
+        document.getElementById('kpi-weekly-target').textContent = '/ ' + weekTarget + 'h target';
+        const weekPct = weekTarget > 0 ? Math.min(100, Math.round((weekLogged / weekTarget) * 100)) : 0;
+        document.getElementById('kpi-weekly-bar').style.width = weekPct + '%';
+
+        const q = searchSubjectsEl.value.trim().toLowerCase();
+        const cat = filterCategoryEl.value;
+        const filtered = subjects.filter(function (s) {
+          const matchCat = cat === 'ALL' || s.category === cat;
+          const matchQ = !q || s.name.toLowerCase().includes(q) || s.topics.some(function (t) { return t.name.toLowerCase().includes(q); });
+          return matchCat && matchQ;
+        });
+
+        subjectsShowingEl.textContent = filtered.length + ' subject' + (filtered.length === 1 ? '' : 's');
+        subjectsGrid.innerHTML = '';
+
+        filtered.forEach(function (s) {
+          const tTotal = s.topics.length;
+          const tDone = s.topics.filter(function (t) { return t.completed; }).length;
+          const tPending = tTotal - tDone;
+          const pct = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : 0;
+
+          const card = document.createElement('article');
+          card.className = 'rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-5 flex flex-col justify-between gap-4 hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-state-change';
+
+          card.innerHTML =
+            '<div class="flex flex-col gap-3">' +
+              '<header class="flex items-start justify-between gap-2">' +
+                '<div class="flex flex-col gap-1 min-w-0">' +
+                  '<h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">' + escapeHtml(s.name) + '</h3>' +
+                  '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(s.category) + '</span>' +
+                '</div>' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-light-primary dark:text-dark-primary tabular-nums shrink-0">' + pct + '%</span>' +
+              '</header>' +
+              '<div class="w-full h-1.5 rounded-full bg-light-surface-container-highest dark:bg-dark-surface-container-highest overflow-hidden">' +
+                '<div class="h-full rounded-full bg-light-primary-container dark:bg-dark-primary-container" style="width: ' + pct + '%"></div>' +
+              '</div>' +
+              '<div class="grid grid-cols-2 gap-2 pt-1">' +
+                '<div class="flex flex-col">' +
+                  '<span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Topics</span>' +
+                  '<span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">' + tDone + '/' + tTotal + ' done · ' + tPending + ' left</span>' +
+                '</div>' +
+                '<div class="flex flex-col">' +
+                  '<span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Weekly Target</span>' +
+                  '<span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">' + s.weeklyLogged + 'h / ' + s.weeklyTarget + 'h (' + s.totalHours + 'h total)</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<footer class="pt-3 border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-2">' +
+              '<button type="button" data-open-id="' + s.id + '" class="open-subject-btn font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">Open Details</button>' +
+              '<div class="flex items-center gap-1">' +
+                '<button type="button" data-edit-sub="' + s.id + '" aria-label="Edit subject" class="edit-sub-btn inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">edit</span></button>' +
+                '<button type="button" data-del-sub="' + s.id + '" aria-label="Delete subject" class="del-sub-btn inline-flex items-center justify-center w-7 h-7 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container"><span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span></button>' +
+              '</div>' +
+            '</footer>';
+
+          subjectsGrid.appendChild(card);
+        });
+      }
+
+      function renderDetail() {
+        const sub = subjects.find(function (s) { return s.id === selectedSubjectId; });
+        if (!sub) return;
+
+        document.getElementById('detail-title').textContent = sub.name;
+        document.getElementById('detail-category-badge').textContent = sub.category;
+
+        const tTotal = sub.topics.length;
+        const tDone = sub.topics.filter(function (t) { return t.completed; }).length;
+        const pct = tTotal > 0 ? Math.round((tDone / tTotal) * 100) : 0;
+
+        document.getElementById('detail-pct').textContent = pct + '%';
+        document.getElementById('detail-topic-counts').textContent = tDone + ' / ' + tTotal + ' topics';
+        document.getElementById('detail-pct-bar').style.width = pct + '%';
+        document.getElementById('detail-hours').textContent = sub.totalHours.toFixed(1) + ' hrs';
+        document.getElementById('detail-weekly').textContent = sub.weeklyLogged + 'h / ' + sub.weeklyTarget + 'h';
+
+        const tq = document.getElementById('detail-topic-search').value.trim().toLowerCase();
+        const ts = document.getElementById('detail-topic-status').value;
+        const filteredTopics = sub.topics.filter(function (t) {
+          const mQ = !tq || t.name.toLowerCase().includes(tq);
+          const mS = ts === 'ALL' || (ts === 'COMPLETED' ? t.completed : !t.completed);
+          return mQ && mS;
+        });
+
+        const topicsListEl = document.getElementById('detail-topics-list');
+        topicsListEl.innerHTML = filteredTopics.length === 0
+          ? '<li class="px-5 py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No topics match this filter.</li>'
+          : filteredTopics.map(function (t) {
+            return '<li class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-light-surface-container dark:hover:bg-dark-surface-container">' +
+              '<label class="flex items-center gap-3 cursor-pointer min-w-0">' +
+                '<input type="checkbox" data-topic-id="' + t.id + '" ' + (t.completed ? 'checked ' : '') + 'class="topic-cb w-4 h-4 rounded-sm border-light-outline dark:border-dark-outline bg-transparent text-light-primary-container dark:text-dark-primary-container focus:ring-0">' +
+                '<span class="font-body text-body-md ' + (t.completed ? 'line-through text-light-on-surface-variant dark:text-dark-on-surface-variant' : 'text-light-on-surface dark:text-dark-on-surface') + '">' + escapeHtml(t.name) + '</span>' +
+              '</label>' +
+              '<div class="flex items-center gap-3 shrink-0 font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' +
+                '<span>' + t.hours + 'h</span>' +
+                '<span>' + escapeHtml(t.lastStudied) + '</span>' +
+              '</div>' +
+            '</li>';
+          }).join('');
+
+        const histEl = document.getElementById('detail-history-list');
+        histEl.innerHTML = sub.history.length === 0
+          ? '<li class="px-5 py-6 text-center font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">No study sessions recorded yet.</li>'
+          : sub.history.map(function (h) {
+            return '<li class="px-5 py-3.5 flex flex-col gap-1">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">' + escapeHtml(h.topic) + '</span>' +
+                '<span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary tabular-nums">' + escapeHtml(h.duration) + '</span>' +
+              '</div>' +
+              '<span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">' + escapeHtml(h.note) + '</span>' +
+              '<span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">' + escapeHtml(h.date) + '</span>' +
+            '</li>';
+          }).join('');
+      }
+
+      searchSubjectsEl.addEventListener('input', renderOverview);
+      filterCategoryEl.addEventListener('change', renderOverview);
+      document.getElementById('detail-topic-search').addEventListener('input', renderDetail);
+      document.getElementById('detail-topic-status').addEventListener('change', renderDetail);
+
+      subjectsGrid.addEventListener('click', function (e) {
+        const openBtn = e.target.closest('.open-subject-btn');
+        if (openBtn) {
+          selectedSubjectId = Number(openBtn.getAttribute('data-open-id'));
+          overviewView.classList.add('hidden');
+          detailView.classList.remove('hidden');
+          renderDetail();
+          return;
+        }
+        const editBtn = e.target.closest('.edit-sub-btn');
+        if (editBtn) {
+          editingSubjectId = Number(editBtn.getAttribute('data-edit-sub'));
+          const s = subjects.find(function (x) { return x.id === editingSubjectId; });
+          if (s) {
+            document.getElementById('subject-modal-title').textContent = 'Edit Subject';
+            document.getElementById('s-name').value = s.name;
+            document.getElementById('s-category').value = s.category;
+            document.getElementById('s-weekly-target').value = s.weeklyTarget;
+            document.getElementById('subject-modal').classList.remove('hidden');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('.del-sub-btn');
+        if (delBtn) {
+          deletingSubjectId = Number(delBtn.getAttribute('data-del-sub'));
+          const s = subjects.find(function (x) { return x.id === deletingSubjectId; });
+          if (s) {
+            document.getElementById('del-sub-desc').textContent = 'Delete "' + s.name + '" and all ' + s.topics.length + ' topics?';
+            document.getElementById('delete-subject-modal').classList.remove('hidden');
+          }
+        }
+      });
+
+      document.getElementById('back-to-subjects-btn').addEventListener('click', function () {
+        detailView.classList.add('hidden');
+        overviewView.classList.remove('hidden');
+        selectedSubjectId = null;
+        renderOverview();
+      });
+
+      document.getElementById('detail-topics-list').addEventListener('change', function (e) {
+        if (e.target.classList.contains('topic-cb')) {
+          const tid = Number(e.target.getAttribute('data-topic-id'));
+          const sub = subjects.find(function (s) { return s.id === selectedSubjectId; });
+          if (sub) {
+            const topic = sub.topics.find(function (t) { return t.id === tid; });
+            if (topic) {
+              topic.completed = e.target.checked;
+              renderDetail();
+            }
+          }
+        }
+      });
+
+      // Modals
+      document.getElementById('open-add-subject-btn').addEventListener('click', function () {
+        editingSubjectId = null;
+        document.getElementById('subject-modal-title').textContent = 'Add Subject';
+        document.getElementById('subject-form').reset();
+        document.getElementById('subject-modal').classList.remove('hidden');
+        document.getElementById('s-name').focus();
+      });
+      document.getElementById('close-subject-modal').addEventListener('click', function () { document.getElementById('subject-modal').classList.add('hidden'); });
+      document.getElementById('cancel-subject-modal').addEventListener('click', function () { document.getElementById('subject-modal').classList.add('hidden'); });
+      document.getElementById('subject-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('s-name').value.trim();
+        const category = document.getElementById('s-category').value;
+        const target = Math.max(1, Number(document.getElementById('s-weekly-target').value) || 4);
+        if (!name) return;
+        if (editingSubjectId) {
+          const s = subjects.find(function (x) { return x.id === editingSubjectId; });
+          if (s) { s.name = name; s.category = category; s.weeklyTarget = target; }
+        } else {
+          subjects.push({ id: Date.now(), name: name, category: category, totalHours: 0, weeklyLogged: 0, weeklyTarget: target, topics: [], history: [] });
+        }
+        document.getElementById('subject-modal').classList.add('hidden');
+        renderOverview();
+      });
+
+      document.getElementById('detail-add-topic-btn').addEventListener('click', function () {
+        document.getElementById('add-topic-form').reset();
+        document.getElementById('add-topic-modal').classList.remove('hidden');
+        document.getElementById('t-name').focus();
+      });
+      document.getElementById('close-add-topic-modal').addEventListener('click', function () { document.getElementById('add-topic-modal').classList.add('hidden'); });
+      document.getElementById('cancel-add-topic-modal').addEventListener('click', function () { document.getElementById('add-topic-modal').classList.add('hidden'); });
+      document.getElementById('add-topic-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('t-name').value.trim();
+        const hours = Math.max(0, Number(document.getElementById('t-hours').value) || 0);
+        const sub = subjects.find(function (s) { return s.id === selectedSubjectId; });
+        if (name && sub) {
+          sub.topics.push({ id: Date.now(), name: name, completed: false, hours: hours, lastStudied: hours > 0 ? '2026-12-04' : '—' });
+          sub.totalHours += hours;
+          document.getElementById('add-topic-modal').classList.add('hidden');
+          renderDetail();
+        }
+      });
+
+      document.getElementById('cancel-del-sub').addEventListener('click', function () { document.getElementById('delete-subject-modal').classList.add('hidden'); deletingSubjectId = null; });
+      document.getElementById('confirm-del-sub').addEventListener('click', function () {
+        if (deletingSubjectId !== null) {
+          subjects = subjects.filter(function (s) { return s.id !== deletingSubjectId; });
+          deletingSubjectId = null;
+          document.getElementById('delete-subject-modal').classList.add('hidden');
+          renderOverview();
+        }
+      });
+
+      renderOverview();
+    })();
+  </script>
+
+
+</body></html>
